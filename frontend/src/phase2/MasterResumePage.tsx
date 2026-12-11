@@ -7,7 +7,7 @@ import { downloadText } from '../lib/csv';
 import { errorMessage } from '../lib/data';
 import { fmtDateTime } from '../lib/format';
 import { ConfirmDialog, ResumePreview } from './components';
-import { docxToText, parseResumeText } from './importText';
+import { docxToText, parseResumeText, pdfToText } from './importText';
 import { schemaProblems } from './rules';
 import type { EducationEntry, ExperienceEntry, ProjectEntry, StructuredResume } from './types';
 import { EMPTY_RESUME } from './types';
@@ -63,27 +63,36 @@ function ImportPanel({ onUse }: { onUse: (r: StructuredResume) => void }) {
   const { toast } = useApp();
   const [text, setText] = useState('');
   const [draft, setDraft] = useState<StructuredResume | null>(null);
-  const onDocx = async (f: File | undefined) => {
+  const [busy, setBusy] = useState(false);
+  const onFile = async (f: File | undefined, read: (b: ArrayBuffer) => Promise<string>) => {
     if (!f) return;
+    setBusy(true);
     try {
       if (f.size > 5 * 1024 * 1024) throw new Error('File is larger than 5 MB');
-      setText(await docxToText(await f.arrayBuffer()));
+      setText(await read(await f.arrayBuffer()));
+      toast('Text loaded: review it, then press Parse text', 'success');
     } catch (e) {
       toast(errorMessage(e), 'error');
+    } finally {
+      setBusy(false);
     }
   };
   return (
     <details className="card">
       <summary className="cursor-pointer py-1 font-semibold">Import from resume text</summary>
-      <p className="mt-2 text-sm text-slate-500">Paste your resume text (or load a DOCX). PDF text extraction is not supported yet — copy the text from your PDF viewer.</p>
+      <p className="mt-2 text-sm text-slate-500">Load a PDF or DOCX, or paste your resume text. Scanned (image-only) PDFs have no text to read; paste it instead.</p>
       <Field label="Resume text">{(id) => <textarea id={id} className="input mt-2 font-mono" rows={8} value={text} onChange={(e) => setText(e.target.value)} />}</Field>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" className="btn-secondary" disabled={!text.trim()} onClick={() => setDraft(parseResumeText(text))}>
           Parse text
         </button>
         <label className="btn-ghost cursor-pointer">
+          {busy ? 'Reading…' : 'Load PDF'}
+          <input type="file" accept=".pdf,application/pdf" className="sr-only" disabled={busy} onChange={(e) => { void onFile(e.target.files?.[0], pdfToText); e.target.value = ''; }} />
+        </label>
+        <label className="btn-ghost cursor-pointer">
           Load DOCX
-          <input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only" onChange={(e) => onDocx(e.target.files?.[0])} />
+          <input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only" disabled={busy} onChange={(e) => { void onFile(e.target.files?.[0], docxToText); e.target.value = ''; }} />
         </label>
       </div>
       <ConfirmDialog
@@ -190,7 +199,7 @@ export function MasterResumePage() {
     return (
       <>
         <PageHeader title="Master resume" />
-        <EmptyState title="No master resume yet">Upload your resume (PDF/DOCX) on the Profile page and mark it as master; its structured content is edited here.</EmptyState>
+        <EmptyState title="No master resume yet">Upload your resume (PDF/DOCX) on the Profile page and mark it as master; its structured content is edited here. You can also import text from a PDF or DOCX once the editor opens.</EmptyState>
       </>
     );
   if (!draft) return <Skeleton />;
@@ -253,7 +262,7 @@ export function MasterResumePage() {
             <button className="btn-secondary" disabled={busy} onClick={() => run(() => api2.saveStructured(draft), 'Draft saved (not confirmed)')}>
               Save draft
             </button>
-            <button className="btn-primary" disabled={busy || problems.length > 0 || !draft.name.trim()} onClick={() => run(() => api2.confirmStructured(draft), 'Master resume confirmed')}>
+            <button className="btn-primary" title={!draft.name.trim() ? 'Enter your full name first' : problems.length ? 'Fix the listed problems first' : undefined} disabled={busy || problems.length > 0 || !draft.name.trim()} onClick={() => run(() => api2.confirmStructured(draft), 'Master resume confirmed')}>
               Confirm as authoritative
             </button>
           </div>

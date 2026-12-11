@@ -52,7 +52,8 @@
 
 html,
 body {
-  overflow-x: hidden;
+  /* clip, not hidden: `hidden` makes <body> a scroll container and silently breaks position: sticky (sidebar + top bar scrolled away) */
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 main {
@@ -1073,3 +1074,64 @@ main .demo-badge {
 /* ---- Review pass 3 ---- */
 .nav-link { min-height: 36px; padding-top: 5px; padding-bottom: 5px; }
 .nav-group-title { margin-top: 12px; margin-bottom: 4px; }
+
+/* ---- Review pass 4: edges and scrollbars must be visible on pure black ---- */
+:root {
+  --hair: rgba(255, 255, 255, 0.16);
+  --hair-strong: rgba(255, 255, 255, 0.28);
+}
+:root.dark .card {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+:root.dark .card.border-dashed,
+.card .empty-state {
+  border-color: rgba(255, 255, 255, 0.26);
+}
+.shell-aside,
+.topbar {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+:root.dark :is(.card table, table.table-premium) tbody td {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+:root.dark .divider,
+:root.dark hr {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+/* page header rule and list dividers */
+.border-b.border-white\/\[0\.07\] {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+:root.dark .divide-y > * + * {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+/* scrollbars: always-visible track + bright thumb (page, sidebar, textareas, tables) */
+:root.dark {
+  scrollbar-color: rgba(255, 255, 255, 0.5) rgba(255, 255, 255, 0.07);
+  scrollbar-width: thin;
+}
+:root.dark ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+:root.dark ::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.07);
+}
+:root.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  border: 2px solid #000;
+  background-clip: padding-box;
+}
+:root.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.7);
+  background-clip: padding-box;
+}
+/* sidebar can never be offset sideways */
+.shell-aside,
+.shell-aside > div {
+  overflow-x: clip;
+}
+.nav-scroll {
+  overflow-x: hidden;
+}

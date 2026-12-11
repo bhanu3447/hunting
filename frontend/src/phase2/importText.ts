@@ -1,5 +1,5 @@
 // Pasted resume text / DOCX → StructuredResume draft (heuristic; the user reviews and confirms in the editor).
-// PDF text extraction is deferred (needs a PDF parser dependency); users paste the text instead.
+// PDF text is read with pdf.js (dynamic import, only when a PDF is chosen).
 import type { EducationEntry, ExperienceEntry, ProjectEntry, StructuredResume } from './types';
 import { EMPTY_RESUME } from './types';
 
@@ -141,4 +141,42 @@ export function xmlToText(xml: string): string {
     .map((para) => Array.from(para.getElementsByTagNameNS('*', 't')).map((t) => t.textContent ?? '').join(''))
     .join('\n')
     .trim();
+}
+
+// ---------- PDF → text (pdf.js, loaded only when the user picks a PDF) ----------
+
+interface PdfItem { str: string; transform: number[]; hasEOL?: boolean }
+
+/** Group pdf.js text items into lines (same baseline, left to right); pages are separated by a blank line. */
+export function pdfItemsToLines(items: PdfItem[]): string[] {
+  const cells = items.filter((it) => it.str.trim()).map((it) => ({ x: it.transform[4], y: it.transform[5], s: it.str }));
+  cells.sort((a, b) => b.y - a.y); // PDF y grows upwards: top of page first
+  const rows: { y: number; cells: typeof cells }[] = [];
+  for (const c of cells) {
+    const row = rows[rows.length - 1];
+    if (row && Math.abs(row.y - c.y) <= 3) row.cells.push(c); // same baseline within jitter
+    else rows.push({ y: c.y, cells: [c] });
+  }
+  return rows
+    .map((r) => r.cells.sort((a, b) => a.x - b.x).map((c) => c.s).join(' ').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
+export async function pdfToText(buf: ArrayBuffer): Promise<string> {
+  const [pdfjs, worker] = await Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]);
+  pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+  let doc;
+  try {
+    doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+  } catch {
+    throw new Error('Not a readable PDF (is it password-protected or corrupted?)');
+  }
+  const pages: string[] = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const content = await (await doc.getPage(i)).getTextContent();
+    pages.push(pdfItemsToLines(content.items.filter((x): x is PdfItem & typeof x => 'str' in x) as PdfItem[]).join('\n'));
+  }
+  const text = pages.join('\n\n').trim();
+  if (!text) throw new Error('No text found in this PDF (scanned/image-only PDFs need OCR). Paste the text instead.');
+  return text;
 }
