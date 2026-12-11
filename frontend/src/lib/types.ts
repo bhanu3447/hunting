@@ -50,6 +50,7 @@ export interface Job {
   source: string;
   source_job_id: string | null;
   dedup_key: string;
+  company_id?: string | null;
   company_name: string;
   company_website: string | null;
   title: string;

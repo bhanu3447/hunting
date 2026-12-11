@@ -1,0 +1,83 @@
+{
+ "id": "744000166598158",
+ "name": "Mechanical Design Specialist -  (UG NX tool)",
+ "uuid": "baa687b7-075f-40cf-9e2d-7b173559b8d6",
+ "jobId": "00128267-8223-4b0a-8801-f0986deb2da5",
+ "jobAdId": "a0c7dc5e-d91f-4b34-a7d5-58a7c57409ec",
+ "defaultJobAd": true,
+ "refNumber": "REF300942X",
+ "company": {
+  "name": "Bosch Group",
+  "identifier": "BoschGroup"
+ },
+ "location": {
+  "city": "hosur road bangalore",
+  "country": "in",
+  "address": "plot no.76 & 77 & part 78 keonics electronic city,",
+  "postalCode": "560100",
+  "remote": false,
+  "hybrid": false,
+  "fullLocation": "hosur road bangalore, , India"
+ },
+ "customField": [
+  {
+   "fieldId": "5abe2a4ab60a5e486a2d9b1d",
+   "fieldLabel": "Contract type",
+   "valueId": "1e46492b-d24f-460c-b095-38cf08a778d8",
+   "valueLabel": "Unlimited"
+  },
+  {
+   "fieldId": "5abe28e96d8bc56863dd9746",
+   "fieldLabel": "Tariff Area",
+   "valueId": "2473485f-051f-4fbc-b802-f3620b73998c",
+   "valueLabel": "India Local Grades"
+  }
+ ],
+ "releasedDate": "2026-12-11T08:20:35.459Z",
+ "postingUrl": "https://jobs.smartrecruiters.com/BoschGroup/744000166598158-mechanical-design-specialist-ug-nx-tool-",
+ "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/744000166598158-mechanical-design-specialist-ug-nx-tool-?oga=true",
+ "referralUrl": "https://jobs.smartrecruiters.com/external-referrals/company/BoschGroup/publication/baa687b7-075f-40cf-9e2d-7b173559b8d6?dcr_ci=BoschGroup",
+ "jobAd": {
+  "sections": {
+   "companyDescription": {
+    "title": "Company Description",
+    "text": "<p><strong>Bosch Global Software Technologies Private Limited</strong> is a 100% owned subsidiary of Robert Bosch GmbH, one of the world's leading global supplier of technology and services, offering end-to-end Engineering, IT and Business Solutions. With over 27,000+ associates, it’s the largest software development center of Bosch, outside Germany, indicating that it is the Technology Powerhouse of Bosch in India with a global footprint and presence in the US, Europe and the Asia Pacific region.</p>"
+   },
+   "jobDescription": {
+    "title": "Job Description",
+    "text": "<p>We are looking for a skilled Design Engineer with strong expertise in New Product Development (NPD), specifically focusing on home appliance product - mechanical components (Plastic, Sheetmetal, and Diecast).</p><p>Key Responsibilities • New Product Development &amp; Mechanical Design</p><p>Lead end-to-end design activities independently, from concept generation and evaluation to base designs and variant creation.</p><p>Translate customer requirements into detailed 3D models and 2D engineering drawings (manufacturing, development, and offer drawings).&#xa0;</p><p>Conduct feasibility studies, engineering design calculations, GD&amp;T, tolerance stack-up analyses, and functional proofing for housing assemblies.&#xa0;</p><p>Perform Moldflow simulations for plastic components.</p><p><strong>Data &amp; Lifecycle Management&#xa0;</strong></p><p>Manage parts, assemblies, Bills of Materials (BOM), and product variants using PLM/PDM systems (Teamcenter, PDM-Link) and SAP.&#xa0;</p><p>Implement Engineering Change Requests (ECR) for series production components.</p><p>&#xa0;</p><p><strong>Cross-Functional Collaboration &amp; Production Support</strong></p><p>Prepare technical customer documentation and provide ongoing support to vendors and manufacturing plants.</p><p>Collaborate seamlessly with cross-functional teams and external stakeholders using strong communication, problem-solving, and presentation skills.</p><p><strong>Mandatory Qualifications &amp; Skills </strong></p><p>&#xa0;CAD, PLM &amp; ERP Tools: Hands-on proficiency in UG NX CAD, Teamcenter, PDM-Link, and SAP.</p><p>&#xa0;Materials &amp; Manufacturing Processes: Deep knowledge of thermoplastics, elastomers, metals, and plating materials, along with manufacturing processes including molding, stamping, plating, and assembly.</p><p>&#xa0;Engineering &amp; Electrical Integration: Strong grasp of GD&amp;T, tolerance stack-up analysis, engineering calculations, electronic product enclosures, and wiring harness design.&#xa0;</p><p>Testing &amp; Quality Processes: Exposure to product test specifications and familiarity with BES-PE processes.</p><p>&#xa0;Core Competencies: Strong engineering fundamentals, analytical and problem-solving capabilities, and the ability to work effectively across cross-functional teams.</p><p>Preferred Qualifications &amp; Bonus Skills&#xa0;</p><p>Domain Experience: Prior background in the home appliances industry</p><p>Quality &amp; Risk Methodologies: Experience participating in DRBFM, Focus Matrix, and FMEA activities.</p><p>Technical Breadth: Working knowledge of rapid prototyping, general manufacturing workflows, and basic electronics.</p><p>Software &amp; Languages: Proficiency in MS Office tools; strong command of English (proficiency in German is a distinct advantage)&#xa0;</p>"
+   },
+   "qualifications": {
+    "title": "Qualifications",
+    "text": "<p>Bachelor's degree in Mechanical Engineering</p>"
+   },
+   "additionalInformation": {
+    "title": "Additional Information",
+    "text": "<p>7-13 Years&#xa0;</p>"
+   }
+  }
+ },
+ "active": true,
+ "visibility": "PUBLIC",
+ "industry": {
+  "id": "computer_software",
+  "label": "Computer Software"
+ },
+ "function": {
+  "id": "engineering",
+  "label": "Engineering"
+ },
+ "experienceLevel": {
+  "id": "associate",
+  "label": "Associate"
+ },
+ "typeOfEmployment": {
+  "id": "permanent",
+  "label": "Full-time"
+ },
+ "language": {
+  "code": "en",
+  "label": "English",
+  "labelNative": "English (US)"
+ }
+}

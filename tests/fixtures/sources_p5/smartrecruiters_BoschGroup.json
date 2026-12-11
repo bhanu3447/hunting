@@ -1,0 +1,187 @@
+{
+ "offset": 0,
+ "limit": 3,
+ "totalFound": 660,
+ "content": [
+  {
+   "id": "744000166611348",
+   "name": "Expert - Tech Lead  Circuit Design Engineer_VM",
+   "uuid": "907d01a9-98d3-4a70-9b3a-2b091c0898f6",
+   "jobAdId": "bdbea0e5-9a89-4af7-9f2a-a7b0bded199f",
+   "defaultJobAd": true,
+   "refNumber": "REF287095D",
+   "company": {
+    "identifier": "BoschGroup",
+    "name": "Bosch Group"
+   },
+   "releasedDate": "2026-12-11T09:30:35.993Z",
+   "location": {
+    "city": "bangalore",
+    "country": "in",
+    "address": "building 601 & 602, p.b.3000, adugodi. hosur road,",
+    "postalCode": "560030",
+    "remote": false,
+    "hybrid": false,
+    "fullLocation": "bangalore, , India"
+   },
+   "industry": {
+    "id": "computer_software",
+    "label": "Computer Software"
+   },
+   "department": {},
+   "function": {
+    "id": "engineering",
+    "label": "Engineering"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "associate",
+    "label": "Associate"
+   },
+   "customField": [
+    {
+     "fieldId": "5abe2a4ab60a5e486a2d9b1d",
+     "fieldLabel": "Contract type",
+     "valueId": "1e46492b-d24f-460c-b095-38cf08a778d8",
+     "valueLabel": "Unlimited"
+    },
+    {
+     "fieldId": "5abe28e96d8bc56863dd9746",
+     "fieldLabel": "Tariff Area",
+     "valueId": "2473485f-051f-4fbc-b802-f3620b73998c",
+     "valueLabel": "India Local Grades"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings/744000166611348",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000166598158",
+   "name": "Mechanical Design Specialist -  (UG NX tool)",
+   "uuid": "baa687b7-075f-40cf-9e2d-7b173559b8d6",
+   "jobAdId": "a0c7dc5e-d91f-4b34-a7d5-58a7c57409ec",
+   "defaultJobAd": true,
+   "refNumber": "REF300942X",
+   "company": {
+    "identifier": "BoschGroup",
+    "name": "Bosch Group"
+   },
+   "releasedDate": "2026-12-11T08:20:35.459Z",
+   "location": {
+    "city": "hosur road bangalore",
+    "country": "in",
+    "address": "plot no.76 & 77 & part 78 keonics electronic city,",
+    "postalCode": "560100",
+    "remote": false,
+    "hybrid": false,
+    "fullLocation": "hosur road bangalore, , India"
+   },
+   "industry": {
+    "id": "computer_software",
+    "label": "Computer Software"
+   },
+   "department": {},
+   "function": {
+    "id": "engineering",
+    "label": "Engineering"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "associate",
+    "label": "Associate"
+   },
+   "customField": [
+    {
+     "fieldId": "5abe2a4ab60a5e486a2d9b1d",
+     "fieldLabel": "Contract type",
+     "valueId": "1e46492b-d24f-460c-b095-38cf08a778d8",
+     "valueLabel": "Unlimited"
+    },
+    {
+     "fieldId": "5abe28e96d8bc56863dd9746",
+     "fieldLabel": "Tariff Area",
+     "valueId": "2473485f-051f-4fbc-b802-f3620b73998c",
+     "valueLabel": "India Local Grades"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings/744000166598158",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  },
+  {
+   "id": "744000166595459",
+   "name": "Product Data & Change Management specialist (Power tools)",
+   "uuid": "e94ca7f7-3180-4425-94f7-8a9ec439b96f",
+   "jobAdId": "5e0cd665-ae1b-4bca-ac89-4f660bee709b",
+   "defaultJobAd": true,
+   "refNumber": "REF300938F",
+   "company": {
+    "identifier": "BoschGroup",
+    "name": "Bosch Group"
+   },
+   "releasedDate": "2026-12-11T08:15:06.531Z",
+   "location": {
+    "city": "Bangalore",
+    "country": "in",
+    "address": "Electronic City",
+    "postalCode": "560100",
+    "remote": false,
+    "hybrid": false,
+    "fullLocation": "Bangalore, , India"
+   },
+   "industry": {
+    "id": "computer_software",
+    "label": "Computer Software"
+   },
+   "department": {},
+   "function": {
+    "id": "engineering",
+    "label": "Engineering"
+   },
+   "typeOfEmployment": {
+    "id": "permanent",
+    "label": "Full-time"
+   },
+   "experienceLevel": {
+    "id": "associate",
+    "label": "Associate"
+   },
+   "customField": [
+    {
+     "fieldId": "5abe2a4ab60a5e486a2d9b1d",
+     "fieldLabel": "Contract type",
+     "valueId": "1e46492b-d24f-460c-b095-38cf08a778d8",
+     "valueLabel": "Unlimited"
+    },
+    {
+     "fieldId": "5abe28e96d8bc56863dd9746",
+     "fieldLabel": "Tariff Area",
+     "valueId": "2473485f-051f-4fbc-b802-f3620b73998c",
+     "valueLabel": "India Local Grades"
+    }
+   ],
+   "visibility": "PUBLIC",
+   "ref": "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings/744000166595459",
+   "language": {
+    "code": "en",
+    "label": "English",
+    "labelNative": "English (US)"
+   }
+  }
+ ]
+}

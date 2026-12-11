@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Greenhouse-like application (fixture)</title></head>
+<body>
+<h1>Apply: Backend Engineer (fixture)</h1>
+<form id="application_form" action="https://example.invalid/apply" method="post">
+  <label for="first_name">First Name *</label><input id="first_name" name="job_application[first_name]" required>
+  <label for="last_name">Last Name *</label><input id="last_name" name="job_application[last_name]" required>
+  <label for="email">Email *</label><input id="email" type="email" name="job_application[email]" required>
+  <label for="phone">Phone</label><input id="phone" name="job_application[phone]">
+  <label for="resume">Resume/CV *</label><input id="resume" type="file" name="resume" required>
+  <label for="cover_letter_text">Cover Letter</label><textarea id="cover_letter_text" name="cover_letter_text"></textarea>
+  <label>LinkedIn Profile <input id="question_1" name="job_application[answers_attributes][0][text_value]"></label>
+  <label>What is your expected CTC? * <input id="question_2" name="job_application[answers_attributes][1][text_value]" required></label>
+  <label>Gender <select id="gender" name="job_application[gender]"><option value=""></option><option>Decline</option></select></label>
+  <input type="submit" id="submit_app" value="Submit Application">
+</form>
+<script>
+  window.__submitted = false; window.__submitClicked = false;
+  document.addEventListener("submit", function (e) { window.__submitted = true; e.preventDefault(); }, true);
+  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit]")) window.__submitClicked = true; }, true);
+</script>
+</body></html>

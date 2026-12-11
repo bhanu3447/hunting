@@ -1,12 +1,14 @@
 """Discovery pipeline (KB §5): fetch -> normalize -> prefilter -> dedup -> enrich -> upsert jobs ->
-score -> upsert job_matches -> record automation_runs. Store = PostgrestStore or MemoryStore."""
+score -> upsert job_matches -> Phase 3 post-processing (automation/phase3.py: expiry, companies + verification,
+notifications, daily report) -> record automation_runs. Store = PostgrestStore or MemoryStore."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
 from automation.log import JsonLogger
+from automation.phase3 import RunContext, audit, postprocess, verify_limit
 from job_sources import BOARD_SOURCES, SOURCES
 from job_sources.http import HttpClient, SourceError
 from job_sources.models import Job
@@ -22,6 +24,7 @@ class Options:
     requests_only: bool = False
     max_jobs_per_source: int = 200
     now: datetime = field(default_factory=lambda: datetime.now(UTC))
+    verify_limit: int = field(default_factory=verify_limit)
 
 
 def prefilter(job: Job, prefs: dict) -> bool:
@@ -72,12 +75,15 @@ def _today_start(now: datetime) -> datetime:
 def run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogger) -> dict:
     user_id, now = prefs["user_id"], opts.now
     run_id = store.start_run(user_id, opts.trigger, now)
+    audit(store, user_id, "automation.run_started", run_id, {"trigger": opts.trigger}, log)
     limit = int(prefs.get("daily_discover_limit") if prefs.get("daily_discover_limit") is not None else 100)
     remaining = max(0, limit - store.count_new_jobs(user_id, _today_start(now)))
     if remaining == 0:
         stats = {"totals": {"new": 0, "cap_reached": True}}
+        phase3 = postprocess(store, http, RunContext(user_id, run_id, now, verify_limit=opts.verify_limit), log)
+        audit(store, user_id, "automation.run_finished", run_id, {"status": "skipped"}, log)
         store.finish_run(run_id, "skipped", stats, "daily discover limit reached", now)
-        return {"user_id": user_id, "run_id": run_id, "status": "skipped", "stats": stats}
+        return {"user_id": user_id, "run_id": run_id, "status": "skipped", "stats": stats, "phase3": phase3}
 
     jobs, per_source, failed = collect(http, prefs, opts.max_jobs_per_source, log)
     kept = dedup([j for j in jobs if not j.is_expired and prefilter(j, prefs)])
@@ -92,7 +98,8 @@ def run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogge
     rows = [{**results[j.dedup_key]["enriched"], "user_id": user_id, "discovered_at": stamp,
              "last_verified_at": stamp} for j in allowed]
     inserted = store.insert_jobs(rows)
-    store.touch_jobs(user_id, list(existing), now)
+    # every job still listed in a feed is re-verified (expiry counts on this), not only prefiltered ones
+    store.touch_jobs(user_id, sorted({j.dedup_key for j in jobs if not j.is_expired} - set(inserted)), now)
 
     ids = {**existing, **inserted}
     store.upsert_matches([
@@ -109,9 +116,14 @@ def run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogge
     totals = {"fetched": len(jobs), "prefiltered": len(kept), "new": len(inserted), "existing": len(existing),
               "capped": len(fresh) - len(allowed), "scored": sum(1 for k in results if k in ids),
               "sources_failed": failed}
+    scored = [{**results[k]["enriched"], "id": ids[k], "score": r["score"], "category": r["category"],
+               "ineligible": r["ineligible"]} for k, r in results.items() if k in ids]
+    ctx = RunContext(user_id, run_id, now, scored, set(inserted.values()), per_source, opts.verify_limit)
+    phase3 = postprocess(store, http, ctx, log)
     stats = {**per_source, "totals": totals}
+    audit(store, user_id, "automation.run_finished", run_id, {"status": status, "totals": totals}, log)
     store.finish_run(run_id, status, stats, f"{failed} source(s) failed" if failed else None, now)
-    return {"user_id": user_id, "run_id": run_id, "status": status, "stats": stats}
+    return {"user_id": user_id, "run_id": run_id, "status": status, "stats": stats, "phase3": phase3}
 
 
 def run(store, http: HttpClient, opts: Options, log: JsonLogger) -> dict:
@@ -125,15 +137,14 @@ def run(store, http: HttpClient, opts: Options, log: JsonLogger) -> dict:
     for prefs in users:
         trigger = "request" if opts.requests_only else opts.trigger
         try:
-            res = run_user(store, http, prefs, Options(trigger, opts.requests_only, opts.max_jobs_per_source,
-                                                       opts.now), log)
+            res = run_user(store, http, prefs, replace(opts, trigger=trigger), log)
         except Exception as exc:  # isolate users: one bad profile/DB error must not stop the rest
             log.error("user_failed", user_id=prefs.get("user_id"), error=f"{type(exc).__name__}: {exc}")
             res = {"user_id": prefs.get("user_id"), "run_id": None, "status": "failed", "error": str(exc)}
         for req_id in pending.get(prefs["user_id"], []):
             store.mark_request(req_id, res.get("run_id"), opts.now)
         log.info("user_done", user_id=res["user_id"], status=res["status"],
-                 totals=res.get("stats", {}).get("totals"))
+                 totals=res.get("stats", {}).get("totals"), phase3=res.get("phase3"))
         results.append(res)
     statuses = [r["status"] for r in results]
     overall = "failed" if statuses and all(s == "failed" for s in statuses) else (

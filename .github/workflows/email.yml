@@ -1,0 +1,60 @@
+name: Email tracking
+
+# Optional (brief §17): read-only IMAP scan of recent recruiter/ATS mail. 08:30 IST = 03:00 UTC.
+# Needs secrets HUNT_IMAP_HOST, HUNT_IMAP_USER, HUNT_IMAP_APP_PASSWORD (e.g. Gmail App Password),
+# HUNT_IMAP_USER_ID (Supabase user id) + SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY. Skips with a notice otherwise.
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Look back this many days
+        type: number
+        default: 7
+
+permissions:
+  contents: read
+
+concurrency:
+  group: email
+  cancel-in-progress: false
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      HUNT_IMAP_HOST: ${{ secrets.HUNT_IMAP_HOST }}
+      HUNT_IMAP_USER: ${{ secrets.HUNT_IMAP_USER }}
+      HUNT_IMAP_APP_PASSWORD: ${{ secrets.HUNT_IMAP_APP_PASSWORD }}
+      HUNT_IMAP_USER_ID: ${{ secrets.HUNT_IMAP_USER_ID }}
+      HUNT_DAYS: ${{ github.event_name == 'workflow_dispatch' && inputs.days || 7 }}
+    steps:
+      - name: Check secrets
+        id: guard
+        run: |
+          if [ -z "$HUNT_IMAP_HOST" ] || [ -z "$HUNT_IMAP_USER" ] || [ -z "$HUNT_IMAP_APP_PASSWORD" ] || [ -z "$HUNT_IMAP_USER_ID" ]; then
+            echo "::notice title=Email tracking skipped::HUNT_IMAP_HOST / HUNT_IMAP_USER / HUNT_IMAP_APP_PASSWORD / HUNT_IMAP_USER_ID secrets are not set. Email tracking is optional; add them in Settings > Secrets and variables > Actions to enable it."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::notice title=Email tracking skipped::SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY secrets are not set."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.guard.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.guard.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - if: steps.guard.outputs.ok == 'true'
+        run: pip install -r requirements.txt
+      - if: steps.guard.outputs.ok == 'true'
+        name: Scan mail (read-only)
+        run: python -m applications.email_worker --days "$HUNT_DAYS"

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Form behind a CAPTCHA (fixture)</title></head>
+<body>
+<form action="https://example.invalid/apply" method="post">
+  <input id="first_name" name="first_name">
+  <div class="g-recaptcha" data-sitekey="fixture"></div>
+  <input type="submit" value="Submit">
+</form>
+<script>
+  window.__submitted = false; window.__submitClicked = false;
+  document.addEventListener("submit", function (e) { window.__submitted = true; e.preventDefault(); }, true);
+  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit]")) window.__submitClicked = true; }, true);
+</script>
+</body></html>

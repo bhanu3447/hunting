@@ -1,0 +1,208 @@
+"""Phase 3 store methods (companies, expiry, notifications, daily reports, audit) for PostgrestStore
+(mixed into automation.db.PostgrestStore) and MemoryStore. Tables: supabase/migrations/0003_phase3_5.sql."""
+from __future__ import annotations
+
+import uuid
+from datetime import date, datetime
+from typing import Any
+
+CLOSED_APPS = ("rejected", "withdrawn", "offer_accepted", "expired")
+
+
+def _in(values) -> str:
+    return "in.(" + ",".join(f'"{v}"' for v in values) + ")"
+
+
+def _chunks(items: list, size: int = 50):
+    for i in range(0, len(items), size):
+        yield items[i : i + size]
+
+
+def _count(resp) -> int:
+    total = resp.headers.get("Content-Range", "*/0").rsplit("/", 1)[-1]
+    return int(total) if total.isdigit() else 0
+
+
+class PostgrestPhase3:
+    """Requires `self._req(method, table, params=, json=, prefer=, extra=)` from PostgrestStore."""
+
+    def get_companies(self, user_id: str, norm_names: list[str]) -> dict[str, dict]:
+        found: dict[str, dict] = {}
+        for part in _chunks(sorted(set(norm_names))):
+            rows = self._req("GET", "companies", params={"select": "id,norm_name,last_verified_at",
+                                                         "user_id": f"eq.{user_id}", "norm_name": _in(part)}).json()
+            found.update({r["norm_name"]: r for r in rows})
+        return found
+
+    def insert_companies(self, rows: list[dict]) -> dict[str, dict]:
+        if not rows:
+            return {}
+        resp = self._req("POST", "companies", params={"on_conflict": "user_id,norm_name",
+                                                      "select": "id,norm_name,last_verified_at"},
+                         json=rows, prefer="resolution=ignore-duplicates,return=representation")
+        return {r["norm_name"]: r for r in resp.json()}
+
+    def update_company(self, company_id: str, fields: dict) -> None:
+        self._req("PATCH", "companies", params={"id": f"eq.{company_id}"}, json=fields, prefer="return=minimal")
+
+    def link_jobs(self, user_id: str, company_id: str, job_ids: list[str]) -> None:
+        for part in _chunks(sorted(set(job_ids))):
+            self._req("PATCH", "jobs", params={"user_id": f"eq.{user_id}", "id": _in(part)},
+                      json={"company_id": company_id}, prefer="return=minimal")
+
+    def expire_jobs(self, user_id: str, sources: list[str], before: datetime) -> list[dict]:
+        if not sources:
+            return []
+        return self._req("PATCH", "jobs", params={
+            "user_id": f"eq.{user_id}", "source": _in(sorted(sources)), "is_expired": "eq.false",
+            "last_verified_at": f"lt.{before.isoformat()}", "select": "id,title,company_name"},
+            json={"is_expired": True}, prefer="return=representation").json()
+
+    def saved_job_ids(self, user_id: str, job_ids: list[str]) -> set[str]:
+        out: set[str] = set()
+        for part in _chunks(sorted(set(job_ids))):
+            rows = self._req("GET", "saved_jobs", params={"select": "job_id", "user_id": f"eq.{user_id}",
+                                                          "job_id": _in(part)}).json()
+            out.update(r["job_id"] for r in rows)
+        return out
+
+    def due_follow_ups(self, user_id: str, today: date) -> list[dict]:
+        return self._req("GET", "applications", params={
+            "select": "id,company_name,job_title,follow_up_date", "user_id": f"eq.{user_id}",
+            "follow_up_date": f"lte.{today.isoformat()}", "status": f"not.{_in(CLOSED_APPS)}"}).json()
+
+    def upcoming_interviews(self, user_id: str, start: datetime, end: datetime) -> list[dict]:
+        return self._req("GET", "interviews", params={
+            "select": "id,application_id,round,scheduled_at", "user_id": f"eq.{user_id}", "outcome": "eq.scheduled",
+            "and": f"(scheduled_at.gte.{start.isoformat()},scheduled_at.lt.{end.isoformat()})"}).json()
+
+    def notification_keys(self, user_id: str, keys: list[str]) -> set[str]:
+        out: set[str] = set()
+        for part in _chunks(sorted(set(keys))):
+            rows = self._req("GET", "notifications", params={"select": "dedup_key", "user_id": f"eq.{user_id}",
+                                                             "dedup_key": _in(part)}).json()
+            out.update(r["dedup_key"] for r in rows)
+        return out
+
+    def insert_notifications(self, rows: list[dict]) -> None:
+        # The dedup index is partial (where dedup_key is not null), which PostgREST on_conflict cannot target,
+        # so callers pre-filter with notification_keys(); the workflow concurrency group prevents races.
+        if rows:
+            self._req("POST", "notifications", json=rows, prefer="return=minimal")
+
+    def jobs_since(self, user_id: str, since: datetime) -> list[dict]:
+        rows = self._req("GET", "jobs", params={
+            "select": "id,title,company_name,job_matches(score,category,ineligible)", "user_id": f"eq.{user_id}",
+            "discovered_at": f"gte.{since.isoformat()}"}).json()
+        out = []
+        for r in rows:
+            m = r.pop("job_matches", None)
+            m = (m[0] if m else None) if isinstance(m, list) else m
+            out.append({**r, **(m or {})})
+        return out
+
+    def count_rows(self, table: str, user_id: str, filters: dict[str, str]) -> int:
+        resp = self._req("GET", table, params={"select": "user_id", "user_id": f"eq.{user_id}", **filters},
+                         prefer="count=exact", extra={"Range-Unit": "items", "Range": "0-0"})
+        return _count(resp)
+
+    def get_daily_report(self, user_id: str, day: date) -> dict | None:
+        rows = self._req("GET", "daily_reports", params={"select": "summary", "user_id": f"eq.{user_id}",
+                                                         "day": f"eq.{day.isoformat()}"}).json()
+        return rows[0]["summary"] if rows else None
+
+    def upsert_daily_report(self, user_id: str, day: date, summary: dict) -> None:
+        self._req("POST", "daily_reports", params={"on_conflict": "user_id,day"},
+                  json={"user_id": user_id, "day": day.isoformat(), "summary": summary},
+                  prefer="resolution=merge-duplicates,return=minimal")
+
+    def add_audit(self, row: dict) -> None:
+        self._req("POST", "audit_logs", json={**row, "actor": "automation"}, prefer="return=minimal")
+
+
+class MemoryPhase3:
+    """In-memory twin. Expects self.jobs/self.matches from MemoryStore; call _init_phase3() in __init__."""
+
+    def _init_phase3(self) -> None:
+        self.companies: dict[tuple[str, str], dict] = {}
+        self.notifications: list[dict] = []
+        self.daily_reports: dict[tuple[str, str], dict] = {}
+        self.audit_logs: list[dict] = []
+        self.saved: set[tuple[str, str]] = set()
+        self.applications: list[dict] = []
+        self.interviews: list[dict] = []
+
+    def get_companies(self, user_id: str, norm_names: list[str]) -> dict[str, dict]:
+        return {n: self.companies[(user_id, n)] for n in norm_names if (user_id, n) in self.companies}
+
+    def insert_companies(self, rows: list[dict]) -> dict[str, dict]:
+        out = {}
+        for row in rows:
+            key = (row["user_id"], row["norm_name"])
+            if key not in self.companies:
+                self.companies[key] = {"status": "unverified", "last_verified_at": None, **row,
+                                       "id": str(uuid.uuid4())}
+                out[row["norm_name"]] = self.companies[key]
+        return out
+
+    def update_company(self, company_id: str, fields: dict) -> None:
+        for c in self.companies.values():
+            if c["id"] == company_id:
+                c.update(fields)
+
+    def link_jobs(self, user_id: str, company_id: str, job_ids: list[str]) -> None:
+        wanted = set(job_ids)
+        for (uid, _), j in self.jobs.items():
+            if uid == user_id and j["id"] in wanted:
+                j["company_id"] = company_id
+
+    def expire_jobs(self, user_id: str, sources: list[str], before: datetime) -> list[dict]:
+        out = []
+        for (uid, _), j in self.jobs.items():
+            if uid == user_id and j["source"] in sources and not j.get("is_expired") and j["last_verified_at"] < before:
+                j["is_expired"] = True
+                out.append({"id": j["id"], "title": j["title"], "company_name": j["company_name"]})
+        return out
+
+    def saved_job_ids(self, user_id: str, job_ids: list[str]) -> set[str]:
+        return {jid for jid in job_ids if (user_id, jid) in self.saved}
+
+    def due_follow_ups(self, user_id: str, today: date) -> list[dict]:
+        return [a for a in self.applications if a["user_id"] == user_id and a.get("follow_up_date")
+                and a["follow_up_date"] <= today and a.get("status") not in CLOSED_APPS]
+
+    def upcoming_interviews(self, user_id: str, start: datetime, end: datetime) -> list[dict]:
+        return [i for i in self.interviews if i["user_id"] == user_id and i.get("outcome", "scheduled") == "scheduled"
+                and i.get("scheduled_at") and start <= i["scheduled_at"] < end]
+
+    def notification_keys(self, user_id: str, keys: list[str]) -> set[str]:
+        have = {n["dedup_key"] for n in self.notifications if n["user_id"] == user_id}
+        return have & set(keys)
+
+    def insert_notifications(self, rows: list[dict]) -> None:
+        self.notifications.extend(dict(r) for r in rows)
+
+    def jobs_since(self, user_id: str, since: datetime) -> list[dict]:
+        out = []
+        for (uid, _), j in self.jobs.items():
+            if uid == user_id and j["discovered_at"] >= since:
+                m = self.matches.get(j["id"], {})
+                out.append({"id": j["id"], "title": j["title"], "company_name": j["company_name"],
+                            "score": m.get("score"), "category": m.get("category"), "ineligible": m.get("ineligible")})
+        return out
+
+    def count_rows(self, table: str, user_id: str, filters: dict[str, str]) -> int:
+        rows: list[Any] = {"companies": list(self.companies.values()), "applications": self.applications}.get(table, [])
+        want = {k: v.removeprefix("eq.") for k, v in filters.items()}
+        return sum(1 for r in rows if r.get("user_id") == user_id and all(str(r.get(k)) == v for k, v in want.items()))
+
+    def get_daily_report(self, user_id: str, day: date) -> dict | None:
+        row = self.daily_reports.get((user_id, day.isoformat()))
+        return row["summary"] if row else None
+
+    def upsert_daily_report(self, user_id: str, day: date, summary: dict) -> None:
+        self.daily_reports[(user_id, day.isoformat())] = {"user_id": user_id, "day": day.isoformat(),
+                                                          "summary": summary}
+
+    def add_audit(self, row: dict) -> None:
+        self.audit_logs.append({**row, "actor": "automation"})

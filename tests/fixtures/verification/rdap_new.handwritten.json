@@ -1,0 +1,8 @@
+{
+  "objectClassName": "domain",
+  "ldhName": "QUICKHIRE-JOBS.COM",
+  "events": [
+    {"eventAction": "registration", "eventDate": "2026-10-20T10:00:00Z"},
+    {"eventAction": "expiration", "eventDate": "2027-10-20T10:00:00Z"}
+  ]
+}

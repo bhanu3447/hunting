@@ -71,7 +71,8 @@ def test_ashby_real_sample_salary_and_remote():
 
 @pytest.mark.parametrize("name", sorted(SOURCES))
 def test_every_adapter_fetches_through_mock_transport(name, fixture_http):
-    boards = {"greenhouse": ["gitlab"], "lever": ["palantir"], "ashby": ["ashby"]}.get(name, [])
+    boards = {"greenhouse": ["gitlab"], "lever": ["palantir"], "ashby": ["ashby"],
+              "smartrecruiters": ["BoschGroup"], "workable": ["quillsoft"]}.get(name, [])
     jobs = SOURCES[name].fetch(fixture_http, SourceConfig(boards=boards, max_jobs=2))
     assert 1 <= len(jobs) <= 2 and all(j.source == name for j in jobs)
 

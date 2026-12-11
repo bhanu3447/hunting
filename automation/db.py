@@ -9,6 +9,8 @@ from typing import Any
 
 import httpx
 
+from automation.store3 import MemoryPhase3, PostgrestPhase3
+
 CHUNK = 50  # dedup keys per `in.(...)` filter, keeps URLs short
 
 
@@ -29,7 +31,7 @@ def _in(values: list[str]) -> str:
     return "in.(" + ",".join(f'"{v}"' for v in values) + ")"
 
 
-class PostgrestStore:
+class PostgrestStore(PostgrestPhase3):
     def __init__(self, url: str, service_key: str, client: httpx.Client | None = None, timeout: float = 30) -> None:
         self.base = url.rstrip("/") + "/rest/v1"
         headers = {"apikey": service_key, "Authorization": f"Bearer {service_key}",
@@ -115,7 +117,7 @@ class PostgrestStore:
                   json={"processed_at": now.isoformat(), "run_id": run_id}, prefer="return=minimal")
 
 
-class MemoryStore:
+class MemoryStore(MemoryPhase3):
     """Same interface as PostgrestStore, kept in memory (dry-run, tests)."""
 
     def __init__(self, users: list[dict] | None = None, profiles: dict[str, dict] | None = None,
@@ -126,6 +128,7 @@ class MemoryStore:
         self.matches: dict[str, dict] = {}
         self.runs: dict[str, dict] = {}
         self.requests = requests or []
+        self._init_phase3()
 
     def list_users(self) -> list[dict]:
         return list(self.users)

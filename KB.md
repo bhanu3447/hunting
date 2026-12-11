@@ -88,7 +88,9 @@ Login (Supabase email magic link / password), Dashboard (real counts only; DEMO 
 - Next: Phase 3 items not yet covered (company verification, daily report, quota monitoring page polish), Phase 4 approval queue.
 - [x] Live 2026-12-11: repo github.com/bhanu3447/hunting (public, MASTER_PROMPT.md git-ignored: has real name); Pages https://bhanu3447.github.io/hunting/ (DEMO mode until Supabase vars set); CI + Pages runs green.
 - [x] Supabase 2026-12-11: new free project `hunting` (ref ufjywhuzxgeluksdjxvl, ap-south-1; NOT project z's DB). 0001+0002 applied (15 tables, RLS). Auth: site_url = Pages URL, signups disabled (owner user created by admin). Repo vars VITE_SUPABASE_URL/ANON_KEY + secrets SUPABASE_URL/SERVICE_ROLE_KEY set; Pages rebuilt in real mode; first discover run green (0 users until profile+prefs saved). Local keys + DB password + mgmt token: `%LOCALAPPDATA%\zl-tools\secrets.json` (HUNTING_* entries) — never commit.
-- [ ] Blocked on user: Supabase project URL + anon key + service key (GitHub Secrets), GitHub repo for Pages.
+- [x] Phases 3-5 (2026-12-11): verification/ (company checks, scam signals), automation/{notify,report,phase3,store3,companies}.py, applications/ (package, screening answers, prefill helper — never clicks submit, email parse), interview/ (prep bank), SmartRecruiters + Workable adapters (Workable fixture hand-written), `0003_phase3_5.sql` (live), workflow `email.yml` (optional IMAP). Frontend `src/phase3` (queue, answers, companies, reports, notifications, activity) + `src/phase5` (recommended, remote, interviews, prep, email import, analytics) wired into App.tsx/Layout.tsx.
+- Verified 2026-12-11: pytest all pass, `ruff check .` clean, `automation.run --mock --dry-run` exit 0, frontend 130 tests + lint + tsc + build green.
+- Open: phone-size screenshot pass + PWA "add to home screen" (Phase 5 frontend agent was cut by rate limit; layout is Tailwind-responsive but not visually checked); live Workable/SmartRecruiters-in-pipeline run; owner login user still needed.
 
 ## 8. Handover (for Antigravity / next agent)
 See §0 commands, §4 spec, §7 status. Env vars: `.env.example`.
@@ -101,3 +103,4 @@ Supabase free (pauses after 7 days inactivity — scheduled runs keep it awake),
 
 ## 11. Changelog
 - 2026-12-11: project started from MASTER_PROMPT; KB enabled. Phase 1 + Phase 2 built by 6 parallel agents; `implies` rule added.
+- 2026-12-11: Phases 3-5 integrated (routes wired, mock routing for new adapters, ruff clean).

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Lever-like application (fixture)</title></head>
+<body>
+<h1>Apply: Java Developer (fixture)</h1>
+<form id="application-form" action="https://example.invalid/apply" method="post" enctype="multipart/form-data">
+  <label>Resume/CV * <input id="resume-upload-input" type="file" name="resume" required></label>
+  <label>Full name * <input name="name" required></label>
+  <label>Email * <input name="email" type="email" required></label>
+  <label>Phone <input name="phone"></label>
+  <label>LinkedIn URL <input name="urls[LinkedIn]"></label>
+  <label>GitHub URL <input name="urls[GitHub]"></label>
+  <label>Are you willing to relocate? * <input name="cards[abc][field0]" required></label>
+  <label>Additional information <textarea name="comments"></textarea></label>
+  <button type="submit" id="btn-submit">Submit application</button>
+</form>
+<script>
+  window.__submitted = false; window.__submitClicked = false;
+  document.addEventListener("submit", function (e) { window.__submitted = true; e.preventDefault(); }, true);
+  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit]")) window.__submitClicked = true; }, true);
+</script>
+</body></html>

@@ -1,0 +1,83 @@
+{
+ "id": "744000166595459",
+ "name": "Product Data & Change Management specialist (Power tools)",
+ "uuid": "e94ca7f7-3180-4425-94f7-8a9ec439b96f",
+ "jobId": "f5685412-f01d-423d-a989-bd2ef9435e7c",
+ "jobAdId": "5e0cd665-ae1b-4bca-ac89-4f660bee709b",
+ "defaultJobAd": true,
+ "refNumber": "REF300938F",
+ "company": {
+  "name": "Bosch Group",
+  "identifier": "BoschGroup"
+ },
+ "location": {
+  "city": "Bangalore",
+  "country": "in",
+  "address": "Electronic City",
+  "postalCode": "560100",
+  "remote": false,
+  "hybrid": false,
+  "fullLocation": "Bangalore, , India"
+ },
+ "customField": [
+  {
+   "fieldId": "5abe2a4ab60a5e486a2d9b1d",
+   "fieldLabel": "Contract type",
+   "valueId": "1e46492b-d24f-460c-b095-38cf08a778d8",
+   "valueLabel": "Unlimited"
+  },
+  {
+   "fieldId": "5abe28e96d8bc56863dd9746",
+   "fieldLabel": "Tariff Area",
+   "valueId": "2473485f-051f-4fbc-b802-f3620b73998c",
+   "valueLabel": "India Local Grades"
+  }
+ ],
+ "releasedDate": "2026-12-11T08:15:06.531Z",
+ "postingUrl": "https://jobs.smartrecruiters.com/BoschGroup/744000166595459-product-data-change-management-specialist-power-tools-",
+ "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/744000166595459-product-data-change-management-specialist-power-tools-?oga=true",
+ "referralUrl": "https://jobs.smartrecruiters.com/external-referrals/company/BoschGroup/publication/e94ca7f7-3180-4425-94f7-8a9ec439b96f?dcr_ci=BoschGroup",
+ "jobAd": {
+  "sections": {
+   "companyDescription": {
+    "title": "Company Description",
+    "text": "<p><strong>Bosch Global Software Technologies Private Limited</strong> is a 100% owned subsidiary of Robert Bosch GmbH, one of the world's leading global supplier of technology and services, offering end-to-end Engineering, IT and Business Solutions. With over 27,000+ associates, it’s the largest software development center of Bosch, outside Germany, indicating that it is the Technology Powerhouse of Bosch in India with a global footprint and presence in the US, Europe and the Asia Pacific region.</p>"
+   },
+   "jobDescription": {
+    "title": "Job Description",
+    "text": "<ul><li>Lead end-to-end design activities independently, from concept generation and evaluation to base designs and variant creation.</li><li>Experience in CAD Surface Design modules in CREO which includes ISDX-Interactive Surface Design &amp; Freestyle Modelling.</li><li>Plastic component design &amp; manufacturability</li><li>Manufacturing drawing creation &amp; tolerance analysis</li><li>Develop packaging concepts, structures and material specifications for Power Tools Accessories.</li><li>Coordinate the activities like packaging design, development, testing and validation.</li><li>Manage engineering change requests (ECR) and documentation.</li><li>Maintain packaging master data, BOMs and technical specifications in SAP.</li><li>Coordinate various teams like engineering, purchasing, suppliers and international stakeholders.</li></ul><p><strong>Mandatory Skills:</strong></p><p><strong>Must:</strong></p><ul><li>Creo, SAP, PDM Link, ECR management, technical documentation, Packaging design tools.</li><li>Testing, Quality &amp; Problem-Solving: Familiarity with product testing/Packaging Testing, BES-PE processes, engineering fundamentals, analytical problem-solving, and cross-functional collaboration</li></ul><p><strong>Good: </strong></p><ul><li><ul><li>NX, ESKO, Adobe Illustrator, Power BI, Life Cycle Assessment tools</li><li>&#xa0;Materials, Manufacturing &amp; Engineering: Strong knowledge of plastic and metal components, manufacturing processes, GD&amp;T, tolerance analysis,</li><li>Knowledge of manufacturing processes. (1) Injection Molding, (2)Pressure Die casting or any other casting</li></ul></li></ul>"
+   },
+   "qualifications": {
+    "title": "Qualifications",
+    "text": "<p>Mechanical Engineer</p>"
+   },
+   "additionalInformation": {
+    "title": "Additional Information",
+    "text": "<p>7-12 Years&#xa0;</p>"
+   }
+  }
+ },
+ "active": true,
+ "visibility": "PUBLIC",
+ "industry": {
+  "id": "computer_software",
+  "label": "Computer Software"
+ },
+ "function": {
+  "id": "engineering",
+  "label": "Engineering"
+ },
+ "experienceLevel": {
+  "id": "associate",
+  "label": "Associate"
+ },
+ "typeOfEmployment": {
+  "id": "permanent",
+  "label": "Full-time"
+ },
+ "language": {
+  "code": "en",
+  "label": "English",
+  "labelNative": "English (US)"
+ }
+}

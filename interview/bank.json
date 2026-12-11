@@ -1,0 +1,221 @@
+{
+  "_doc": "Interview question bank (brief §13). Ordered by importance inside each category; prep.py takes the first N. Level: 2-5 years backend Java.",
+  "categories": {
+    "core_java": {
+      "label": "Core Java",
+      "keywords": ["java", "jvm", "j2ee", "jdk", "core java", "collections", "multithreading", "concurrency"],
+      "questions": [
+        "How does HashMap work internally (hashing, buckets, collisions, treeification since Java 8, resize)?",
+        "What is the contract between equals() and hashCode(), and what breaks if you override only one?",
+        "Compare ArrayList vs LinkedList, and HashMap vs LinkedHashMap vs TreeMap vs ConcurrentHashMap.",
+        "Why is String immutable, and how do the String pool, StringBuilder and StringBuffer differ?",
+        "Checked vs unchecked exceptions: when do you use each, and how does try-with-resources work?",
+        "Explain the JVM memory areas (heap, stack, metaspace) and how G1 garbage collection works at a high level.",
+        "What does volatile guarantee, and how is it different from synchronized and AtomicInteger?",
+        "How do you create and manage threads with ExecutorService, and what is CompletableFuture used for?",
+        "What causes a deadlock, and how do you detect and prevent one?",
+        "Explain Java 8 Streams: intermediate vs terminal operations, laziness, and map vs flatMap.",
+        "What are functional interfaces and lambdas, and how do Optional and method references help?",
+        "What are records, sealed classes and pattern matching for instanceof/switch in Java 17+?",
+        "How do Comparable and Comparator differ, and how do you sort a list by several fields?",
+        "Explain the four OOP principles with an example from your own code.",
+        "What is the difference between fail-fast and fail-safe iterators?"
+      ]
+    },
+    "spring_boot": {
+      "label": "Spring Boot",
+      "keywords": ["spring", "spring boot", "springboot", "spring mvc", "spring data", "spring security", "jpa", "hibernate"],
+      "questions": [
+        "How does Spring Boot auto-configuration work (@SpringBootApplication, @EnableAutoConfiguration, conditional beans)?",
+        "Explain dependency injection in Spring: constructor vs field injection, and why constructor injection is preferred.",
+        "What are bean scopes (singleton, prototype, request, session), and what is the bean lifecycle?",
+        "@Component vs @Service vs @Repository vs @Controller vs @RestController: what is the difference?",
+        "How does @Transactional work (proxies, propagation, isolation, rollback rules, self-invocation pitfall)?",
+        "How do you handle exceptions globally in a REST API (@ControllerAdvice, @ExceptionHandler, ProblemDetail)?",
+        "How do you validate request bodies (@Valid, Bean Validation annotations, custom validators)?",
+        "What is the N+1 select problem in JPA/Hibernate and how do you fix it (fetch join, @EntityGraph, batch size)?",
+        "Lazy vs eager loading in JPA, and what causes LazyInitializationException?",
+        "How do profiles and externalized configuration work (application.yml, @ConfigurationProperties, env vars)?",
+        "How do you secure a REST API with Spring Security and JWT (filter chain, stateless sessions)?",
+        "What does Spring Boot Actuator provide and which endpoints would you expose in production?",
+        "How do you write tests in Spring Boot (@SpringBootTest vs @WebMvcTest vs @DataJpaTest, Mockito, Testcontainers)?",
+        "How do you call another service from Spring (RestTemplate vs WebClient vs RestClient vs OpenFeign) and handle timeouts?"
+      ]
+    },
+    "microservices": {
+      "label": "Microservices",
+      "keywords": ["microservice", "microservices", "distributed", "rest api", "restful", "docker", "kubernetes", "k8s", "api gateway", "service mesh", "spring cloud"],
+      "questions": [
+        "Monolith vs microservices: what are the trade-offs, and when would you not split a service?",
+        "How do microservices communicate (sync REST/gRPC vs async messaging), and how do you choose?",
+        "What is the circuit breaker pattern, and how do retries, timeouts and bulkheads fit with it (Resilience4j)?",
+        "How do you handle a transaction that spans several services (Saga: choreography vs orchestration, outbox pattern)?",
+        "What does an API gateway do (routing, auth, rate limiting), and what is service discovery?",
+        "How do you make an API idempotent, and why does it matter for retries?",
+        "How do you trace a request across services (correlation IDs, distributed tracing with OpenTelemetry)?",
+        "How do you manage configuration and secrets across many services and environments?",
+        "How do you version a REST API without breaking existing clients?",
+        "How do you deploy a service with zero downtime (rolling, blue-green, canary, readiness/liveness probes)?",
+        "What should go in a Dockerfile for a Spring Boot service, and how do you keep the image small?",
+        "Should each microservice own its database? What problems does a shared database cause?"
+      ]
+    },
+    "sql": {
+      "label": "SQL & Databases",
+      "keywords": ["sql", "mysql", "postgres", "postgresql", "oracle", "database", "rdbms", "jpa", "hibernate", "jdbc", "plsql"],
+      "questions": [
+        "Explain INNER, LEFT, RIGHT and FULL OUTER joins with an example.",
+        "Write a query to find the second highest salary (and the Nth highest) per department.",
+        "WHERE vs HAVING, and GROUP BY with aggregate functions: when do you use each?",
+        "How do indexes work (B-tree), what is a composite index, and when does an index not get used?",
+        "What are the ACID properties, and what are the transaction isolation levels and the anomalies they prevent?",
+        "What is normalization (1NF, 2NF, 3NF), and when would you denormalize?",
+        "How do you find and fix a slow query (EXPLAIN / execution plan, indexes, rewriting)?",
+        "What are window functions (ROW_NUMBER, RANK, DENSE_RANK, LAG) and give a use case.",
+        "DELETE vs TRUNCATE vs DROP: what is the difference?",
+        "How do optimistic and pessimistic locking work, and how does JPA @Version implement optimistic locking?",
+        "Write a query to find duplicate rows and delete all but one.",
+        "What is a deadlock in a database and how do you avoid it?"
+      ]
+    },
+    "angular": {
+      "label": "Angular",
+      "keywords": ["angular", "typescript", "rxjs", "frontend", "front-end", "full stack", "fullstack", "full-stack"],
+      "questions": [
+        "Explain the Angular component lifecycle hooks (ngOnInit, ngOnChanges, ngOnDestroy, ngAfterViewInit).",
+        "How does change detection work, and what does ChangeDetectionStrategy.OnPush change?",
+        "What are Observables vs Promises, and how do switchMap, mergeMap and concatMap differ?",
+        "How do you avoid memory leaks from subscriptions (async pipe, takeUntil, takeUntilDestroyed)?",
+        "How does dependency injection work in Angular (providedIn: 'root', hierarchical injectors)?",
+        "Template-driven vs reactive forms: when do you use each, and how do you write a custom validator?",
+        "How do routing, lazy loading and route guards work?",
+        "What are HTTP interceptors used for (auth tokens, error handling, loading indicators)?",
+        "What are standalone components and signals in recent Angular versions?",
+        "How do components share data (@Input/@Output, services with BehaviorSubject, state management)?",
+        "What is the difference between a component, a directive and a pipe? Pure vs impure pipes?"
+      ]
+    },
+    "kafka": {
+      "label": "Kafka",
+      "keywords": ["kafka", "event-driven", "event driven", "messaging", "rabbitmq", "message queue", "streaming", "pub/sub"],
+      "questions": [
+        "Explain Kafka topics, partitions, offsets, brokers and replication.",
+        "How do consumer groups work, and what happens during a rebalance?",
+        "How is message ordering guaranteed in Kafka, and how does the message key affect partitioning?",
+        "What are at-most-once, at-least-once and exactly-once delivery, and how do you get each?",
+        "How do producer acks (0, 1, all), retries and idempotent producers affect durability?",
+        "When do you commit offsets (auto vs manual commit), and what happens if a consumer crashes before committing?",
+        "How do you handle a poison message (retry topics, dead letter topic)?",
+        "How do you make a Kafka consumer idempotent?",
+        "What is consumer lag, and how do you monitor and reduce it?",
+        "Kafka vs RabbitMQ: how do they differ and when would you choose each?",
+        "How do you use Kafka with Spring (KafkaTemplate, @KafkaListener, error handlers)?"
+      ]
+    },
+    "redis": {
+      "label": "Redis & Caching",
+      "keywords": ["redis", "cache", "caching", "memcached", "in-memory"],
+      "questions": [
+        "What data structures does Redis offer (strings, hashes, lists, sets, sorted sets) and a use case for each?",
+        "Cache-aside vs write-through vs write-behind: how do they differ?",
+        "How do you choose a TTL and an eviction policy (LRU, LFU, allkeys vs volatile)?",
+        "What are cache penetration, cache breakdown (hot key) and cache avalanche, and how do you prevent each?",
+        "How do you keep the cache consistent with the database when data changes?",
+        "How do Redis persistence options RDB and AOF differ?",
+        "How would you implement a distributed lock with Redis, and what are its pitfalls?",
+        "How would you implement rate limiting with Redis?",
+        "How do you use Redis with Spring (@Cacheable, @CacheEvict, RedisTemplate)?",
+        "Why is Redis fast even though it executes commands on a single thread?"
+      ]
+    },
+    "system_design": {
+      "label": "System design (2-5 yrs)",
+      "keywords": ["system design", "scalability", "scalable", "high availability", "low latency", "architecture", "distributed"],
+      "always": true,
+      "questions": [
+        "Design a URL shortener: API, data model, ID generation, caching and scaling reads.",
+        "Design a rate limiter for a public API (token bucket vs sliding window, where to store counters).",
+        "Design a notification service that sends email/SMS/push with retries and user preferences.",
+        "Design the backend for an e-commerce order flow: order, payment and inventory services, and failure handling.",
+        "How would you scale a read-heavy REST API from 100 to 10,000 requests per second?",
+        "Explain horizontal vs vertical scaling, load balancing, and stateless services.",
+        "How do you choose between SQL and NoSQL for a new feature?",
+        "What is the CAP theorem, and what does eventual consistency mean in practice?",
+        "Design a job scheduler that runs millions of delayed tasks reliably.",
+        "How would you design pagination for a large, frequently changing list (offset vs cursor/keyset)?",
+        "Design a file upload service for large files (presigned URLs, chunking, virus scanning).",
+        "What would you log, measure and alert on for a new production service?"
+      ]
+    },
+    "coding": {
+      "label": "Coding practice",
+      "always": true,
+      "questions": [
+        "Arrays and strings: two pointers and sliding window (longest substring without repeating characters).",
+        "Hashing: two sum, group anagrams, first non-repeating character.",
+        "Linked lists: reverse a list, detect a cycle, merge two sorted lists.",
+        "Stacks and queues: valid parentheses, min stack, implement a queue with two stacks.",
+        "Trees: BFS/DFS traversals, height, lowest common ancestor, validate a BST.",
+        "Binary search on sorted arrays and on the answer (search in rotated sorted array).",
+        "Sorting: merge sort and quick sort, and their time and space complexity.",
+        "Heaps / PriorityQueue: top-K frequent elements, merge K sorted lists.",
+        "Graphs: BFS shortest path, number of islands, cycle detection, topological sort.",
+        "Dynamic programming basics: climbing stairs, coin change, longest common subsequence.",
+        "Java Streams exercises: group employees by department, find max salary per department, count word frequency.",
+        "Concurrency exercise: producer-consumer with BlockingQueue; print odd/even numbers with two threads.",
+        "Design an LRU cache (LinkedHashMap or HashMap + doubly linked list).",
+        "Big-O analysis: explain the time and space complexity of your solution."
+      ]
+    },
+    "project": {
+      "label": "Project explanation",
+      "always": true,
+      "questions": [
+        "Walk me through your current project: the business problem, the architecture and your role.",
+        "Draw the high-level architecture of your project and explain how a request flows through it.",
+        "What was the most difficult technical problem you solved, and how did you approach it?",
+        "Which modules or services did you own end to end?",
+        "How did you improve performance somewhere in your project? What did you measure before and after?",
+        "How is your project tested, built and deployed (CI/CD, environments, code review)?",
+        "Tell me about a production issue you debugged: symptoms, root cause and fix.",
+        "What design decision in your project would you change today, and why?",
+        "How do you handle security in your project (authentication, authorization, secrets, input validation)?",
+        "How did you work with QA, product and other teams on a release?",
+        "Explain one database schema or API you designed and the trade-offs you made."
+      ]
+    },
+    "behavioral": {
+      "label": "Behavioral (STAR)",
+      "always": true,
+      "questions": [
+        "Tell me about a time you disagreed with a teammate or lead. How did you resolve it?",
+        "Describe a time you missed a deadline or were about to. What did you do?",
+        "Tell me about a mistake you made in production and what you learned from it.",
+        "Describe a time you had to learn a new technology quickly.",
+        "Tell me about a time you went beyond your assigned work.",
+        "How do you handle unclear or changing requirements?",
+        "Describe a situation where you received critical feedback. How did you respond?",
+        "Tell me about a time you helped or mentored a colleague.",
+        "How do you prioritise when you have several urgent tasks?",
+        "Describe a time you improved a process for your team."
+      ]
+    },
+    "hr": {
+      "label": "HR",
+      "always": true,
+      "questions": [
+        "Tell me about yourself.",
+        "Why are you looking for a change?",
+        "Why do you want to join this company?",
+        "What are your strengths and areas for improvement?",
+        "Where do you see yourself in 3 to 5 years?",
+        "What is your current and expected CTC, and how flexible are you?",
+        "What is your notice period, and can it be negotiated or bought out?",
+        "Are you open to remote, hybrid or relocation? Any location constraints?",
+        "Do you have other offers or interviews in progress?",
+        "What kind of work environment and team do you prefer?",
+        "Do you have any questions for us?"
+      ]
+    }
+  }
+}

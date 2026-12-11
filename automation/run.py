@@ -53,6 +53,9 @@ def main(argv: list[str] | None = None) -> int:
                   "flags": store.matches[j["id"]]["breakdown"]["flags"]}
                  for j in store.jobs.values() if j["id"] in store.matches),
                 key=lambda m: -m["score"])[:10],
+            "companies": {c["name"]: c["status"] for c in store.companies.values()},
+            "notifications": [n["kind"] for n in store.notifications],
+            "daily_reports": len(store.daily_reports),
         }
     log.info("run_done", status=summary["status"], users=summary["users"])
     print(json.dumps(summary, indent=2, default=str))

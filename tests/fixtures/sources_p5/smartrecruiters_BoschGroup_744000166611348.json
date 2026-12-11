@@ -1,0 +1,83 @@
+{
+ "id": "744000166611348",
+ "name": "Expert - Tech Lead  Circuit Design Engineer_VM",
+ "uuid": "907d01a9-98d3-4a70-9b3a-2b091c0898f6",
+ "jobId": "47152de4-9378-4628-8aa7-f6deb549f882",
+ "jobAdId": "bdbea0e5-9a89-4af7-9f2a-a7b0bded199f",
+ "defaultJobAd": true,
+ "refNumber": "REF287095D",
+ "company": {
+  "name": "Bosch Group",
+  "identifier": "BoschGroup"
+ },
+ "location": {
+  "city": "bangalore",
+  "country": "in",
+  "address": "building 601 & 602, p.b.3000, adugodi. hosur road,",
+  "postalCode": "560030",
+  "remote": false,
+  "hybrid": false,
+  "fullLocation": "bangalore, , India"
+ },
+ "customField": [
+  {
+   "fieldId": "5abe2a4ab60a5e486a2d9b1d",
+   "fieldLabel": "Contract type",
+   "valueId": "1e46492b-d24f-460c-b095-38cf08a778d8",
+   "valueLabel": "Unlimited"
+  },
+  {
+   "fieldId": "5abe28e96d8bc56863dd9746",
+   "fieldLabel": "Tariff Area",
+   "valueId": "2473485f-051f-4fbc-b802-f3620b73998c",
+   "valueLabel": "India Local Grades"
+  }
+ ],
+ "releasedDate": "2026-12-11T09:30:35.993Z",
+ "postingUrl": "https://jobs.smartrecruiters.com/BoschGroup/744000166611348-expert-tech-lead-circuit-design-engineer-vm",
+ "applyUrl": "https://jobs.smartrecruiters.com/BoschGroup/744000166611348-expert-tech-lead-circuit-design-engineer-vm?oga=true",
+ "referralUrl": "https://jobs.smartrecruiters.com/external-referrals/company/BoschGroup/publication/907d01a9-98d3-4a70-9b3a-2b091c0898f6?dcr_ci=BoschGroup",
+ "jobAd": {
+  "sections": {
+   "companyDescription": {
+    "title": "Company Description",
+    "text": "<p><strong>Bosch Global Software Technologies Private Limited</strong>&#xa0;is a 100% owned subsidiary of Robert Bosch GmbH, one of the world's leading global supplier of technology and services, offering end-to-end Engineering, IT and Business Solutions. With over 27,000+ associates, it’s the largest software development center of Bosch, outside Germany, indicating that it is the Technology Powerhouse of Bosch in India with a global footprint and presence in the US, Europe and the Asia Pacific region.</p>"
+   },
+   "jobDescription": {
+    "title": "Job Description",
+    "text": "<p>Modify,&#xa0;and&#xa0;maintain&#xa0;Analog&#xa0;circuits&#xa0;for&#xa0;Automotive&#xa0;braking&#xa0;systems&#xa0;products.</p><p>Perform&#xa0;circuit&#xa0;calculations&#xa0;(Ex:&#xa0;Mathcad)&#xa0;and&#xa0;circuit&#xa0;simulations&#xa0;(Ex:&#xa0;Saber).</p><p>Ability&#xa0;to&#xa0;analyze&#xa0;impact&#xa0;of&#xa0;Electronic&#xa0;component&#xa0;changes&#xa0;in&#xa0;circuits.&#xa0;</p><p>Follow&#xa0;the&#xa0;well-defined&#xa0;product&#xa0;development&#xa0;lifecycle,&#xa0;which&#xa0;encompasses&#xa0;responsibility&#xa0;ownership&#xa0;to&#xa0;maintain&#xa0;HW&#xa0;layouts&#xa0;and&#xa0;circuit&#xa0;modules.</p><p>Make&#xa0;innovative&#xa0;proposals&#xa0;and&#xa0;suggest&#xa0;cost&#xa0;improvement&#xa0;in&#xa0;circuit&#xa0;design/product&#xa0;strategy-&#xa0;Interact&#xa0;with&#xa0;stakeholders&#xa0;from&#xa0;ECU&#xa0;customer&#xa0;team&#xa0;and&#xa0;function&#xa0;team&#xa0;to&#xa0;take&#xa0;care&#xa0;of&#xa0;aspects&#xa0;related&#xa0;to&#xa0;safety&#xa0;/&#xa0;thermal&#xa0;/&#xa0;reliability&#xa0;etc.</p><p>Able&#xa0;to&#xa0;test&#xa0;and&#xa0;do&#xa0;measurements&#xa0;in&#xa0;the&#xa0;lab.&#xa0;</p><p>Technical&#xa0;Skills&#xa0;needed-&#xa0;Excellent&#xa0;knowledge&#xa0;of&#xa0;Electronic&#xa0;Circuity&#xa0;Theory.</p><p>Knowledge&#xa0;of&#xa0;analog&#xa0;circuit&#xa0;design&#xa0;for&#xa0;power&#xa0;supply,&#xa0;ADC&#xa0;monitoring,&#xa0;CAN&#xa0;circuits.&#xa0;</p><p>Design&#xa0;knowledge&#xa0;of&#xa0;Gate&#xa0;Drivers,&#xa0;Motor&#xa0;Drives,&#xa0;DC-DC,&#xa0;Boost&#xa0;converters,&#xa0;LVR,&#xa0;MOSFET,&#xa0;etc-&#xa0;Experience&#xa0;in&#xa0;using&#xa0;the&#xa0;laboratory&#xa0;measurement&#xa0;equipment’s&#xa0;(CRO/&#xa0;Multimeter/&#xa0;Load&#xa0;boxes...)-&#xa0;Experience&#xa0;in&#xa0;Motor&#xa0;Path&#xa0;Design&#xa0;and&#xa0;48V&#xa0;Circuit&#xa0;Design&#xa0;development&#xa0;&#xa0;&#xa0;</p>"
+   },
+   "qualifications": {
+    "title": "Qualifications",
+    "text": "<p>B.E/B.Tech</p>"
+   },
+   "additionalInformation": {
+    "title": "Additional Information",
+    "text": "<p>7-13 Years</p>"
+   }
+  }
+ },
+ "active": true,
+ "visibility": "PUBLIC",
+ "industry": {
+  "id": "computer_software",
+  "label": "Computer Software"
+ },
+ "function": {
+  "id": "engineering",
+  "label": "Engineering"
+ },
+ "experienceLevel": {
+  "id": "associate",
+  "label": "Associate"
+ },
+ "typeOfEmployment": {
+  "id": "permanent",
+  "label": "Full-time"
+ },
+ "language": {
+  "code": "en",
+  "label": "English",
+  "labelNative": "English (US)"
+ }
+}

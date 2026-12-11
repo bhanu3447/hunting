@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { useApp } from '../app/context';
 import { phase2Routes } from '../phase2';
+import { phase3Routes } from '../phase3/routes';
+import { phase5Routes } from '../phase5/routes';
 import { DemoBadge } from './ui';
 
 const NAV = [
@@ -13,7 +15,7 @@ const NAV = [
   { to: '/search-links', label: 'Search links' },
   { to: '/profile', label: 'Profile' },
   { to: '/preferences', label: 'Preferences' },
-  ...phase2Routes.filter((r) => r.nav).map((r) => ({ to: `/${r.path}`, label: r.label })),
+  ...[...phase2Routes, ...phase3Routes, ...phase5Routes].filter((r) => r.nav).map((r) => ({ to: `/${r.path}`, label: r.label })),
 ];
 
 function SideNav({ onNavigate }: { onNavigate?: () => void }) {

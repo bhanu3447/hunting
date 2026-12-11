@@ -1,0 +1,10 @@
+{
+  "objectClassName": "domain",
+  "ldhName": "EXAMPLE-CORP.COM",
+  "status": ["client transfer prohibited"],
+  "events": [
+    {"eventAction": "last changed", "eventDate": "2025-08-14T07:01:31Z"},
+    {"eventAction": "registration", "eventDate": "2005-08-14T04:00:00Z"},
+    {"eventAction": "expiration", "eventDate": "2027-08-13T04:00:00Z"}
+  ]
+}

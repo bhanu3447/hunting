@@ -1,0 +1,32 @@
+From: Tealbyte Hiring <hiring@tealbyte.example>
+To: candidate@inbox.example
+Subject: Next steps: technical round with Tealbyte
+Date: Fri, 11 Dec 2026 04:00:00 +0000
+Message-ID: <int-0004@tealbyte.example>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============0116546280732801355=="
+
+--===============0116546280732801355==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello,
+
+Congratulations on clearing the screening. Your technical round interview is =
+scheduled for Friday 19 Dec, 3:30 pm IST.
+Join with Google Meet: https://meet.google.com/abc-defg-hij
+
+Regards,
+Tealbyte
+
+--===============0116546280732801355==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Hello,</p><p>Congratulations on clearing the screening. Your technical rou=
+nd interview is scheduled for Friday 19 Dec, 3:30 pm IST.</p><p>Join: <a href=
+=3D'https://meet.google.com/abc-defg-hij'>Google Meet</a></p>
+
+--===============0116546280732801355==--

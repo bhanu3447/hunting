@@ -19,6 +19,10 @@ def _fixture_for(url: httpx.URL) -> str | None:
     boards = {"boards-api.greenhouse.io": "greenhouse", "api.lever.co": "lever", "api.ashbyhq.com": "ashby"}
     if host in boards and parts:
         return f"{boards[host]}_{parts[-1] if host != 'boards-api.greenhouse.io' else parts[-2]}.json"
+    if host == "api.smartrecruiters.com" and len(parts) >= 4:  # /v1/companies/{id}/postings[/{postingId}]
+        return "sources_p5/smartrecruiters_" + "_".join([parts[2]] + parts[4:5]) + ".json"
+    if host == "apply.workable.com" and parts:
+        return f"sources_p5/workable_{parts[-1]}.handwritten.json"
     return None
 
 
