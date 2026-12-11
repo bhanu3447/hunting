@@ -1,12 +1,12 @@
 name: Discover jobs
 
-# 08:00 / 13:00 / 19:00 IST = 02:30 / 07:30 / 13:30 UTC.
+# Hourly at :30 UTC = :00 IST. Each user's job_preferences.run_hours_ist (default 08, 13, 19 IST) decides whether
+# that hour is a run for them; other hours exit in seconds without fetching anything (public repo: Actions minutes
+# are free, and the pip cache keeps an idle run to ~30 s). Manual dispatch and run-now requests ignore the hours.
 # GitHub may delay or drop scheduled runs under load; do not rely on exact times.
 on:
   schedule:
-    - cron: "30 2 * * *"
-    - cron: "30 7 * * *"
-    - cron: "30 13 * * *"
+    - cron: "30 * * * *"
   workflow_dispatch:
     inputs:
       trigger:
@@ -30,6 +30,12 @@ jobs:
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      SMTP_FROM: ${{ secrets.SMTP_FROM }}
+      SMTP_TO: ${{ secrets.SMTP_TO }}
       HUNT_TRIGGER: ${{ github.event_name == 'workflow_dispatch' && inputs.trigger || 'schedule' }}
     steps:
       - name: Check secrets
@@ -51,6 +57,13 @@ jobs:
           cache-dependency-path: requirements.txt
       - if: steps.guard.outputs.ok == 'true'
         run: pip install -r requirements.txt
+      - if: steps.guard.outputs.ok == 'true'
+        name: Restore feed validator cache (ETag / Last-Modified)
+        uses: actions/cache@v4
+        with:
+          path: .cache/http
+          key: http-cache-${{ github.run_id }}
+          restore-keys: http-cache-
       - if: steps.guard.outputs.ok == 'true'
         name: Run discovery
         run: python -m automation.run --trigger "$HUNT_TRIGGER"

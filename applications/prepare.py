@@ -16,6 +16,7 @@ from datetime import UTC, date, datetime
 from urllib.parse import parse_qs, urlparse
 
 from applications.answers import answer_for, answers_index
+from job_sources.normalize import norm, norm_company
 
 STATUSES = (
     "discovered", "shortlisted", "saved", "resume_generated", "awaiting_approval", "ready_to_apply",
@@ -169,15 +170,25 @@ def is_submitted(app: dict) -> bool:
             or bool(app.get("applied_at")))
 
 
+def _company_title(app: dict) -> tuple[str, str]:
+    return (norm_company(app.get("company_name") or app.get("company")),
+            norm(app.get("job_title") or app.get("title")))
+
+
 def _same_job(a: dict, b: dict) -> bool:
     if a.get("job_id") and b.get("job_id"):
         return a["job_id"] == b["job_id"]
     url_a, url_b = a.get("job_url"), b.get("job_url")
-    return bool(url_a) and url_a == url_b
+    if url_a and url_a == url_b:
+        return True
+    # hand-imported rows (no job_id / same URL): same normalised company + title is the same job
+    (company_a, title_a), (company_b, title_b) = _company_title(a), _company_title(b)
+    return bool(company_a and title_a) and (company_a, title_a) == (company_b, title_b)
 
 
 def check_duplicate(application: dict, others: list[dict] | None) -> None:
-    """Refuse when another application for the same job was already submitted."""
+    """Refuse when another application for the same job (same job_id, same URL, or same normalised
+    company + title) was already submitted."""
     for other in others or []:
         if other.get("id") != application.get("id") and _same_job(application, other) and is_submitted(other):
             raise PrepareError(f"duplicate: application {other.get('id')} for this job is already submitted")

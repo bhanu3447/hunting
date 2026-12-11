@@ -49,6 +49,8 @@ export interface Preferences {
   ashby_boards: string[];
   enabled_sources: string[];
   daily_discover_limit: number;
+  /** IST hours (0-23) at which scheduled runs happen; DB default [8,13,19]. */
+  run_hours_ist: number[];
 }
 
 export interface Job {
@@ -170,6 +172,7 @@ export const DEFAULT_PREFS: Preferences = {
   ashby_boards: [],
   enabled_sources: [...SOURCES],
   daily_discover_limit: 100,
+  run_hours_ist: [8, 13, 19],
 };
 
 export const EMPTY_PROFILE: Profile = {

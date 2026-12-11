@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Lever-style application (MIMIC fixture, not a live site)</title></head>
+<body>
+<h1>Backend Engineer (mimic of a Lever apply page)</h1>
+<form id="application-form" action="https://example.invalid/apply" method="post" enctype="multipart/form-data">
+  <label>Resume/CV *
+    <span class="btn">ATTACH RESUME/CV</span>
+    <input id="resume-upload-input" type="file" name="resume" style="position:absolute;left:-9999px" required>
+  </label>
+  <label>Full name * <input name="name" required></label>
+  <label>Email * <input type="email" name="email" required></label>
+  <label>Phone <input name="phone"></label>
+  <label>LinkedIn URL <input name="urls[LinkedIn]"></label>
+  <label>GitHub URL <input name="urls[GitHub]"></label>
+  <label>Additional information <textarea name="comments"></textarea></label>
+  <label>What is your expected CTC? * <input name="cards[abc][field0]" required></label>
+  <label><input type="checkbox" name="consent" id="consent"> I agree to the Terms and consent to storing my application data</label>
+  <button type="submit" id="submit-app">Submit application</button>
+</form>
+<script>
+  window.__submitted = false; window.__submitClicked = false;
+  document.addEventListener("submit", function (e) { window.__submitted = true; e.preventDefault(); }, true);
+  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit],button:not([type=button])")) window.__submitClicked = true; }, true);
+  var q = new URLSearchParams(location.search).get("blocker");
+  if (q === "captcha") { var c = document.createElement("div"); c.className = "g-recaptcha"; c.setAttribute("data-sitekey", "fixture"); document.forms[0].appendChild(c); }
+  if (q === "login") { var p = document.createElement("input"); p.type = "password"; p.name = "password"; document.forms[0].appendChild(p); }
+</script>
+</body></html>

@@ -354,7 +354,7 @@
       },
       "score": 82,
       "category": "good",
-      "ineligible": false,
+      "ineligible": true,
       "flags": [
         "contractor"
       ],

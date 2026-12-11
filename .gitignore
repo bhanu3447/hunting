@@ -38,3 +38,6 @@ Thumbs.db
 
 # Personal brief (contains real name/profile)
 MASTER_PROMPT.md
+
+# HTTP validator cache (ETag / Last-Modified)
+.cache/

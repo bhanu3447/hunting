@@ -186,6 +186,9 @@ export class MockApi implements DataApi {
     const id = uid();
     this.update((s) => {
       if (a.job_id && s.applications.some((x) => x.job_id === a.job_id)) throw new Error('This job is already tracked');
+      if (!a.job_id && s.applications.some((x) => !x.job_id && x.company_name.toLowerCase() === a.company_name.toLowerCase() && x.job_title.toLowerCase() === a.job_title.toLowerCase())) {
+        throw new Error('Already in your tracker (same company and title)');
+      }
       const at = nowIso();
       const app: Application = {
         job_id: null, job_url: null, status: 'discovered', applied_at: null, resume_id: null, match_score: null,

@@ -53,6 +53,8 @@ export interface ReportSummary {
   top_jobs?: { id: string; title: string; company: string; score: number }[];
   sources?: Record<string, unknown>;
   errors?: string[];
+  /** Optional AI usage counters written by the run (shape not fixed; may be null). */
+  ai_usage?: Record<string, unknown> | null;
 }
 
 export interface DailyReport {

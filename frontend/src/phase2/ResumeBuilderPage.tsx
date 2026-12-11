@@ -151,7 +151,7 @@ export function ResumeBuilderPage() {
         {jobId && !job && <p className="text-sm text-rose-600">Job not found.</p>}
         {!confirmed && (
           <p className="text-sm text-amber-700 dark:text-amber-300">
-            Confirm your master resume first: <Link className="underline" to="/resume">Master resume</Link>.
+            Confirm your master resume first: <Link className="underline tap-link" to="/resume">Master resume</Link>.
           </p>
         )}
         {ctx && confirmed && (

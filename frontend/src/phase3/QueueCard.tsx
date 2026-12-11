@@ -133,7 +133,7 @@ export function QueueCard({ app, all, versions, answers, job, profile, email, on
         {forJob.length === 0 ? (
           <p className="text-sm">
             No approved resume for this job.{' '}
-            <Link className="text-indigo-600 underline dark:text-indigo-400" to={app.job_id ? builderUrl(app.job_id) : '/resume/builder'}>
+            <Link className="text-indigo-600 underline tap-link dark:text-indigo-400" to={app.job_id ? builderUrl(app.job_id) : '/resume/builder'}>
               Open the resume builder
             </Link>
           </p>
@@ -160,7 +160,7 @@ export function QueueCard({ app, all, versions, answers, job, profile, email, on
         <legend className="label">Screening answers</legend>
         {answers.length === 0 ? (
           <p className="text-sm text-slate-500">
-            No saved answers. Add them on the <Link className="underline" to="/answers">Screening answers</Link> page.
+            No saved answers. Add them on the <Link className="underline tap-link" to="/answers">Screening answers</Link> page.
           </p>
         ) : (
           <ul className="flex flex-col gap-2">

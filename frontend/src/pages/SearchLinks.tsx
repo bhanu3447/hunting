@@ -31,7 +31,7 @@ export function SearchLinks() {
                   .filter((l) => l.portal === p.name)
                   .map((l) => (
                     <li key={l.url}>
-                      <a className="text-indigo-700 underline dark:text-indigo-300" href={l.url} target="_blank" rel="noopener noreferrer">
+                      <a className="text-indigo-700 underline tap-link dark:text-indigo-300" href={l.url} target="_blank" rel="noopener noreferrer">
                         Search “{l.role}” ↗
                       </a>
                     </li>

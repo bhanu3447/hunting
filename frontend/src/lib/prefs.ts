@@ -7,6 +7,9 @@ export function validatePrefs(p: Preferences): string | null {
   if (!(p.min_experience >= 0 && p.max_experience <= 60)) return 'Experience must be between 0 and 60 years';
   if (p.min_experience > p.max_experience) return 'Min experience cannot exceed max experience';
   if (!Number.isInteger(p.daily_discover_limit) || p.daily_discover_limit < 0 || p.daily_discover_limit > 1000) return 'Daily limit must be 0–1000';
+  const hours = p.run_hours_ist ?? [];
+  if (hours.length === 0) return 'Pick at least one run hour';
+  if (hours.some((h) => !Number.isInteger(h) || h < 0 || h > 23)) return 'Run hours must be whole hours between 0 and 23';
   if (p.salary_min !== null && !(p.salary_min >= 0)) return 'Minimum salary must be a positive number';
   if (p.salary_currency && !/^[A-Z]{3}$/.test(p.salary_currency)) return 'Currency must be a 3-letter code such as INR or USD';
   const bad = [...p.greenhouse_boards, ...p.lever_boards, ...p.ashby_boards].find((b) => !SLUG_RE.test(b));

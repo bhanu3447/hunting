@@ -57,7 +57,30 @@ function Notes({ company, onSaved }: { company: Company; onSaved: () => void }) 
   );
 }
 
-function CompanyDetail({ company, jobs, onSaved }: { company: Company; jobs: JobWithMatch[]; onSaved: () => void }) {
+function ReverifyButton({ company, pending, onQueued }: { company: Company; pending: boolean; onQueued: () => void }) {
+  const api3 = usePhase3Api();
+  const { toast } = useApp();
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try {
+      await api3.requestVerify(company.id);
+      toast('Re-verification queued', 'success');
+      onQueued();
+    } catch (e) {
+      toast(errorMessage(e), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <button type="button" className="btn-secondary" disabled={busy || pending} onClick={run}>
+      {pending ? 'Re-verify queued' : 'Re-verify now'}
+    </button>
+  );
+}
+
+function CompanyDetail({ company, jobs, pending, onSaved }: { company: Company; jobs: JobWithMatch[]; pending: boolean; onSaved: () => void }) {
   const questions = suggestedQuestions(company);
   const own = jobsOf(company, jobs);
   return (
@@ -67,7 +90,10 @@ function CompanyDetail({ company, jobs, onSaved }: { company: Company; jobs: Job
           <h2 className="break-words text-lg font-semibold tracking-tight">{company.name}</h2>
           <p className="text-xs text-slate-500">Last checked {fmtDateTime(company.last_verified_at)}</p>
         </div>
-        <CompanyStatusBadge status={company.status} />
+        <div className="flex flex-wrap items-center gap-2">
+          <CompanyStatusBadge status={company.status} />
+          <ReverifyButton company={company} pending={pending} onQueued={onSaved} />
+        </div>
       </header>
       <p role="note" className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
         {DISCLAIMER}
@@ -141,7 +167,7 @@ function CompanyDetail({ company, jobs, onSaved }: { company: Company; jobs: Job
                 <span className="flex flex-wrap items-center gap-2">
                   {j.match && <ScoreBadge score={j.match.score} category={j.match.category} />}
                   <SafeLink href={j.apply_url}>Posting</SafeLink>
-                  <Link className="text-indigo-600 underline dark:text-indigo-400" to={builderUrl(j.id)}>
+                  <Link className="text-indigo-600 underline tap-link dark:text-indigo-400" to={builderUrl(j.id)}>
                     Tailor resume
                   </Link>
                 </span>
@@ -149,7 +175,7 @@ function CompanyDetail({ company, jobs, onSaved }: { company: Company; jobs: Job
             ))}
           </ul>
         )}
-        <Link className="mt-2 inline-block text-sm text-indigo-600 underline dark:text-indigo-400" to={`/jobs?company=${encodeURIComponent(company.name)}`}>
+        <Link className="mt-2 inline-block text-sm text-indigo-600 underline tap-link dark:text-indigo-400" to={`/jobs?company=${encodeURIComponent(company.name)}`}>
           Open in Jobs
         </Link>
       </section>
@@ -162,11 +188,11 @@ export function CompaniesPage() {
   const api3 = usePhase3Api();
   const [params] = useSearchParams();
   const [q, setQ] = useState('');
-  const data = useAsync(() => Promise.all([api3.listCompanies(), api.listJobs()]), api.mode);
+  const data = useAsync(() => Promise.all([api3.listCompanies(), api.listJobs(), api3.pendingVerifies()]), api.mode);
 
   if (data.error) return <ErrorState message={data.error} onRetry={data.reload} />;
   if (!data.data) return <Skeleton />;
-  const [companies, jobs] = data.data;
+  const [companies, jobs, pendingIds] = data.data;
   const shown = companies.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()));
   const selected = companies.find((c) => c.id === params.get('id')) ?? null;
 
@@ -195,7 +221,7 @@ export function CompaniesPage() {
             </ul>
           </div>
           {selected ? (
-            <CompanyDetail company={selected} jobs={jobs} onSaved={data.reload} />
+            <CompanyDetail company={selected} jobs={jobs} pending={pendingIds.includes(selected.id)} onSaved={data.reload} />
           ) : (
             <EmptyState title="Select a company">Pick a company to see its evidence, benefits and recruiter questions.</EmptyState>
           )}

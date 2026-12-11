@@ -123,10 +123,35 @@ function PrefsForm({ initial }: { initial: Preferences }) {
         </Field>
       </section>
 
+      <RunHours values={p.run_hours_ist} onChange={set('run_hours_ist')} />
+
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
       <button className="btn-primary" type="submit" disabled={busy || !!error}>
         Save preferences
       </button>
     </form>
+  );
+}
+
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+const hourLabel = (h: number) => `${String(h).padStart(2, '0')}:00`;
+
+export function RunHours({ values, onChange }: { values: number[]; onChange: (v: number[]) => void }) {
+  const toggle = (h: number, on: boolean) => onChange((on ? [...values, h] : values.filter((x) => x !== h)).sort((a, b) => a - b));
+  return (
+    <section className="card">
+      <fieldset>
+        <legend className="label">Run hours (IST)</legend>
+        <p className="mb-2 text-sm text-slate-500">Scheduled discovery runs happen at these hours (India time). Pick at least one.</p>
+        <div className="flex flex-wrap gap-2">
+          {HOURS.map((h) => (
+            <label key={h} className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-sm transition hover:border-white/25">
+              <input type="checkbox" className="h-4 w-4 accent-indigo-600" checked={values.includes(h)} onChange={(e) => toggle(h, e.target.checked)} />
+              {hourLabel(h)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </section>
   );
 }

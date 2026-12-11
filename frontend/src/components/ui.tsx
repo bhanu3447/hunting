@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { displayLabel } from '../lib/format';
+import { CHIP_REMOVE_CLASS } from '../lib/tap';
 import { categoryLabel } from '../lib/match';
 import { InfinityMark } from './icons';
 import { useModal } from './useModal';
@@ -120,7 +121,7 @@ export function ChipsInput({ label, values, onChange, placeholder, max = 100 }: 
         {values.map((v) => (
           <span key={v} className="chip bg-indigo-50 text-indigo-800 dark:!border-violet-300/30 dark:!bg-violet-400/15 dark:text-violet-100">
             {v}
-            <button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(values.filter((x) => x !== v))} className="hover:text-rose-600">
+            <button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(values.filter((x) => x !== v))} className={`${CHIP_REMOVE_CLASS} hover:text-rose-600`}>
               ×
             </button>
           </span>

@@ -13,6 +13,10 @@ export interface Phase3Api {
   readonly mode: 'supabase' | 'mock';
   listCompanies(): Promise<Company[]>;
   updateCompanyNotes(id: string, notes: string): Promise<void>;
+  /** Queues an automation_requests row (kind 'verify', payload {company_id}); throws if one is already pending. */
+  requestVerify(companyId: string): Promise<void>;
+  /** company ids with a pending (unprocessed) verify request. */
+  pendingVerifies(): Promise<string[]>;
   listNotifications(): Promise<AppNotification[]>;
   markRead(id: string): Promise<void>;
   markAllRead(): Promise<void>;
@@ -100,6 +104,16 @@ export class MockPhase3Api extends BasePhase3 implements Phase3Api {
   async updateCompanyNotes(id: string, notes: string) {
     this.update((s) => s.companies.filter((c) => c.id === id).forEach((c) => (c.notes = notes)));
   }
+  async requestVerify(companyId: string) {
+    this.update((s) => {
+      s.verifyRequests ??= {};
+      if (s.verifyRequests[companyId]) throw new Error('A re-verification is already queued for this company');
+      s.verifyRequests[companyId] = nowIso(); // DEMO: no worker runs in mock mode, so it stays pending
+    });
+  }
+  async pendingVerifies() {
+    return Object.keys(this.load().verifyRequests ?? {});
+  }
   async listNotifications() {
     return byNewest(this.load().notifications);
   }
@@ -171,6 +185,15 @@ export class SupabasePhase3Api extends BasePhase3 implements Phase3Api {
   }
   async updateCompanyNotes(id: string, notes: string) {
     check(await (await this.sb()).from('companies').update({ notes }).eq('id', id));
+  }
+  async requestVerify(companyId: string) {
+    const user_id = await this.uid();
+    const { error } = await (await this.sb()).from('automation_requests').insert({ user_id, kind: 'verify', payload: { company_id: companyId } });
+    if (error) throw new Error(error.code === '23505' ? 'A re-verification is already queued for this company' : error.message);
+  }
+  async pendingVerifies() {
+    const rows = check(await (await this.sb()).from('automation_requests').select('payload').eq('kind', 'verify').is('processed_at', null).limit(500)) as { payload: { company_id?: string } | null }[];
+    return (rows ?? []).map((r) => r.payload?.company_id).filter((x): x is string => !!x);
   }
   async listNotifications() {
     return check(await (await this.sb()).from('notifications').select('id,kind,title,body,link,read_at,created_at').order('created_at', { ascending: false }).limit(200)) as AppNotification[];

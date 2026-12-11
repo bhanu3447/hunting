@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Ashby-style application (MIMIC fixture, not a live site)</title></head>
+<body>
+<h1>Backend Engineer (mimic of an Ashby application form)</h1>
+<form id="application" action="https://example.invalid/apply" method="post" enctype="multipart/form-data">
+  <label for="_systemfield_name">Name *</label><input id="_systemfield_name" name="_systemfield_name" required>
+  <label for="_systemfield_email">Email *</label><input id="_systemfield_email" name="_systemfield_email" type="email" required>
+  <label for="phone">Phone</label><input id="phone" name="_systemfield_phone" type="tel">
+  <label for="li">LinkedIn</label><input id="li" name="linkedin_profile">
+  <label for="gh">GitHub</label><input id="gh" name="github_profile">
+  <div><span>Resume *</span><button type="button">Upload File</button>
+    <input id="_systemfield_resume" type="file" name="_systemfield_resume" style="display:none" required></div>
+  <label for="cover">Cover letter</label><textarea id="cover" name="cover_letter"></textarea>
+  <label for="ctc">What is your expected CTC? *</label><input id="ctc" name="ctc" required>
+  <label><input type="checkbox" id="consent" name="consent"> I declare the information provided is true and I agree to the terms</label>
+  <button type="submit" id="submit-app">Submit Application</button>
+</form>
+<script>
+  window.__submitted = false; window.__submitClicked = false;
+  document.addEventListener("submit", function (e) { window.__submitted = true; e.preventDefault(); }, true);
+  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit],button:not([type=button])")) window.__submitClicked = true; }, true);
+  var q = new URLSearchParams(location.search).get("blocker");
+  if (q === "captcha") { var c = document.createElement("div"); c.className = "g-recaptcha"; c.setAttribute("data-sitekey", "fixture"); document.forms[0].appendChild(c); }
+  if (q === "login") { var p = document.createElement("input"); p.type = "password"; p.name = "password"; document.forms[0].appendChild(p); }
+</script>
+</body></html>

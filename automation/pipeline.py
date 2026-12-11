@@ -9,6 +9,8 @@ from typing import Any
 
 from automation.log import JsonLogger
 from automation.phase3 import RunContext, audit, postprocess, verify_limit
+from automation.schedule import is_due, request_kind
+from automation.verify_requests import process_verify_requests
 from job_sources import BOARD_SOURCES, SOURCES
 from job_sources.http import HttpClient, SourceError
 from job_sources.models import Job
@@ -25,6 +27,7 @@ class Options:
     max_jobs_per_source: int = 200
     now: datetime = field(default_factory=lambda: datetime.now(UTC))
     verify_limit: int = field(default_factory=verify_limit)
+    respect_hours: bool = False  # scheduled runs only: skip users whose run_hours_ist excludes the IST hour
 
 
 def prefilter(job: Job, prefs: dict) -> bool:
@@ -142,11 +145,20 @@ def _run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogg
 
 def run(store, http: HttpClient, opts: Options, log: JsonLogger) -> dict:
     pending: dict[str, list[str]] = {}
+    verify_reqs: list[dict] = []
     for req in store.pending_requests():
-        pending.setdefault(req["user_id"], []).append(req["id"])
+        if request_kind(req) == "verify":
+            verify_reqs.append(req)
+        else:
+            pending.setdefault(req["user_id"], []).append(req["id"])
+    verified = process_verify_requests(store, http, verify_reqs, opts.now, log)
     users = store.list_users()
     if opts.requests_only:
         users = [u for u in users if u["user_id"] in pending]
+    elif opts.respect_hours and opts.trigger == "schedule":
+        due = [u for u in users if u["user_id"] in pending or is_due(u, opts.now)]
+        log.info("schedule_filter", users=len(users), due=len(due))
+        users = due
     results = []
     for prefs in users:
         trigger = "request" if opts.requests_only else opts.trigger
@@ -164,4 +176,4 @@ def run(store, http: HttpClient, opts: Options, log: JsonLogger) -> dict:
     statuses = [r["status"] for r in results]
     overall = "failed" if statuses and all(s == "failed" for s in statuses) else (
         "partial" if any(s in ("failed", "partial") for s in statuses) else "success")
-    return {"status": overall, "users": len(results), "results": results}
+    return {"status": overall, "users": len(results), "results": results, "verify_requests": verified}

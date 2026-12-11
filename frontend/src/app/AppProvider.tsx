@@ -35,7 +35,7 @@ export function AppProvider({ api, initialSession, children }: { api: DataApi; i
             className={`rounded-lg px-4 py-3 text-sm text-white shadow-lg ${t.kind === 'error' ? 'bg-rose-600' : t.kind === 'success' ? 'bg-emerald-600' : 'bg-slate-800'}`}
           >
             {t.text}
-            <button className="float-right ml-2 opacity-80 hover:opacity-100" aria-label="Dismiss notification" onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))}>
+            <button className="tap-target float-right ml-2 opacity-80 hover:opacity-100" aria-label="Dismiss notification" onClick={() => setToasts((x) => x.filter((y) => y.id !== t.id))}>
               ×
             </button>
           </div>

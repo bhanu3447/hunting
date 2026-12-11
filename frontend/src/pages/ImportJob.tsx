@@ -5,7 +5,7 @@ import { useAsync } from '../app/useAsync';
 import { MatchView } from '../components/MatchView';
 import { ErrorState, Field, PageHeader, Spinner } from '../components/ui';
 import { errorMessage } from '../lib/data';
-import { dedupKey } from '../lib/dedup';
+import { dedupKey, findExistingCompanyTitle } from '../lib/dedup';
 import { scoreJob } from '../lib/match';
 import { DEFAULT_PREFS, EMPTY_PROFILE, type JobWithMatch, type NewJob } from '../lib/types';
 import { safeHttpUrl } from '../lib/url';
@@ -24,8 +24,8 @@ export function ImportJob() {
   const { api, toast } = useApp();
   const nav = useNavigate();
   const ctx = useAsync(async () => {
-    const [profile, prefs] = await Promise.all([api.getProfile(), api.getPreferences()]);
-    return { profile: profile ?? EMPTY_PROFILE, prefs: prefs ?? DEFAULT_PREFS };
+    const [profile, prefs, jobs, apps] = await Promise.all([api.getProfile(), api.getPreferences(), api.listJobs(), api.listApplications()]);
+    return { profile: profile ?? EMPTY_PROFILE, prefs: prefs ?? DEFAULT_PREFS, jobs, apps };
   });
   const [form, setForm] = useState<Form>({ url: '', title: '', company: '', location: '', jd: '' });
   const [dup, setDup] = useState<{ key: string; job: JobWithMatch | null } | null>(null);
@@ -59,11 +59,15 @@ export function ImportJob() {
     () => ({ title: form.title.trim(), description: form.jd, tags: [], required_skills: [] }),
     [form.title, form.jd],
   );
+  const existing = useMemo(
+    () => (ctx.data && ready ? findExistingCompanyTitle(form.company, form.title, ctx.data.jobs, ctx.data.apps) : null),
+    [ctx.data, ready, form.company, form.title],
+  );
   const preview = useMemo(() => (ctx.data && ready ? scoreJob(job, ctx.data.profile, ctx.data.prefs) : null), [ctx.data, ready, job]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!ready || urlError || !preview || !ctx.data) return;
+    if (!ready || urlError || !preview || !ctx.data || existing) return;
     setBusy(true);
     try {
       const key = await dedupKey(form.company, form.title, form.location);
@@ -84,7 +88,7 @@ export function ImportJob() {
     }
   };
 
-  const isDup = ready && dup?.job;
+  const isDup = (ready && dup?.job) || existing;
   return (
     <>
       <PageHeader title="Import job" subtitle="Paste a job from any portal (LinkedIn, Naukri, …). It is scored in your browser and saved as source “manual”." />
@@ -104,7 +108,11 @@ export function ImportJob() {
           </Field>
           {isDup && (
             <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
-              Possible duplicate: “{dup.job!.title}” at {dup.job!.company_name} is already in your <Link className="underline" to="/jobs">jobs</Link>.
+              {dup?.job ? (
+                <>Possible duplicate: “{dup.job.title}” at {dup.job.company_name} is already in your <Link className="underline tap-link" to="/jobs">jobs</Link>.</>
+              ) : (
+                <>Already {existing!.kind === 'job' ? 'in your jobs' : 'tracked as an application'}: “{existing!.title}” at {existing!.company}. Importing again is blocked.</>
+              )}
             </p>
           )}
           <button type="submit" className="btn-primary" disabled={busy || !ready || !!urlError || !preview || !!isDup}>

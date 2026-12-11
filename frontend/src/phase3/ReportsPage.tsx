@@ -34,7 +34,7 @@ function ReportDetail({ report }: { report: DailyReport }) {
                 </span>
                 <span className="flex gap-2">
                   <strong>{j.score}</strong>
-                  <Link className="text-indigo-600 underline dark:text-indigo-400" to={builderUrl(j.id)}>
+                  <Link className="text-indigo-600 underline tap-link dark:text-indigo-400" to={builderUrl(j.id)}>
                     Tailor
                   </Link>
                 </span>
@@ -50,6 +50,18 @@ function ReportDetail({ report }: { report: DailyReport }) {
             {sources.map(([k, v]) => (
               <li key={k} className="chip bg-slate-100 dark:bg-slate-800">
                 {k}: {typeof v === 'object' ? JSON.stringify(v) : String(v)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {s.ai_usage && Object.keys(s.ai_usage).length > 0 && (
+        <div>
+          <h3 className="mb-2 text-base font-semibold tracking-tight">AI usage</h3>
+          <ul className="flex flex-wrap gap-2 text-xs">
+            {Object.entries(s.ai_usage).map(([k, v]) => (
+              <li key={k} className="chip bg-slate-100 dark:bg-slate-800">
+                {humanize(k)}: {typeof v === 'object' ? JSON.stringify(v) : String(v)}
               </li>
             ))}
           </ul>

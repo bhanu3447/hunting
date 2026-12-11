@@ -27,7 +27,10 @@ from typing import Any
 
 RULES_PATH = Path(__file__).resolve().parents[1] / "shared" / "match_rules.json"
 COMPONENT_KEYS = ["skills", "experience", "remote", "role", "employment", "benefits", "salary"]
-INELIGIBLE_FLAGS = {"india_ineligible", "excluded_keyword", "bad_employment", "experience_gap", "scam_signal"}
+# Mirrors rules["ineligible_flags"] in shared/match_rules.json (a test keeps them equal). `contractor` (1099 / B2B /
+# freelance payroll) is ineligible since 2026-12-12; TS must read the same list.
+INELIGIBLE_FLAGS = {"india_ineligible", "excluded_keyword", "bad_employment", "experience_gap", "scam_signal",
+                    "contractor"}
 EXPERIENCE_RE = re.compile(
     r"([0-9]+(?:\.[0-9]+)?)\s*(?:\+|plus)?\s*(?:(?:-|–|to)\s*([0-9]+(?:\.[0-9]+)?))?\s*(?:years|yrs|year)"
 )

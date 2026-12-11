@@ -109,8 +109,9 @@ class PostgrestStore(PostgrestPhase3):
                   prefer="return=minimal")
 
     def pending_requests(self) -> list[dict]:
+        # "*" so this still works before migration 0005 adds kind/payload (missing kind = discover)
         return self._req("GET", "automation_requests",
-                         params={"select": "id,user_id", "processed_at": "is.null", "order": "requested_at"}).json()
+                         params={"select": "*", "processed_at": "is.null", "order": "requested_at"}).json()
 
     def mark_request(self, request_id: str, run_id: str | None, now: datetime) -> None:
         self._req("PATCH", "automation_requests", params={"id": f"eq.{request_id}"},

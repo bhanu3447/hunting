@@ -24,6 +24,8 @@ export interface Phase2Api {
   getSettings(): Promise<AiSettings>;
   saveSettings(s: AiSettings): Promise<void>;
   getUsage(): Promise<UsageSummary>;
+  /** One entry per local day for the last `days` days (oldest first), zeros included. */
+  getUsageHistory(days?: number): Promise<UsageDay[]>;
   /** Short-lived signed URL for a private file in bucket "resumes". */
   signedUrl(path: string): Promise<string>;
 }
@@ -44,6 +46,21 @@ export function sumUsage(rows: (UsageTotals & { day: string })[], today = localD
 }
 
 const DAY_MS = 86_400_000;
+
+export interface UsageDay {
+  day: string;
+  requests: number;
+}
+
+/** Fills a fixed window of `days` local days (oldest first) from per-day request counts. */
+export function usageHistory(rows: { day: string; requests: number }[], days = 14, now = new Date()): UsageDay[] {
+  const byDay = new Map<string, number>();
+  for (const r of rows) byDay.set(r.day, (byDay.get(r.day) ?? 0) + r.requests);
+  return Array.from({ length: days }, (_, i) => {
+    const day = localDay(new Date(now.getTime() - (days - 1 - i) * DAY_MS));
+    return { day, requests: byDay.get(day) ?? 0 };
+  });
+}
 
 /** Why AI generation is paused right now, or null. */
 export function quotaState(s: AiSettings, u: UsageSummary, requests: GenerationRequest[], now = Date.now()): string | null {
@@ -145,6 +162,10 @@ export class MockPhase2Api implements Phase2Api {
   async getUsage() {
     return { today: ZERO, month: ZERO }; // DEMO: no AI calls happen in mock mode
   }
+  async getUsageHistory(days = 14) {
+    // DEMO: no AI calls happen, so the history counts queued generation requests per day.
+    return usageHistory(this.load().requests.map((r) => ({ day: localDay(r.requested_at), requests: 1 })), days);
+  }
   async signedUrl(): Promise<string> {
     throw new Error('Server PDF/DOCX files are not available in DEMO mode');
   }
@@ -242,6 +263,11 @@ export class SupabasePhase2Api implements Phase2Api {
   async getUsage() {
     const rows = check(await (await this.sb()).from('usage_metrics').select('day,requests,tokens_in,tokens_out').gte('day', monthStart())) as (UsageTotals & { day: string })[];
     return sumUsage(rows);
+  }
+  async getUsageHistory(days = 14) {
+    const since = localDay(new Date(Date.now() - (days - 1) * DAY_MS));
+    const rows = check(await (await this.sb()).from('usage_metrics').select('day,requests').gte('day', since)) as { day: string; requests: number }[];
+    return usageHistory(rows, days);
   }
   async signedUrl(path: string) {
     const res = await (await this.sb()).storage.from(BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS);

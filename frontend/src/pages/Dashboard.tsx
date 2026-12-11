@@ -21,7 +21,7 @@ function FetchSummary({ r, onClose }: { r: DiscoverResult; onClose: () => void }
         <span key={k} className="badge badge-neutral">{k}: {n}</span>
       ))}
       {r.failed.length > 0 && <span className="text-amber-300" title={r.failed.join('\n')}>{r.failed.length} source{r.failed.length === 1 ? '' : 's'} failed (hover)</span>}
-      <button className="btn-ghost ml-auto" onClick={onClose} aria-label="Dismiss">✕</button>
+      <button className="btn-ghost tap-target ml-auto" onClick={onClose} aria-label="Dismiss">✕</button>
     </div>
   );
 }

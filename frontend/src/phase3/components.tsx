@@ -16,7 +16,7 @@ export function BenefitStatusBadge({ status }: { status: string | undefined }) {
 }
 
 /** External link that renders only for http(s) URLs; otherwise plain text (or nothing). */
-export function SafeLink({ href, children, className = 'text-indigo-600 underline break-all dark:text-indigo-400' }: { href: string | null | undefined; children: ReactNode; className?: string }) {
+export function SafeLink({ href, children, className = 'text-indigo-600 underline tap-link break-all dark:text-indigo-400' }: { href: string | null | undefined; children: ReactNode; className?: string }) {
   const safe = safeHttpUrl(href);
   if (!safe) return <span className="break-all">{children}</span>;
   return (

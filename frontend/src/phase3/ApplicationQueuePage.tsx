@@ -31,7 +31,7 @@ export function ApplicationQueuePage() {
       />
       {queue.length === 0 ? (
         <EmptyState title="Nothing in the queue">
-          Shortlist or save a job in the <Link className="underline" to="/tracker">Tracker</Link> to prepare an application.
+          Shortlist or save a job in the <Link className="underline tap-link" to="/tracker">Tracker</Link> to prepare an application.
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-4">

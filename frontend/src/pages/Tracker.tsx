@@ -223,7 +223,7 @@ function EditForm({ app, onSave, onDelete }: { app: Application; onSave: (p: Par
   return (
     <div className="space-y-6">
       {url && (
-        <a className="text-sm text-indigo-700 underline dark:text-indigo-300" href={url} target="_blank" rel="noopener noreferrer">
+        <a className="text-sm text-indigo-700 underline tap-link dark:text-indigo-300" href={url} target="_blank" rel="noopener noreferrer">
           Open job posting ↗
         </a>
       )}
@@ -236,7 +236,7 @@ function EditForm({ app, onSave, onDelete }: { app: Application; onSave: (p: Par
                   <option key={s} value={s} disabled={isBlockedStatusChange(app.status, s)}>{statusLabel(s)}</option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-slate-500">Approval and submission are done in the <Link className="underline" to="/applications/queue">Application queue</Link>.</p>
+              <p className="mt-1 text-xs text-slate-500">Approval and submission are done in the <Link className="underline tap-link" to="/applications/queue">Application queue</Link>.</p>
             </>
           )}
         </Field>

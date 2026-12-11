@@ -36,12 +36,15 @@ def main(argv: list[str] | None = None) -> int:
         log.error("config_error", error=str(exc))
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    http = HttpClient(transport=mock_transport() if args.mock else None)
+    cache_dir = None if (args.mock or args.dry_run) else os.environ.get("HUNT_HTTP_CACHE_DIR", ".cache/http")
+    http = HttpClient(transport=mock_transport() if args.mock else None, cache_dir=cache_dir or None)
     max_jobs = int(os.environ.get("HUNT_MAX_JOBS_PER_SOURCE") or 200)
     log.info("run_start", mock=args.mock, dry_run=args.dry_run, trigger=args.trigger,
              requests_only=args.requests_only)
     try:
-        summary = run(store, http, Options(args.trigger, args.requests_only, max_jobs), log)
+        opts = Options(args.trigger, args.requests_only, max_jobs,
+                       respect_hours=args.trigger == "schedule" and not args.dry_run)
+        summary = run(store, http, opts, log)
     finally:
         http.close()
     if isinstance(store, MemoryStore):

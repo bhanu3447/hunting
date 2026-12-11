@@ -1,7 +1,7 @@
 """Daily report (one row per user per IST day, re-upserted every run) + daily_summary notification."""
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 
 from automation.notify import note
 
@@ -30,6 +30,31 @@ def merge_sources(prev: dict, per_source: dict) -> dict:
     return out
 
 
+def ai_usage(store, user_id: str, now: datetime) -> dict | None:
+    """Today's (UTC day, like UsageGuard) and this month's AI usage against the user's limits; None when the
+    usage tables cannot be read (the report must never fail because of this)."""
+    day = now.astimezone(UTC).date()
+    try:
+        today = store.ai_usage_range(user_id, day, day)
+        month = store.ai_usage_range(user_id, day.replace(day=1), day)
+        settings = store.get_ai_settings(user_id)
+    except Exception:
+        return None
+    daily, monthly = settings.get("ai_daily_request_limit"), settings.get("ai_monthly_request_limit")
+    return {"day": day.isoformat(), "requests_today": today["requests"], "tokens_in_today": today["tokens_in"],
+            "tokens_out_today": today["tokens_out"], "daily_limit": 50 if daily is None else int(daily),
+            "requests_month": month["requests"], "tokens_month": month["tokens_in"] + month["tokens_out"],
+            "monthly_limit": 1000 if monthly is None else int(monthly)}
+
+
+def ai_line(usage: dict | None) -> str:
+    if not usage:
+        return ""
+    tokens = usage["tokens_in_today"] + usage["tokens_out_today"]
+    return (f"; AI {usage['requests_today']}/{usage['daily_limit']} requests today ({tokens} tokens), "
+            f"{usage['requests_month']}/{usage['monthly_limit']} this month")
+
+
 def build_summary(store, user_id: str, now: datetime, per_source: dict, errors: list[str],
                   follow_ups_due: int) -> dict:
     day = ist_day(now)
@@ -47,6 +72,7 @@ def build_summary(store, user_id: str, now: datetime, per_source: dict, errors: 
         "follow_ups_due": follow_ups_due,
         "top_jobs": [{"id": j["id"], "title": j["title"], "company": j["company_name"], "score": j["score"]}
                      for j in top],
+        "ai_usage": ai_usage(store, user_id, now),
         "sources": merge_sources(prev.get("sources") or {}, per_source),
         "errors": ([*(prev.get("errors") or []), *errors])[-MAX_ERRORS:],
     }
@@ -59,6 +85,7 @@ def write_daily_report(store, user_id: str, now: datetime, per_source: dict, err
     summary = build_summary(store, user_id, now, per_source, errors, follow_ups_due)
     store.upsert_daily_report(user_id, day, summary)
     body = (f"{summary['new_jobs']} new job(s), {summary['excellent']} excellent, {summary['good']} good; "
-            f"{summary['follow_ups_due']} follow-up(s) due, {summary['interviews_upcoming']} interview(s) this week")
+            f"{summary['follow_ups_due']} follow-up(s) due, {summary['interviews_upcoming']} interview(s) this week"
+            + ai_line(summary["ai_usage"]))
     return summary, note(user_id, "daily_summary", f"Daily summary {day.isoformat()}", body, "#/",
                          f"daily_summary:{day.isoformat()}")

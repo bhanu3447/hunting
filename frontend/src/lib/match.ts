@@ -14,7 +14,8 @@ export type CategoryId = 'excellent' | 'good' | 'partial' | 'low';
 export type Weights = Record<ComponentKey, number>;
 
 export const COMPONENT_KEYS: ComponentKey[] = ['skills', 'experience', 'remote', 'role', 'employment', 'benefits', 'salary'];
-export const INELIGIBLE_FLAGS = ['india_ineligible', 'excluded_keyword', 'bad_employment', 'experience_gap', 'scam_signal'];
+// Source of truth: shared/match_rules.json (`contractor` is ineligible since 2026-12-12).
+export const INELIGIBLE_FLAGS: string[] = RULES.ineligible_flags;
 
 export interface MatchJob {
   title: string;

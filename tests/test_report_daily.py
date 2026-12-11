@@ -5,7 +5,7 @@ from automation.report import ist_day, ist_day_start, merge_sources
 
 from .test_pipeline import NOW, go, http_with
 
-SHAPE = {"new_jobs", "excellent", "good", "verified_companies", "awaiting_approval", "interviews_upcoming",
+SHAPE = {"ai_usage", "new_jobs", "excellent", "good", "verified_companies", "awaiting_approval", "interviews_upcoming",
          "follow_ups_due", "top_jobs", "sources", "errors"}
 
 

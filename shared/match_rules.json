@@ -283,6 +283,14 @@
       "part time"
     ]
   },
+  "ineligible_flags": [
+    "india_ineligible",
+    "excluded_keyword",
+    "bad_employment",
+    "experience_gap",
+    "scam_signal",
+    "contractor"
+  ],
   "bad_employment": [
     "internship",
     "freelance"

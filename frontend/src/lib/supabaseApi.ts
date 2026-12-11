@@ -158,8 +158,9 @@ export class SupabaseApi implements DataApi {
   }
   async createApplication(a: ApplicationInput): Promise<string> {
     const user_id = await this.uid();
-    const row = check(await this.sb.from('applications').insert({ ...a, user_id }).select('id').single()) as { id: string };
-    return row.id;
+    const res = await this.sb.from('applications').insert({ ...a, user_id }).select('id').single();
+    if (res.error?.code === '23505' && !a.job_id) throw new Error('Already in your tracker (same company and title)');
+    return (check(res) as { id: string }).id;
   }
   async updateApplication(id: string, patch: Partial<ApplicationInput>): Promise<void> {
     check(await this.sb.from('applications').update(patch).eq('id', id));

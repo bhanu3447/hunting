@@ -95,15 +95,7 @@ main pre {
     display: inline-flex;
     align-items: center;
   }
-  /* Chip remove buttons: enlarge the hit area without growing the chip. */
-  .chip button {
-    position: relative;
-  }
-  .chip button::after {
-    content: '';
-    position: absolute;
-    inset: -12px -10px;
-  }
+  /* Chip remove buttons: see .tap-target at the end of this file. */
 }
 
 /* ---- Dark theme: deep navy canvas, white text, violet/cyan accents, hairline infinity backdrop ----
@@ -1134,4 +1126,25 @@ main .demo-badge {
 }
 .nav-scroll {
   overflow-x: hidden;
+}
+
+/* ---- Tap targets: visuals unchanged, hit area >= 40x40 (chip remove buttons, small links, dismiss buttons) ---- */
+.tap-target,
+.tap-link {
+  position: relative;
+}
+.tap-target::after,
+.tap-link::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 40px;
+  min-height: 40px;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%);
+}
+.chip-remove {
+  min-width: 1rem;
 }

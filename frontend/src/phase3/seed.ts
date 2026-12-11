@@ -8,6 +8,8 @@ export interface Phase3MockState {
   reports: DailyReport[];
   audit: AuditLog[];
   answers: CandidateAnswer[];
+  /** company_id -> queued_at of a pending 're-verify' request (DEMO only). */
+  verifyRequests?: Record<string, string>;
 }
 
 const iso = (now: number, hoursAgo: number) => new Date(now - hoursAgo * 3_600_000).toISOString();

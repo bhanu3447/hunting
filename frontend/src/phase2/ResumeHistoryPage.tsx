@@ -28,7 +28,7 @@ export function ResumeHistoryPage() {
       <PageHeader title="Resume history" subtitle="Every tailored version. Select two to compare." actions={api.mode === 'mock' ? <DemoBadge /> : undefined} />
       {versions.length === 0 ? (
         <EmptyState title="No tailored resumes yet">
-          Open the <Link className="underline" to="/resume/builder">Resume builder</Link> to create one.
+          Open the <Link className="underline tap-link" to="/resume/builder">Resume builder</Link> to create one.
         </EmptyState>
       ) : (
         <div className="card max-h-[70vh] overflow-auto p-0">

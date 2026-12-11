@@ -50,6 +50,17 @@ def ensure_companies(store, user_id: str, groups: dict[str, list[dict]]) -> tupl
     return known, set(inserted)
 
 
+def verify_and_store(store, client, company_id: str, name: str, jobs: list[dict], now: datetime) -> dict:
+    """Run the verification checks for one company and write the result onto its row."""
+    res = verify_company(name, jobs, client, now)
+    store.update_company(company_id, {
+        "website": res["website"], "careers_url": res["careers_url"], "status": res["status"],
+        "evidence": res["evidence"], "benefits": res["benefits"],
+        "recruiter_questions": res["recruiter_questions"], "notes": res["notes"],
+        "last_verified_at": now.isoformat()})
+    return res
+
+
 def sync_companies(store, client, user_id: str, jobs: list[dict], new_ids: set[str], now: datetime,
                    limit: int) -> dict:
     """`jobs` = scored job dicts with `id`. Verifies at most `limit` stale companies (oldest first) and links
@@ -64,12 +75,7 @@ def sync_companies(store, client, user_id: str, jobs: list[dict], new_ids: set[s
     statuses: Counter[str] = Counter()
     verified: set[str] = set()
     for name in stale[:max(0, limit)]:
-        res = verify_company(groups[name][0]["company_name"], groups[name], client, now)
-        store.update_company(known[name]["id"], {
-            "website": res["website"], "careers_url": res["careers_url"], "status": res["status"],
-            "evidence": res["evidence"], "benefits": res["benefits"],
-            "recruiter_questions": res["recruiter_questions"], "notes": res["notes"],
-            "last_verified_at": now.isoformat()})
+        res = verify_and_store(store, client, known[name]["id"], groups[name][0]["company_name"], groups[name], now)
         statuses[res["status"]] += 1
         verified.add(name)
     for name, group in groups.items():

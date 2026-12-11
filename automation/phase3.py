@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
-from automation import notify, phase3_extra
+from automation import mailer, notify, phase3_extra
 from automation.companies import sync_companies
 from automation.report import ist_day, write_daily_report
 from job_sources.http import HttpClient
@@ -89,8 +89,12 @@ def postprocess(store, http: HttpClient, ctx: RunContext, log) -> dict:
     run_errors = [f"{n}: {e}" for n, s in ctx.per_source.items() for e in s.get("errors") or []]
     report = _step("daily_report", lambda: write_daily_report(store, uid, now, ctx.per_source,
                                                               [*run_errors, *errors], len(follow_ups)), errors, log)
+    first_today = bool(report) and report[1]["dedup_key"] not in _step(
+        "mail_check", lambda: store.notification_keys(uid, [report[1]["dedup_key"]]), errors, log, set())
     if report:
         rows.append(report[1])
     sent = _step("notifications", lambda: notify.emit(store, uid, rows), errors, log, 0)
+    if first_today and mailer.configured():  # once per IST day (same dedup key as the notification)
+        _step("email_report", lambda: mailer.send_report(report[0], ist_day(now).isoformat()), errors, log)
     return {"expired": len(expired), "companies": companies, "notifications": sent, "auto_generated": queued,
             "errors": errors}

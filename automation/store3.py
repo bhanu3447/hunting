@@ -38,6 +38,15 @@ class PostgrestPhase3:
             found.update({r["norm_name"]: r for r in rows})
         return found
 
+    def get_company(self, user_id: str, company_id: str) -> dict | None:
+        rows = self._req("GET", "companies", params={"select": "id,name,norm_name", "user_id": f"eq.{user_id}",
+                                                     "id": f"eq.{company_id}"}).json()
+        return rows[0] if rows else None
+
+    def company_jobs(self, user_id: str, company_id: str) -> list[dict]:
+        return self._req("GET", "jobs", params={"select": "*", "user_id": f"eq.{user_id}",
+                                                "company_id": f"eq.{company_id}", "limit": 50}).json()
+
     def insert_companies(self, rows: list[dict]) -> dict[str, dict]:
         if not rows:
             return {}
@@ -133,6 +142,13 @@ class PostgrestPhase3:
                                                          "day": f"eq.{day.isoformat()}"}).json()
         return sum(int(r.get("requests") or 0) for r in rows)
 
+    def ai_usage_range(self, user_id: str, start: date, end: date) -> dict:
+        """Summed usage_metrics rows (all providers) for start..end inclusive."""
+        rows = self._req("GET", "usage_metrics", params={
+            "select": "requests,tokens_in,tokens_out", "user_id": f"eq.{user_id}",
+            "and": f"(day.gte.{start.isoformat()},day.lte.{end.isoformat()})"}).json()
+        return {k: sum(int(r.get(k) or 0) for r in rows) for k in ("requests", "tokens_in", "tokens_out")}
+
     def master_resume_id(self, user_id: str) -> str | None:
         rows = self._req("GET", "resumes", params={"select": "id", "user_id": f"eq.{user_id}",
                                                    "is_master": "eq.true", "limit": 1}).json()
@@ -173,11 +189,18 @@ class MemoryPhase3:
         self.interviews: list[dict] = []
         self.settings: dict[str, dict] = {}
         self.usage: dict[tuple[str, str], int] = {}
+        self.usage_tokens: dict[tuple[str, str], tuple[int, int]] = {}
         self.master_resumes: dict[str, str] = {}
         self.gen_requests: list[dict] = []
 
     def get_companies(self, user_id: str, norm_names: list[str]) -> dict[str, dict]:
         return {n: self.companies[(user_id, n)] for n in norm_names if (user_id, n) in self.companies}
+
+    def get_company(self, user_id: str, company_id: str) -> dict | None:
+        return next((c for (uid, _), c in self.companies.items() if uid == user_id and c["id"] == company_id), None)
+
+    def company_jobs(self, user_id: str, company_id: str) -> list[dict]:
+        return [j for (uid, _), j in self.jobs.items() if uid == user_id and j.get("company_id") == company_id]
 
     def insert_companies(self, rows: list[dict]) -> dict[str, dict]:
         out = {}
@@ -260,6 +283,15 @@ class MemoryPhase3:
 
     def ai_usage_on(self, user_id: str, day: date) -> int:
         return int(self.usage.get((user_id, day.isoformat()), 0))
+
+    def ai_usage_range(self, user_id: str, start: date, end: date) -> dict:
+        days = [d for (uid, d) in self.usage if uid == user_id and start.isoformat() <= d <= end.isoformat()]
+        out = {"requests": sum(int(self.usage[(user_id, d)]) for d in days), "tokens_in": 0, "tokens_out": 0}
+        for d in days:
+            t_in, t_out = self.usage_tokens.get((user_id, d), (0, 0))
+            out["tokens_in"] += t_in
+            out["tokens_out"] += t_out
+        return out
 
     def master_resume_id(self, user_id: str) -> str | None:
         return self.master_resumes.get(user_id)

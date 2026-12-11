@@ -6,6 +6,7 @@ import { Skeleton } from './components';
 import { errorMessage } from '../lib/data';
 import { UsageBar } from './components';
 import { quotaState } from './api';
+import { UsageHistoryChart } from './UsageHistoryChart';
 import type { AiSettings } from './types';
 import { usePhase2Api } from './util';
 
@@ -14,7 +15,7 @@ const clampInt = (v: string, max: number) => Math.max(0, Math.min(max, Math.floo
 export function UsagePage() {
   const { api, toast } = useApp();
   const api2 = usePhase2Api();
-  const data = useAsync(() => Promise.all([api2.getSettings(), api2.getUsage(), api2.listRequests()]), api2.mode);
+  const data = useAsync(() => Promise.all([api2.getSettings(), api2.getUsage(), api2.listRequests(), api2.getUsageHistory(14)]), api2.mode);
   const [form, setForm] = useState<AiSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState<unknown>(undefined);
@@ -25,7 +26,7 @@ export function UsagePage() {
 
   if (data.error) return <ErrorState message={data.error} onRetry={data.reload} />;
   if (!data.data || !form) return <Skeleton />;
-  const [settings, usage, requests] = data.data;
+  const [settings, usage, requests, history] = data.data;
   const paused = quotaState(settings, usage, requests);
   const set = (patch: Partial<AiSettings>) => setForm({ ...form, ...patch });
   const save = async () => {
@@ -58,6 +59,7 @@ export function UsagePage() {
           Tokens this month: {usage.month.tokens_in.toLocaleString()} in / {usage.month.tokens_out.toLocaleString()} out (where the provider reports them).
         </p>
       </section>
+      <UsageHistoryChart history={history} />
       <section className="card space-y-3">
         <h2 className="text-base font-semibold tracking-tight">AI settings</h2>
         <label className="flex items-center gap-2 text-sm">
