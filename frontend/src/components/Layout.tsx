@@ -4,6 +4,7 @@ import { useApp } from '../app/context';
 import { phase2Routes } from '../phase2';
 import { phase3Routes } from '../phase3/routes';
 import { phase5Routes } from '../phase5/routes';
+import { InfinityMark, NavIcon } from './icons';
 import { DemoBadge } from './ui';
 
 const NAV = [
@@ -28,10 +29,11 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
           end
           onClick={onNavigate}
           className={({ isActive }) =>
-            `rounded-lg px-3 py-2.5 text-sm font-medium md:py-2 ${isActive ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`
+            `flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium md:min-h-0 md:py-2 ${isActive ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`
           }
         >
-          {n.label}
+          <NavIcon label={n.label} />
+          <span className="min-w-0 truncate">{n.label}</span>
         </NavLink>
       ))}
     </nav>
@@ -43,9 +45,7 @@ export function Layout() {
   const [open, setOpen] = useState(false);
   const brand = (
     <div className="mb-6 flex items-center gap-2 px-3">
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 font-light text-white" aria-hidden="true">
-        ∞
-      </span>
+      <InfinityMark size={32} />
       <span className="text-lg font-semibold">Hunting</span>
     </div>
   );
