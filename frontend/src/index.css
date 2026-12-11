@@ -98,3 +98,82 @@ main pre {
     inset: -12px -10px;
   }
 }
+
+/* ---- Dark theme: deep navy canvas, white text, cyan/violet accents, hairline infinity backdrop ---- */
+:root.dark {
+  --color-slate-950: #070b1a;
+  --color-slate-900: #0d1226;
+  --color-slate-800: #1b2340;
+  --color-slate-700: #2a3560;
+  --color-slate-600: #6b78a8;
+  --color-slate-500: #b4bddb;
+  --color-slate-400: #c9d0e8;
+  --color-slate-300: #e3e7f5;
+  --color-slate-200: #f1f3fb;
+  --color-slate-100: #ffffff;
+  --color-slate-700-text: #e3e7f5;
+  --color-indigo-600: #7c5cff;
+  --color-indigo-700: #6a49f0;
+  --color-indigo-500: #22d3ee;
+  --color-indigo-300: #67e8f9;
+  --color-indigo-950: #12214a;
+  --color-indigo-50: #12214a;
+  --color-indigo-700-text: #67e8f9;
+}
+:root.dark body {
+  background:
+    radial-gradient(900px 500px at 12% -5%, rgba(124, 92, 255, 0.18), transparent 60%),
+    radial-gradient(800px 500px at 95% 105%, rgba(34, 211, 238, 0.12), transparent 60%),
+    #070b1a;
+  color: #fff;
+}
+:root.dark body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Cpath d='M200 100C170 55 120 40 85 58 50 76 50 124 85 142 120 160 170 145 200 100 230 55 280 40 315 58 350 76 350 124 315 142 280 160 230 145 200 100Z' fill='none' stroke='%2367e8f9' stroke-width='0.35' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / min(1100px, 130vw) no-repeat;
+  opacity: 0.55;
+}
+:root.dark #root {
+  position: relative;
+  z-index: 1;
+}
+:root.dark .card {
+  background: rgba(13, 18, 38, 0.72);
+  border-color: rgba(124, 148, 255, 0.22);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+:root.dark .input {
+  background: rgba(7, 11, 26, 0.8);
+  color: #fff;
+  border-color: rgba(124, 148, 255, 0.3);
+}
+:root.dark .input::placeholder {
+  color: #8f9bc4;
+}
+:root.dark .btn-primary {
+  background: linear-gradient(135deg, #7c5cff, #22a6e8);
+  color: #fff;
+}
+:root.dark .btn-primary:hover {
+  filter: brightness(1.12);
+}
+:root.dark .btn-secondary {
+  background: rgba(27, 35, 64, 0.7);
+  color: #fff;
+  border-color: rgba(124, 148, 255, 0.3);
+}
+:root.dark h1,
+:root.dark h2,
+:root.dark h3,
+:root.dark label,
+:root.dark th,
+:root.dark td {
+  color: #fff;
+}
+:root.dark a {
+  color: #67e8f9;
+}

@@ -105,3 +105,4 @@ Supabase free (pauses after 7 days inactivity — scheduled runs keep it awake),
 ## 11. Changelog
 - 2026-12-11: project started from MASTER_PROMPT; KB enabled. Phase 1 + Phase 2 built by 6 parallel agents; `implies` rule added.
 - 2026-12-11: Phases 3-5 integrated (routes wired, mock routing for new adapters, ruff clean).
+- 2026-12-11: Dark theme default (navy #070b1a, white text, violet/cyan accents, hairline ∞ backdrop via `body::before` in `frontend/src/index.css`; palette overrides under `:root.dark`).

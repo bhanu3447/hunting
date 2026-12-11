@@ -43,8 +43,8 @@ export function Layout() {
   const [open, setOpen] = useState(false);
   const brand = (
     <div className="mb-6 flex items-center gap-2 px-3">
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 font-bold text-white" aria-hidden="true">
-        H
+      <span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 font-light text-white" aria-hidden="true">
+        ∞
       </span>
       <span className="text-lg font-semibold">Hunting</span>
     </div>

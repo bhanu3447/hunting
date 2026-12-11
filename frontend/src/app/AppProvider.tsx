@@ -8,7 +8,7 @@ const THEME_KEY = 'hunting.theme';
 function initialTheme(): 'light' | 'dark' {
   const saved = localStorage.getItem(THEME_KEY);
   if (saved === 'light' || saved === 'dark') return saved;
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'dark';
 }
 
 export function AppProvider({ api, initialSession, children }: { api: DataApi; initialSession: Session | null; children: ReactNode }) {
