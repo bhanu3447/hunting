@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, EmptyState, ErrorState, PageHeader, Spinner } from '../components/ui';
+import { DemoBadge, EmptyState, ErrorState, PageHeader } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { errorMessage } from '../lib/data';
 import { ConfirmDialog } from '../phase2/components';
 import type { AnswerInput, CandidateAnswer } from './types';
@@ -83,7 +84,7 @@ export function AnswersPage() {
   const [deleting, setDeleting] = useState<CandidateAnswer | null>(null);
 
   if (state.error) return <ErrorState message={state.error} onRetry={state.reload} />;
-  if (!state.data) return <Spinner />;
+  if (!state.data) return <Skeleton />;
   const answers = state.data;
   const remove = async (a: CandidateAnswer) => {
     setDeleting(null);
@@ -104,7 +105,7 @@ export function AnswersPage() {
         ))}
       </datalist>
       <section className="card mb-4">
-        <h2 className="mb-3 font-medium">Add an answer</h2>
+        <h2 className="mb-3 text-base font-semibold tracking-tight">Add an answer</h2>
         <AnswerForm initial={EMPTY} onDone={state.reload} />
       </section>
       {answers.length === 0 ? (

@@ -14,12 +14,12 @@ export function MatchView({ score, category, ineligible, breakdown }: { score: n
     <div className="space-y-4 text-sm">
       <div className="flex flex-wrap items-center gap-2">
         <ScoreBadge score={score} category={category} />
-        {ineligible && <span className="chip bg-rose-600 text-white">Ineligible</span>}
+        {ineligible && <span className="badge badge-danger">Ineligible</span>}
         <span className="text-xs text-slate-500">Estimated compatibility — not an employer ATS score.</span>
       </div>
 
-      <div className="overflow-x-auto">
-      <table className="w-full min-w-[420px] text-left">
+      <div className="overflow-x-auto rounded-xl border border-white/10">
+      <table className="table-premium w-full min-w-[420px] text-left">
         <caption className="sr-only">Score components</caption>
         <thead className="text-xs uppercase text-slate-500">
           <tr>

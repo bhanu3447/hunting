@@ -42,7 +42,7 @@ function CoverLetter({ version, onSaved }: { version: ResumeVersion; onSaved: ()
   return (
     <section className="card">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-medium">Cover letter</h3>
+        <h3 className="text-base font-semibold tracking-tight">Cover letter</h3>
         <div className="flex gap-2">
           <button className="btn-secondary" onClick={() => copyText(text).then(() => toast('Cover letter copied', 'success'))}>
             Copy
@@ -124,19 +124,19 @@ export function VersionPanel({ version, master, onChanged }: { version: ResumeVe
 
       <div className="grid gap-4 xl:grid-cols-2">
         <div>
-          <h3 className="mb-2 text-sm font-medium text-slate-500">Live preview (single-column ATS)</h3>
+          <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Live preview (single-column ATS)</h3>
           <ResumePreview resume={version.content} printable />
         </div>
         <div className="space-y-4">
           {version.keyword_coverage && (
             <section className="card">
-              <h3 className="mb-2 font-medium">Keyword coverage</h3>
+              <h3 className="mb-2 text-base font-semibold tracking-tight">Keyword coverage</h3>
               <CoverageView coverage={version.keyword_coverage} />
               {version.keyword_coverage.missing.length > 0 && <p className="mt-2 text-xs text-slate-500">Missing keywords are not added: only skills in your master resume can appear.</p>}
             </section>
           )}
           <section className="card">
-            <h3 className="mb-2 font-medium">Before / after</h3>
+            <h3 className="mb-2 text-base font-semibold tracking-tight">Before / after</h3>
             <ResumeDiff before={master} after={version.content} />
           </section>
         </div>

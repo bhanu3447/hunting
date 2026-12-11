@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, EmptyState, ErrorState, Field, PageHeader, Spinner } from '../components/ui';
+import { DemoBadge, EmptyState, ErrorState, Field, PageHeader } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { errorMessage } from '../lib/data';
 import { fmtDateTime } from '../lib/format';
 import { ApplicationSelect, ProgressBar } from './components';
@@ -21,7 +22,7 @@ export function InterviewPrepPage() {
     <PageHeader title="Interview preparation" subtitle="Topics per category and a checklist from the job's missing skills. Rules-based, no AI." actions={api.mode === 'mock' ? <DemoBadge /> : undefined} />
   );
   if (apps.error) return (<>{header}<ErrorState message={apps.error} onRetry={apps.reload} /></>);
-  if (!apps.data) return (<>{header}<Spinner /></>);
+  if (!apps.data) return (<>{header}<Skeleton /></>);
   if (!apps.data.length) return (<>{header}<EmptyState title="No applications yet">Track an application first, then prepare for its interviews here.</EmptyState></>);
 
   return (
@@ -61,7 +62,7 @@ function PrepPanel({ applicationId, jobId }: { applicationId: string; jobId: str
   };
 
   if (error) return <ErrorState message={error} onRetry={reload} />;
-  if (!data) return <Spinner label="Loading prep" />;
+  if (!data) return <Skeleton label="Loading prep" />;
   const generate = () => save(generatePrep(applicationId, data.job), 'Prep plan generated');
 
   if (!prep)
@@ -87,7 +88,7 @@ function PrepPanel({ applicationId, jobId }: { applicationId: string; jobId: str
       </div>
 
       <section className="card" aria-labelledby="chk-h">
-        <h2 id="chk-h" className="mb-2 font-semibold">Checklist from missing skills</h2>
+        <h2 id="chk-h" className="mb-2 text-base font-semibold tracking-tight">Checklist from missing skills</h2>
         {prep.checklist.length ? (
           <ul className="space-y-1">
             {prep.checklist.map((c, i) => (

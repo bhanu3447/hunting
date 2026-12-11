@@ -201,7 +201,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-slate-900/40" onClick={onCancel} aria-hidden="true" />
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className="card relative w-full max-w-md outline-none">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
         <div className="mt-2 text-sm">{children}</div>
         <div className="mt-4 flex justify-end gap-2">
           <button className="btn-secondary" onClick={onCancel}>
@@ -230,6 +230,22 @@ export function UsageBar({ label, used, limit }: { label: string; used: number; 
       <div className="h-2 overflow-hidden rounded bg-slate-200 dark:bg-slate-800" role="progressbar" aria-label={label} aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit}>
         <div className={`h-full ${color}`} style={{ width: `${pct}%` }} />
       </div>
+    </div>
+  );
+}
+
+/** Loading placeholder: shimmering glass blocks (replaces the bare spinner). Announces "Loading" to screen readers. */
+export function Skeleton({ rows = 3, label = 'Loading' }: { rows?: number; label?: string }) {
+  return (
+    <div role="status" aria-busy="true" className="flex flex-col gap-4">
+      <span className="sr-only">{label}…</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="card" aria-hidden="true">
+          <div className="skeleton h-4 w-1/3 bg-slate-200" />
+          <div className="skeleton mt-4 h-3 w-full bg-slate-200/70" />
+          <div className="skeleton mt-2 h-3 w-4/5 bg-slate-200/70" />
+        </div>
+      ))}
     </div>
   );
 }

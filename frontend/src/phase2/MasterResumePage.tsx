@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { ChipsInput, DemoBadge, EmptyState, ErrorState, Field, PageHeader, Spinner } from '../components/ui';
+import { ChipsInput, DemoBadge, EmptyState, ErrorState, Field, PageHeader } from '../components/ui';
+import { Skeleton } from './components';
 import { downloadText } from '../lib/csv';
 import { errorMessage } from '../lib/data';
 import { fmtDateTime } from '../lib/format';
@@ -73,7 +74,7 @@ function ImportPanel({ onUse }: { onUse: (r: StructuredResume) => void }) {
   };
   return (
     <details className="card">
-      <summary className="cursor-pointer font-medium">Import from resume text</summary>
+      <summary className="cursor-pointer py-1 font-semibold">Import from resume text</summary>
       <p className="mt-2 text-sm text-slate-500">Paste your resume text (or load a DOCX). PDF text extraction is not supported yet — copy the text from your PDF viewer.</p>
       <Field label="Resume text">{(id) => <textarea id={id} className="input mt-2 font-mono" rows={8} value={text} onChange={(e) => setText(e.target.value)} />}</Field>
       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -184,7 +185,7 @@ export function MasterResumePage() {
   }
 
   if (master.error) return <ErrorState message={master.error} onRetry={master.reload} />;
-  if (master.loading && !draft) return <Spinner />;
+  if (master.loading && !draft) return <Skeleton />;
   if (master.data === null)
     return (
       <>
@@ -192,7 +193,7 @@ export function MasterResumePage() {
         <EmptyState title="No master resume yet">Upload your resume (PDF/DOCX) on the Profile page and mark it as master; its structured content is edited here.</EmptyState>
       </>
     );
-  if (!draft) return <Spinner />;
+  if (!draft) return <Skeleton />;
 
   const set = (patch: Partial<StructuredResume>) => setDraft({ ...draft, ...patch });
   const run = async (fn: () => Promise<void>, ok: string) => {
@@ -258,7 +259,7 @@ export function MasterResumePage() {
           </div>
         </div>
         <div>
-          <h2 className="mb-2 text-sm font-medium text-slate-500">Preview</h2>
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Preview</h2>
           <ResumePreview resume={draft} />
         </div>
       </div>

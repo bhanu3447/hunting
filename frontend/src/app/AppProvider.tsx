@@ -3,25 +3,16 @@ import { AppContext, type Toast, type ToastKind } from './context';
 import type { DataApi } from '../lib/data';
 import type { Session } from '../lib/types';
 
-const THEME_KEY = 'hunting.theme.v2';
-
-function initialTheme(): 'light' | 'dark' {
-  const saved = localStorage.getItem(THEME_KEY);
-  if (saved === 'light' || saved === 'dark') return saved;
-  return 'dark';
-}
-
 export function AppProvider({ api, initialSession, children }: { api: DataApi; initialSession: Session | null; children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(initialSession);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [theme, setTheme] = useState<'light' | 'dark'>(initialTheme);
 
   useEffect(() => api.onAuthChange(setSession), [api]);
 
+  // Black-only app: the `dark` class is always on (also set in index.html).
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
+    document.documentElement.classList.add('dark');
+  }, []);
 
   const toast = useCallback((text: string, kind: ToastKind = 'info') => {
     const id = Date.now() + Math.random();
@@ -30,8 +21,8 @@ export function AppProvider({ api, initialSession, children }: { api: DataApi; i
   }, []);
 
   const value = useMemo(
-    () => ({ api, session, toast, theme, toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')) }),
-    [api, session, toast, theme],
+    () => ({ api, session, toast }),
+    [api, session, toast],
   );
 
   return (

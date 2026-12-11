@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, EmptyState, ErrorState, PageHeader, Spinner } from '../components/ui';
+import { DemoBadge, EmptyState, ErrorState, PageHeader } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { errorMessage } from '../lib/data';
 import { fmtDateTime } from '../lib/format';
 import { hashRoute, NOTIFICATION_KIND_LABEL } from './labels';
@@ -49,7 +50,7 @@ export function NotificationsPage() {
   };
 
   if (state.error) return <ErrorState message={state.error} onRetry={state.reload} />;
-  if (!state.data) return <Spinner />;
+  if (!state.data) return <Skeleton />;
   const list = state.data;
   const unread = unreadCount(list);
 

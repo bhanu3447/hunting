@@ -29,7 +29,7 @@ export function SubmitDialog({ title, duplicateWarning, onCancel, onSubmit }: { 
           if (ok) onSubmit(s);
         }}
       >
-        <h2 className="text-lg font-semibold">Mark as submitted</h2>
+        <h2 className="text-lg font-semibold tracking-tight">Mark as submitted</h2>
         <p className="break-words text-sm text-slate-600 dark:text-slate-400">{title}</p>
         {duplicateWarning && (
           <p role="alert" className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">

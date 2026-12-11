@@ -13,8 +13,6 @@ export interface AppCtx {
   api: DataApi;
   session: Session | null;
   toast: (text: string, kind?: ToastKind) => void;
-  theme: 'light' | 'dark';
-  toggleTheme: () => void;
 }
 
 export const AppContext = createContext<AppCtx | null>(null);

@@ -1,6 +1,7 @@
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, ErrorState, PageHeader, Spinner } from '../components/ui';
+import { DemoBadge, ErrorState, PageHeader } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { dailySeries, funnel, interviewOutcomes, isApplied, jobSources, skillDemand, weeklySeries } from './analytics';
 import { BarChart, ColumnChart } from './charts';
 import { usePhase5Api } from './util';
@@ -20,7 +21,7 @@ export function AnalyticsPage() {
     />
   );
   if (error) return (<>{header}<ErrorState message={error} onRetry={reload} /></>);
-  if (!data) return (<>{header}<Spinner label="Loading analytics" /></>);
+  if (!data) return (<>{header}<Skeleton label="Loading analytics" /></>);
   const { jobs, apps, interviews } = data;
 
   return (

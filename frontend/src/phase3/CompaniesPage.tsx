@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, EmptyState, ErrorState, PageHeader, ScoreBadge, Spinner } from '../components/ui';
+import { DemoBadge, EmptyState, ErrorState, PageHeader, ScoreBadge } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { errorMessage } from '../lib/data';
 import { normCompany } from '../lib/dedup';
 import { fmtDate, fmtDateTime } from '../lib/format';
@@ -63,7 +64,7 @@ function CompanyDetail({ company, jobs, onSaved }: { company: Company; jobs: Job
     <article className="card flex min-w-0 flex-col gap-5" aria-label={`Company ${company.name}`}>
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="break-words text-lg font-semibold">{company.name}</h2>
+          <h2 className="break-words text-lg font-semibold tracking-tight">{company.name}</h2>
           <p className="text-xs text-slate-500">Last checked {fmtDateTime(company.last_verified_at)}</p>
         </div>
         <CompanyStatusBadge status={company.status} />
@@ -77,7 +78,7 @@ function CompanyDetail({ company, jobs, onSaved }: { company: Company; jobs: Job
       </div>
 
       <section>
-        <h3 className="mb-2 font-medium">Evidence</h3>
+        <h3 className="mb-2 text-base font-semibold tracking-tight">Evidence</h3>
         {company.evidence.length === 0 ? (
           <p className="text-sm text-slate-500">No evidence collected yet.</p>
         ) : (
@@ -100,7 +101,7 @@ function CompanyDetail({ company, jobs, onSaved }: { company: Company; jobs: Job
       </section>
 
       <section>
-        <h3 className="mb-2 font-medium">Benefits</h3>
+        <h3 className="mb-2 text-base font-semibold tracking-tight">Benefits</h3>
         <ul className="grid gap-2 sm:grid-cols-2">
           {BENEFIT_KEYS.map((k) => (
             <li key={k} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-800">
@@ -113,7 +114,7 @@ function CompanyDetail({ company, jobs, onSaved }: { company: Company; jobs: Job
 
       <section>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-medium">Questions to ask the recruiter</h3>
+          <h3 className="text-base font-semibold tracking-tight">Questions to ask the recruiter</h3>
           {questions.length > 0 && <CopyButton text={questions.map((q) => `- ${q}`).join('\n')} label="Copy all" className="btn-secondary" />}
         </div>
         <ul className="flex flex-col gap-1">
@@ -129,7 +130,7 @@ function CompanyDetail({ company, jobs, onSaved }: { company: Company; jobs: Job
       <Notes key={company.id} company={company} onSaved={onSaved} />
 
       <section>
-        <h3 className="mb-2 font-medium">Jobs from this company ({own.length})</h3>
+        <h3 className="mb-2 text-base font-semibold tracking-tight">Jobs from this company ({own.length})</h3>
         {own.length === 0 ? (
           <p className="text-sm text-slate-500">No tracked jobs.</p>
         ) : (
@@ -164,7 +165,7 @@ export function CompaniesPage() {
   const data = useAsync(() => Promise.all([api3.listCompanies(), api.listJobs()]), api.mode);
 
   if (data.error) return <ErrorState message={data.error} onRetry={data.reload} />;
-  if (!data.data) return <Spinner />;
+  if (!data.data) return <Skeleton />;
   const [companies, jobs] = data.data;
   const shown = companies.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()));
   const selected = companies.find((c) => c.id === params.get('id')) ?? null;

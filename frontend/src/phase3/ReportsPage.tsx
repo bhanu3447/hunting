@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, EmptyState, ErrorState, PageHeader, Spinner, StatCard } from '../components/ui';
+import { DemoBadge, EmptyState, ErrorState, PageHeader, StatCard } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { fmtDate } from '../lib/format';
 import { builderUrl } from '../phase2/paths';
 import { humanize } from './labels';
@@ -16,7 +17,7 @@ function ReportDetail({ report }: { report: DailyReport }) {
   const sources = Object.entries(s.sources ?? {});
   return (
     <section className="card flex min-w-0 flex-col gap-4" aria-label={`Report ${report.day}`}>
-      <h2 className="text-lg font-semibold">Summary for {fmtDate(report.day)}</h2>
+      <h2 className="text-lg font-semibold tracking-tight">Summary for {fmtDate(report.day)}</h2>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {METRICS.map((m) => (
           <StatCard key={m} label={humanize(m)} value={typeof s[m] === 'number' ? s[m] : '—'} />
@@ -24,7 +25,7 @@ function ReportDetail({ report }: { report: DailyReport }) {
       </div>
       {s.top_jobs && s.top_jobs.length > 0 && (
         <div>
-          <h3 className="mb-2 font-medium">Top jobs</h3>
+          <h3 className="mb-2 text-base font-semibold tracking-tight">Top jobs</h3>
           <ul className="flex flex-col gap-1 text-sm">
             {s.top_jobs.map((j) => (
               <li key={j.id} className="flex flex-wrap justify-between gap-2">
@@ -44,7 +45,7 @@ function ReportDetail({ report }: { report: DailyReport }) {
       )}
       {sources.length > 0 && (
         <div>
-          <h3 className="mb-2 font-medium">Sources</h3>
+          <h3 className="mb-2 text-base font-semibold tracking-tight">Sources</h3>
           <ul className="flex flex-wrap gap-2 text-xs">
             {sources.map(([k, v]) => (
               <li key={k} className="chip bg-slate-100 dark:bg-slate-800">
@@ -56,7 +57,7 @@ function ReportDetail({ report }: { report: DailyReport }) {
       )}
       {s.errors && s.errors.length > 0 && (
         <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
-          <h3 className="font-medium">Errors</h3>
+          <h3 className="text-base font-semibold tracking-tight">Errors</h3>
           <ul className="mt-1 list-disc pl-5">
             {s.errors.map((e, i) => (
               <li key={i} className="break-words">
@@ -77,7 +78,7 @@ export function ReportsPage() {
   const [day, setDay] = useState<string | null>(null);
 
   if (state.error) return <ErrorState message={state.error} onRetry={state.reload} />;
-  if (!state.data) return <Spinner />;
+  if (!state.data) return <Skeleton />;
   const reports = state.data;
   const selected = reports.find((r) => r.day === day) ?? reports[0];
 

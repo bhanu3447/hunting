@@ -2,7 +2,8 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, Drawer, EmptyState, ErrorState, Field, PageHeader, Spinner } from '../components/ui';
+import { DemoBadge, Drawer, EmptyState, ErrorState, Field, PageHeader } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { errorMessage } from '../lib/data';
 import { fmtDateTime, localDay } from '../lib/format';
 import type { Application } from '../lib/types';
@@ -71,7 +72,7 @@ export function InterviewsPage() {
     />
   );
   if (error) return (<>{header}<ErrorState message={error} onRetry={reload} /></>);
-  if (!data) return (<>{header}<Spinner label="Loading interviews" /></>);
+  if (!data) return (<>{header}<Skeleton label="Loading interviews" /></>);
 
   const start = weekStart(week);
   const days = Array.from({ length: 7 }, (_, i) => new Date(start.getTime() + i * DAY + 3_600_000 * 2)); // +2h: DST-safe day stepping
@@ -85,13 +86,13 @@ export function InterviewsPage() {
       ) : (
         <div className="space-y-6">
           <section aria-labelledby="up-h">
-            <h2 id="up-h" className="mb-2 text-lg font-semibold">Upcoming</h2>
+            <h2 id="up-h" className="mb-2 text-lg font-semibold tracking-tight">Upcoming</h2>
             {upcoming.length ? <ul className="space-y-2">{upcoming.map(row)}</ul> : <p className="text-sm text-slate-500">No upcoming interviews.</p>}
           </section>
 
           <section aria-labelledby="wk-h" className="card">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 id="wk-h" className="text-lg font-semibold">Week of {start.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</h2>
+              <h2 id="wk-h" className="text-lg font-semibold tracking-tight">Week of {start.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</h2>
               <div className="flex gap-2">
                 <button className="btn-secondary" onClick={() => setWeek(week - 1)} aria-label="Previous week">‹ Prev</button>
                 <button className="btn-secondary" onClick={() => setWeek(0)} disabled={week === 0}>This week</button>
@@ -118,7 +119,7 @@ export function InterviewsPage() {
           </section>
 
           <section aria-labelledby="all-h">
-            <h2 id="all-h" className="mb-2 text-lg font-semibold">All interviews</h2>
+            <h2 id="all-h" className="mb-2 text-lg font-semibold tracking-tight">All interviews</h2>
             {all.length ? <ul className="space-y-2">{all.map(row)}</ul> : <EmptyState title="No interviews yet">Use “Add interview” when a round is scheduled.</EmptyState>}
           </section>
         </div>

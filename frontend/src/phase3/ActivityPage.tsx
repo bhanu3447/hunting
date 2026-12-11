@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, EmptyState, ErrorState, PageHeader, Spinner } from '../components/ui';
+import { DemoBadge, EmptyState, ErrorState, PageHeader } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { fmtDateTime } from '../lib/format';
 import { timeline } from './timeline';
 import { usePhase3Api } from './util';
@@ -13,7 +14,7 @@ export function ActivityPage() {
   const [actor, setActor] = useState<'all' | 'user' | 'automation'>('all');
 
   if (state.error) return <ErrorState message={state.error} onRetry={state.reload} />;
-  if (!state.data) return <Spinner />;
+  if (!state.data) return <Skeleton />;
   const items = timeline(...state.data).filter((i) => actor === 'all' || i.actor === actor);
 
   return (

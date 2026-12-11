@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, EmptyState, ErrorState, PageHeader, Spinner } from '../components/ui';
+import { DemoBadge, EmptyState, ErrorState, PageHeader } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { createPhase2Api } from '../phase2/api';
 import { inQueue } from './queue';
 import { QueueCard } from './QueueCard';
@@ -16,7 +17,7 @@ export function ApplicationQueuePage() {
   );
 
   if (state.error) return <ErrorState message={state.error} onRetry={state.reload} />;
-  if (!state.data) return <Spinner />;
+  if (!state.data) return <Skeleton />;
   const [apps, versions, answers, profile, jobs] = state.data;
   const queue = apps.filter(inQueue);
   const jobById = new Map(jobs.map((j) => [j.id, j]));

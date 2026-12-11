@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent } from 'react';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, EmptyState, ErrorState, Field, PageHeader, Spinner } from '../components/ui';
+import { DemoBadge, EmptyState, ErrorState, Field, PageHeader } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { errorMessage } from '../lib/data';
 import { fmtDateTime } from '../lib/format';
 import { statusLabel, type Application } from '../lib/types';
@@ -85,7 +86,7 @@ export function EmailImportPage() {
 
   const header = <PageHeader title="Email import" subtitle="Paste a recruiter/ATS email or upload an .eml. Parsed in your browser; only a masked excerpt is stored." actions={p5.mode === 'mock' ? <DemoBadge /> : undefined} />;
   if (error) return (<>{header}<ErrorState message={error} onRetry={reload} /></>);
-  if (!data) return (<>{header}<Spinner /></>);
+  if (!data) return (<>{header}<Skeleton /></>);
   const appsById = new Map(data.apps.map((a) => [a.id, a]));
 
   return (
@@ -107,7 +108,7 @@ export function EmailImportPage() {
 
       {draft && (
         <section className="card mb-6 space-y-3" aria-labelledby="res-h">
-          <h2 id="res-h" className="font-semibold">Result</h2>
+          <h2 id="res-h" className="text-base font-semibold tracking-tight">Result</h2>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             <dt className="text-slate-500">Subject</dt>
             <dd className="break-words">{draft.email.subject || '—'}</dd>
@@ -136,7 +137,7 @@ export function EmailImportPage() {
       )}
 
       <section aria-labelledby="hist-h">
-        <h2 id="hist-h" className="mb-2 text-lg font-semibold">Imported emails</h2>
+        <h2 id="hist-h" className="mb-2 text-lg font-semibold tracking-tight">Imported emails</h2>
         {data.events.length === 0 ? (
           <EmptyState title="No emails imported yet" />
         ) : (

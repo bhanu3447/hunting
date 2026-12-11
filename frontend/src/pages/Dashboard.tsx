@@ -4,7 +4,48 @@ import { useAsync } from '../app/useAsync';
 import { EmptyState, ErrorState, PageHeader, Spinner, StatCard } from '../components/ui';
 import { errorMessage } from '../lib/data';
 import { fmtDateTime, localDay } from '../lib/format';
+import { SPECTRUM, spectrumAt } from '../lib/spectrum';
 import { APPLICATION_STATUSES, statusLabel } from '../lib/types';
+
+/** Counts per local day for the last n days (oldest first). */
+function lastDays(stamps: string[], n: number): { label: string; value: number }[] {
+  const counts = new Map<string, number>();
+  for (const t of stamps) counts.set(localDay(t), (counts.get(localDay(t)) ?? 0) + 1);
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (n - 1 - i));
+    const key = localDay(d);
+    return { label: key.slice(5), value: counts.get(key) ?? 0 };
+  });
+}
+
+function Activity({ days }: { days: { label: string; value: number }[] }) {
+  const W = 600, H = 96, max = Math.max(1, ...days.map((d) => d.value));
+  const slot = W / days.length;
+  return (
+    <svg viewBox={`0 0 ${W} ${H + 18}`} className="h-auto w-full" role="img" aria-label={`Jobs discovered per day, last ${days.length} days; peak ${max}`}>
+      <defs>
+        <linearGradient id="dash-act" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">
+          {SPECTRUM.map((c, i) => <stop key={c} offset={`${(i / (SPECTRUM.length - 1)) * 100}%`} stopColor={c} />)}
+        </linearGradient>
+      </defs>
+      <line x1="0" x2={W} y1={H} y2={H} stroke="rgba(255,255,255,0.18)" />
+      {days.map((d, i) => {
+        const h = d.value ? Math.max(4, (d.value / max) * (H - 8)) : 0;
+        return (
+          <g key={d.label}>
+            <title>{`${d.label}: ${d.value} job${d.value === 1 ? '' : 's'}`}</title>
+            <rect x={i * slot} y="0" width={slot} height={H} fill="transparent" />
+            {h > 0 && <rect x={i * slot + 3} y={H - h} width={slot - 6} height={h} rx="3" fill="url(#dash-act)" />}
+            {(i === 0 || i === days.length - 1 || i === 7) && (
+              <text x={i * slot + slot / 2} y={H + 14} textAnchor={i === 0 ? 'start' : i === days.length - 1 ? 'end' : 'middle'} fontSize="12" fill="#d4d4dc">{d.label}</text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 export function Dashboard() {
   const { api, toast } = useApp();
@@ -30,7 +71,7 @@ export function Dashboard() {
   const header = (
     <PageHeader
       title="Dashboard"
-      subtitle="Counts come from your data only."
+      subtitle="A live overview of your search. Counts come from your data only."
       actions={
         <button className="btn-primary" onClick={requestRun} disabled={busy || data?.pending}>
           {data?.pending ? 'Discovery queued' : 'Run discovery now'}
@@ -43,13 +84,14 @@ export function Dashboard() {
 
   const today = localDay(new Date());
   const { jobs, apps, run } = data;
+  const days = lastDays(jobs.map((j) => j.discovered_at), 14);
   const byStatus = APPLICATION_STATUSES.map((s) => ({ s, n: apps.filter((a) => a.status === s).length })).filter((x) => x.n > 0);
 
   return (
     <>
       {header}
       {loading && <p className="sr-only">Refreshing</p>}
-      <section aria-label="Job counts" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <section aria-label="Job counts" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         <StatCard label="Total jobs" value={jobs.length} />
         <StatCard label="New today" value={jobs.filter((j) => localDay(j.discovered_at) === today).length} />
         <StatCard label="Remote" value={jobs.filter((j) => j.remote_status === 'remote').length} />
@@ -57,35 +99,46 @@ export function Dashboard() {
         <StatCard label="Saved" value={jobs.filter((j) => j.saved).length} />
       </section>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <section className="card" aria-labelledby="apps-h">
-          <h2 id="apps-h" className="mb-3 font-semibold">
-            Applications by status <span className="text-sm font-normal text-slate-500">({apps.length} total)</span>
+      <div className="mt-6 grid gap-4 lg:grid-cols-3">
+        <section className="card lg:col-span-2" aria-labelledby="apps-h">
+          <h2 id="apps-h" className="mb-4 font-semibold">
+            Pipeline <span className="text-sm font-normal text-slate-500">({apps.length} application{apps.length === 1 ? '' : 's'})</span>
           </h2>
           {byStatus.length === 0 ? (
-            <p className="text-sm text-slate-500">No applications tracked yet.</p>
+            <EmptyState title="No applications tracked yet">
+              Save a job, then use “Track application” to start your pipeline.
+            </EmptyState>
           ) : (
-            <ul className="space-y-1.5">
-              {byStatus.map(({ s, n }) => (
-                <li key={s} className="flex items-center gap-3 text-sm">
-                  <span className="w-44 shrink-0">{statusLabel(s)}</span>
-                  <span className="h-2 rounded bg-indigo-500" style={{ width: `${Math.max(4, (n / apps.length) * 100)}%` }} aria-hidden="true" />
-                  <span className="tabular-nums">{n}</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <div className="mb-5 flex h-3 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Applications by status">
+                {byStatus.map(({ s, n }, i) => (
+                  <span key={s} title={`${statusLabel(s)}: ${n}`} style={{ flex: n, background: spectrumAt(i) }} />
+                ))}
+              </div>
+              <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+                {byStatus.map(({ s, n }, i) => (
+                  <li key={s} className="flex items-center gap-2.5 text-sm">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: spectrumAt(i), boxShadow: `0 0 10px ${spectrumAt(i)}` }} aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate">{statusLabel(s)}</span>
+                    <span className="font-semibold tabular-nums">{n}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
+          <h3 className="section-title mb-3 mt-7">Jobs discovered, last 14 days</h3>
+          <Activity days={days} />
         </section>
         <section className="card" aria-labelledby="run-h">
-          <h2 id="run-h" className="mb-3 font-semibold">
+          <h2 id="run-h" className="mb-4 font-semibold">
             Last automation run
           </h2>
           {!run ? (
             <EmptyState title="No runs yet">Discovery runs 3× daily via GitHub Actions, or queue one with “Run discovery now”.</EmptyState>
           ) : (
-            <dl className="grid grid-cols-2 gap-2 text-sm">
+            <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-3 text-sm">
               <dt className="text-slate-500">Status</dt>
-              <dd className="font-medium">{run.status}</dd>
+              <dd><span className={`badge ${run.status === 'success' || run.status === 'completed' ? 'badge-success' : run.status === 'failed' ? 'badge-danger' : 'badge-info'}`}>{run.status}</span></dd>
               <dt className="text-slate-500">Trigger</dt>
               <dd>{run.trigger}</dd>
               <dt className="text-slate-500">Started</dt>
@@ -95,7 +148,7 @@ export function Dashboard() {
               {run.error && (
                 <>
                   <dt className="text-slate-500">Error</dt>
-                  <dd className="text-rose-600">{run.error}</dd>
+                  <dd className="text-rose-300">{run.error}</dd>
                 </>
               )}
             </dl>

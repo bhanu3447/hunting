@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, ErrorState, Field, PageHeader, Spinner } from '../components/ui';
+import { DemoBadge, ErrorState, Field, PageHeader } from '../components/ui';
+import { Skeleton } from './components';
 import { errorMessage } from '../lib/data';
 import { UsageBar } from './components';
 import { quotaState } from './api';
@@ -23,7 +24,7 @@ export function UsagePage() {
   }
 
   if (data.error) return <ErrorState message={data.error} onRetry={data.reload} />;
-  if (!data.data || !form) return <Spinner />;
+  if (!data.data || !form) return <Skeleton />;
   const [settings, usage, requests] = data.data;
   const paused = quotaState(settings, usage, requests);
   const set = (patch: Partial<AiSettings>) => setForm({ ...form, ...patch });
@@ -50,7 +51,7 @@ export function UsagePage() {
         </div>
       )}
       <section className="card space-y-3">
-        <h2 className="font-medium">Usage{api.mode === 'mock' ? ' (DEMO: no AI calls in mock mode)' : ''}</h2>
+        <h2 className="text-base font-semibold tracking-tight">Usage{api.mode === 'mock' ? ' (DEMO: no AI calls in mock mode)' : ''}</h2>
         <UsageBar label="Today — AI requests" used={usage.today.requests} limit={settings.ai_daily_request_limit} />
         <UsageBar label="This month — AI requests" used={usage.month.requests} limit={settings.ai_monthly_request_limit} />
         <p className="text-xs text-slate-500">
@@ -58,7 +59,7 @@ export function UsagePage() {
         </p>
       </section>
       <section className="card space-y-3">
-        <h2 className="font-medium">AI settings</h2>
+        <h2 className="text-base font-semibold tracking-tight">AI settings</h2>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="h-4 w-4 accent-indigo-600" checked={form.ai_enabled} onChange={(e) => set({ ai_enabled: e.target.checked })} />
           AI generation enabled

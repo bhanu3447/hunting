@@ -120,22 +120,26 @@ export function Jobs({ savedOnly = false }: { savedOnly?: boolean }) {
             {rows.length} job{rows.length === 1 ? '' : 's'}
             {loading ? ' · refreshing…' : ''}
           </p>
-          <ul className="space-y-2">
+          <ul className="space-y-3">
             {visible.map((j) => (
-              <li key={j.id} className="card flex flex-col gap-2 sm:flex-row sm:items-center">
+              <li key={j.id} className="card flex flex-col gap-3 !p-4 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
-                  <button className="text-left font-medium text-indigo-700 hover:underline dark:text-indigo-300" onClick={() => setOpenId(j.id)}>
+                  <button className="text-left text-[15px] font-semibold tracking-tight text-white hover:text-cyan-300" onClick={() => setOpenId(j.id)}>
                     {j.title}
                   </button>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
-                    {j.company_name} · {j.location || 'Location not stated'} · {j.remote_status} · {j.source} · {fmtDate(j.posted_at ?? j.discovered_at)}
+                  <p className="mt-0.5 text-[13px] text-slate-400">
+                    {j.company_name} · {j.location || 'Location not stated'} · {fmtDate(j.posted_at ?? j.discovered_at)}
+                  </p>
+                  <p className="mt-1.5 flex flex-wrap gap-1.5">
+                    <span className="badge badge-info capitalize">{j.remote_status}</span>
+                    <span className="badge badge-neutral">{j.source}</span>
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {j.match && <ScoreBadge score={j.match.score} category={j.match.category} />}
-                  {j.match?.ineligible && <span className="chip bg-rose-600 text-white">Ineligible</span>}
+                  {j.match?.ineligible && <span className="badge badge-danger">Ineligible</span>}
                   <button className="btn-ghost" onClick={() => toggleSave(j)} aria-pressed={j.saved} aria-label={`${j.saved ? 'Unsave' : 'Save'} ${j.title}`}>
-                    {j.saved ? '★ Saved' : '☆ Save'}
+                    {j.saved ? <span className="text-yellow-300">★ Saved</span> : '☆ Save'}
                   </button>
                 </div>
               </li>

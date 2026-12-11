@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, EmptyState, ErrorState, Field, PageHeader, Spinner } from '../components/ui';
+import { DemoBadge, EmptyState, ErrorState, Field, PageHeader } from '../components/ui';
+import { Skeleton } from './components';
 import { errorMessage } from '../lib/data';
 import { fmtDateTime } from '../lib/format';
 import type { JobWithMatch } from '../lib/types';
@@ -32,7 +33,7 @@ function ManualAiPanel({ ctx, onSave }: { ctx: GenContext; onSave: (v: NewVersio
   };
   return (
     <details className="card">
-      <summary className="cursor-pointer font-medium">Manual AI (any chat assistant, ₹0)</summary>
+      <summary className="cursor-pointer py-1 font-semibold">Manual AI (any chat assistant, ₹0)</summary>
       <ol className="ml-5 mt-2 list-decimal space-y-1 text-sm text-slate-600 dark:text-slate-400">
         <li>Copy the prompt and paste it into an AI chat of your choice.</li>
         <li>Paste the JSON it returns below. It is validated against your master resume before saving.</li>
@@ -116,7 +117,7 @@ export function ResumeBuilderPage() {
   }, [active, api.mode, reloadRequests, reloadVersions]);
 
   if (base.error) return <ErrorState message={base.error} onRetry={base.reload} />;
-  if (!base.data) return <Spinner />;
+  if (!base.data) return <Skeleton />;
   const [jobs, master, profile, prefs] = base.data;
   const job = jobs.find((j) => j.id === jobId);
   const structured = master?.structured ?? null;
@@ -184,7 +185,7 @@ export function ResumeBuilderPage() {
         </div>
       )}
       {versions.loading && !versions.data ? (
-        <Spinner />
+        <Skeleton />
       ) : current && structured ? (
         <VersionPanel version={current} master={structured} onChanged={versions.reload} />
       ) : (

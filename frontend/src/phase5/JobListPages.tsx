@@ -3,7 +3,8 @@ import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, EmptyState, ErrorState, PageHeader, ScoreBadge, Spinner } from '../components/ui';
+import { DemoBadge, EmptyState, ErrorState, PageHeader, ScoreBadge } from '../components/ui';
+import { Skeleton } from '../phase2/components';
 import { errorMessage } from '../lib/data';
 import { fmtDate } from '../lib/format';
 import type { JobWithMatch } from '../lib/types';
@@ -24,7 +25,7 @@ function JobList({ title, subtitle, filter, empty }: { title: string; subtitle: 
   };
   const header = <PageHeader title={title} subtitle={subtitle} actions={<>{api.mode === 'mock' && <DemoBadge />}<Link to="/jobs" className="btn-secondary">All jobs</Link></>} />;
   if (error) return (<>{header}<ErrorState message={error} onRetry={reload} /></>);
-  if (!data) return (<>{header}<Spinner label="Loading jobs" /></>);
+  if (!data) return (<>{header}<Skeleton label="Loading jobs" /></>);
   return (
     <>
       {header}

@@ -32,13 +32,13 @@ describe('charts', () => {
     const svg = screen.getByRole('img', { name: /Jobs by source/ });
     expect(svg.querySelector('title')?.textContent).toBe('Jobs by source');
     expect(svg.querySelector('desc')?.textContent).toBe('Count per source');
-    expect(container.querySelectorAll('rect')).toHaveLength(2);
+    expect(container.querySelectorAll('rect[fill^="#"]')).toHaveLength(2); // one spectrum-coloured bar per value (tracks use a class fill)
     expect(screen.getAllByText('remotive').length).toBeGreaterThan(0);
   });
   it('column chart renders bars and a data table', () => {
     const { container } = render(<ColumnChart title="Daily" desc="d" data={[{ label: '12-10', value: 0 }, { label: '12-11', value: 2 }]} empty="none" />);
     expect(screen.getByRole('img', { name: /Daily/ })).toBeInTheDocument();
-    expect(container.querySelectorAll('rect.fill-indigo-500')).toHaveLength(1);
+    expect(container.querySelectorAll('rect[fill^="url(#"]')).toHaveLength(1);
     expect(screen.getByRole('table')).toBeInTheDocument();
   });
   it('shows the empty state instead of a chart when all values are 0', () => {

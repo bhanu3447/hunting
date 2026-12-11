@@ -2,6 +2,7 @@
 // accessible name/description via <title>/<desc>; data table behind a disclosure; light/dark via Tailwind classes.
 import { useId, type ReactNode } from 'react';
 import { EmptyState } from '../components/ui';
+import { SPECTRUM, spectrumAt } from '../lib/spectrum';
 import { total, type Datum } from './analytics';
 
 interface ChartProps {
@@ -14,32 +15,46 @@ interface ChartProps {
   unit?: string;
 }
 
-const BAR = 'fill-indigo-500 dark:fill-indigo-400';
-const INK = 'fill-slate-600 dark:fill-slate-300';
-const AXIS = 'stroke-slate-300 dark:stroke-slate-700';
+const INK = 'fill-slate-600 dark:fill-[#e6e6ec]';
+const VALUE_INK = 'fill-slate-900 font-semibold dark:fill-white';
+const AXIS = 'stroke-slate-300 dark:stroke-white/25';
+const GRID = 'stroke-slate-200 dark:stroke-white/10';
+const TRACK = 'fill-slate-100 dark:fill-white/10';
+
+/** Time series are one measure, so one hue (violet to blue, bottom to top): a rainbow here would read as severity. */
+function SpectrumGradient({ id }: { id: string }) {
+  return (
+    <defs>
+      <linearGradient id={id} x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stopColor={SPECTRUM[0]} stopOpacity="0.55" />
+        <stop offset="100%" stopColor={SPECTRUM[2]} />
+      </linearGradient>
+    </defs>
+  );
+}
 
 function Frame({ title, data, unit, children, empty }: Omit<ChartProps, 'desc'> & { children: ReactNode }) {
   return (
     <figure className="card min-w-0">
-      <figcaption className="mb-3 font-medium">{title}</figcaption>
+      <figcaption className="mb-4 text-base font-semibold tracking-tight">{title}</figcaption>
       {total(data) === 0 ? (
         <EmptyState title="No data yet">{empty}</EmptyState>
       ) : (
         <>
           {children}
           <details className="mt-2 text-sm">
-            <summary className="cursor-pointer py-2 text-slate-500">Show data table</summary>
+            <summary className="cursor-pointer py-2 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">Show data table</summary>
             <div className="max-h-60 overflow-auto">
               <table className="w-full text-left">
                 <thead>
-                  <tr className="text-xs uppercase text-slate-500">
+                  <tr className="text-xs uppercase tracking-wide text-slate-600 dark:text-slate-300">
                     <th className="py-1 pr-2">Label</th>
                     <th className="py-1 text-right">{unit ?? 'Count'}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.map((d) => (
-                    <tr key={d.label} className="border-t border-slate-100 dark:border-slate-800">
+                    <tr key={d.label} className="border-t border-slate-100 dark:border-white/10">
                       <td className="py-1 pr-2">{d.label}</td>
                       <td className="py-1 text-right tabular-nums">{d.value}</td>
                     </tr>
@@ -69,9 +84,13 @@ export function ColumnChart(props: ChartProps) {
       <svg role="img" aria-labelledby={`${ids}t ${ids}d`} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" preserveAspectRatio="xMidYMid meet">
         <title id={`${ids}t`}>{title}</title>
         <desc id={`${ids}d`}>{desc}</desc>
+        <SpectrumGradient id={`${ids}g`} />
+        {[0.25, 0.5, 0.75, 1].map((f) => (
+          <line key={f} x1={L} x2={W} y1={y(max * f)} y2={y(max * f)} className={GRID} strokeWidth="1" />
+        ))}
         <line x1={L} x2={W} y1={H - B} y2={H - B} className={AXIS} strokeWidth="1" />
-        <text x={L - 4} y={T + 4} textAnchor="end" fontSize="11" className={INK}>{max}</text>
-        <text x={L - 4} y={H - B} textAnchor="end" fontSize="11" className={INK}>0</text>
+        <text x={L - 6} y={T + 4} textAnchor="end" fontSize="12" className={INK}>{max}</text>
+        <text x={L - 6} y={H - B} textAnchor="end" fontSize="12" className={INK}>0</text>
         {data.map((d, i) => {
           const h = H - B - y(d.value);
           return (
@@ -81,10 +100,10 @@ export function ColumnChart(props: ChartProps) {
                 <title>{`${d.label}: ${d.value} ${unit}`}</title>
               </rect>
               {d.value > 0 && (
-                <rect x={L + i * slot + 1} y={y(d.value)} width={bw} height={h} rx={Math.min(2, bw / 2)} className={BAR} pointerEvents="none" />
+                <rect x={L + i * slot + 1} y={y(d.value)} width={bw} height={h} rx={Math.min(2, bw / 2)} fill={`url(#${ids}g)`} pointerEvents="none" />
               )}
               {ticks.has(i) && (
-                <text x={L + i * slot + slot / 2} y={H - 6} textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'} fontSize="11" className={INK}>
+                <text x={L + i * slot + slot / 2} y={H - 6} textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'} fontSize="12" className={INK}>
                   {d.label}
                 </text>
               )}
@@ -117,8 +136,9 @@ export function BarChart(props: ChartProps) {
             <g key={d.label}>
               <title>{`${d.label}: ${d.value} ${unit}`}</title>
               <text x={LABEL - 8} y={yy + ROW / 2} textAnchor="end" dominantBaseline="middle" fontSize="14" className={INK}>{short}</text>
-              {d.value > 0 && <rect x={LABEL} y={yy + 4} width={Math.max(2, scale(d.value))} height={ROW - 10} rx="2" className={BAR} />}
-              <text x={LABEL + scale(d.value) + 6} y={yy + ROW / 2} dominantBaseline="middle" fontSize="14" className={INK}>{d.value}</text>
+              <rect x={LABEL} y={yy + 4} width={W - LABEL - VALUE} height={ROW - 10} rx="4" className={TRACK} />
+              {d.value > 0 && <rect x={LABEL} y={yy + 4} width={Math.max(4, scale(d.value))} height={ROW - 10} rx="4" fill={spectrumAt(i)} />}
+              <text x={LABEL + scale(d.value) + 8} y={yy + ROW / 2} dominantBaseline="middle" fontSize="14" className={VALUE_INK}>{d.value}</text>
             </g>
           );
         })}

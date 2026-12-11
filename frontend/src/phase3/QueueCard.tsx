@@ -37,7 +37,7 @@ function PackagePreview({ input }: { input: PackageInput }) {
   if (!p) return null;
   return (
     <details className="rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-800">
-      <summary className="cursor-pointer font-medium">Package preview</summary>
+      <summary className="cursor-pointer py-1 font-semibold">Package preview</summary>
       <dl className="mt-2 grid gap-x-3 gap-y-1 sm:grid-cols-[max-content_minmax(0,1fr)]">
         {Object.entries(p.candidate).map(([k, v]) => (
           <div key={k} className="contents">
@@ -107,12 +107,12 @@ export function QueueCard({ app, all, versions, answers, job, profile, email, on
 
   return (
     <article className="card flex min-w-0 flex-col gap-4" aria-labelledby={titleId}>
-      <header className="flex flex-wrap items-start justify-between gap-2">
+      <header className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 pb-4 dark:border-white/10">
         <div className="min-w-0">
-          <h2 id={titleId} className="break-words font-semibold">
+          <h2 id={titleId} className="break-words text-lg font-semibold tracking-tight">
             {app.job_title}
           </h2>
-          <p className="break-words text-sm text-slate-500">{app.company_name}</p>
+          <p className="mt-0.5 break-words text-sm text-slate-600 dark:text-slate-300">{app.company_name}</p>
         </div>
         <div className="flex flex-wrap gap-1">
           <span className="chip bg-slate-100 dark:bg-slate-800">{statusLabel(app.status)}</span>
@@ -186,7 +186,7 @@ export function QueueCard({ app, all, versions, answers, job, profile, email, on
 
       <PackagePreview input={input} />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4 dark:border-white/10">
         <button className="btn-secondary" disabled={busy} onClick={() => run(() => api3.savePackage(app.id, input), 'Package saved')}>
           Save package
         </button>
@@ -196,7 +196,7 @@ export function QueueCard({ app, all, versions, answers, job, profile, email, on
           </button>
         )}
         {!approved && (
-          <button className="btn-primary" disabled={busy || !version} title={version ? undefined : 'Pick an approved resume version first'} onClick={() => setDialog('approve')}>
+          <button className="btn-primary sm:ml-auto" disabled={busy || !version} title={version ? undefined : 'Pick an approved resume version first'} onClick={() => setDialog('approve')}>
             Approve package
           </button>
         )}
@@ -206,7 +206,7 @@ export function QueueCard({ app, all, versions, answers, job, profile, email, on
           </a>
         )}
         {approved && (
-          <button className="btn-primary" disabled={busy} onClick={() => setDialog('submit')}>
+          <button className="btn-primary sm:ml-auto" disabled={busy} onClick={() => setDialog('submit')}>
             Mark as submitted
           </button>
         )}
