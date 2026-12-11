@@ -87,6 +87,7 @@ Login (Supabase email magic link / password), Dashboard (real counts only; DEMO 
 - Known gaps: PDF resume text extraction in browser; orphan storage files if version insert fails; contractor/1099 only zeroes employment (not ineligible); no ETag cache; charts (Phase 5).
 - Next: Phase 3 items not yet covered (company verification, daily report, quota monitoring page polish), Phase 4 approval queue.
 - [x] Live 2026-12-11: repo github.com/bhanu3447/hunting (public, MASTER_PROMPT.md git-ignored: has real name); Pages https://bhanu3447.github.io/hunting/ (DEMO mode until Supabase vars set); CI + Pages runs green.
+- [x] Supabase 2026-12-11: new free project `hunting` (ref ufjywhuzxgeluksdjxvl, ap-south-1; NOT project z's DB). 0001+0002 applied (15 tables, RLS). Auth: site_url = Pages URL, signups disabled (owner user created by admin). Repo vars VITE_SUPABASE_URL/ANON_KEY + secrets SUPABASE_URL/SERVICE_ROLE_KEY set; Pages rebuilt in real mode; first discover run green (0 users until profile+prefs saved). Local keys + DB password + mgmt token: `%LOCALAPPDATA%\zl-tools\secrets.json` (HUNTING_* entries) — never commit.
 - [ ] Blocked on user: Supabase project URL + anon key + service key (GitHub Secrets), GitHub repo for Pages.
 
 ## 8. Handover (for Antigravity / next agent)
