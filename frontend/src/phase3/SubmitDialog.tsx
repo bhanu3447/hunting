@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useModal } from '../components/useModal';
 import { localDay } from '../lib/format';
 import { canSubmit } from './queue';
 import type { SubmitInput } from './types';
@@ -7,16 +8,11 @@ import type { SubmitInput } from './types';
 export function SubmitDialog({ title, duplicateWarning, onCancel, onSubmit }: { title: string; duplicateWarning: string | null; onCancel: () => void; onSubmit: (s: SubmitInput) => void }) {
   const ref = useRef<HTMLFormElement>(null);
   const [s, setS] = useState<SubmitInput>({ confirmation: '', confirmed: false, date: localDay(new Date()) });
-  useEffect(() => {
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onCancel]);
+  useModal(ref, true, onCancel);
   const ok = canSubmit(s);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onCancel} aria-hidden="true" />
+      <div className="scrim absolute inset-0" onClick={onCancel} aria-hidden="true" />
       <form
         ref={ref}
         role="dialog"

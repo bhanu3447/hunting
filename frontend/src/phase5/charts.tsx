@@ -2,6 +2,7 @@
 // accessible name/description via <title>/<desc>; data table behind a disclosure; light/dark via Tailwind classes.
 import { useId, type ReactNode } from 'react';
 import { EmptyState } from '../components/ui';
+import { displayLabel } from '../lib/format';
 import { SPECTRUM, spectrumAt } from '../lib/spectrum';
 import { total, type Datum } from './analytics';
 
@@ -89,8 +90,8 @@ export function ColumnChart(props: ChartProps) {
           <line key={f} x1={L} x2={W} y1={y(max * f)} y2={y(max * f)} className={GRID} strokeWidth="1" />
         ))}
         <line x1={L} x2={W} y1={H - B} y2={H - B} className={AXIS} strokeWidth="1" />
-        <text x={L - 6} y={T + 4} textAnchor="end" fontSize="12" className={INK}>{max}</text>
-        <text x={L - 6} y={H - B} textAnchor="end" fontSize="12" className={INK}>0</text>
+        <text x={L - 6} y={T + 4} textAnchor="end" fontSize="16" className={INK}>{max}</text>
+        <text x={L - 6} y={H - B} textAnchor="end" fontSize="16" className={INK}>0</text>
         {data.map((d, i) => {
           const h = H - B - y(d.value);
           return (
@@ -103,7 +104,7 @@ export function ColumnChart(props: ChartProps) {
                 <rect x={L + i * slot + 1} y={y(d.value)} width={bw} height={h} rx={Math.min(2, bw / 2)} fill={`url(#${ids}g)`} pointerEvents="none" />
               )}
               {ticks.has(i) && (
-                <text x={L + i * slot + slot / 2} y={H - 6} textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'} fontSize="12" className={INK}>
+                <text x={L + i * slot + slot / 2} y={H - 6} textAnchor={i === 0 ? 'start' : i === data.length - 1 ? 'end' : 'middle'} fontSize="16" className={INK}>
                   {d.label}
                 </text>
               )}
@@ -119,7 +120,7 @@ export function ColumnChart(props: ChartProps) {
 export function BarChart(props: ChartProps) {
   const { title, desc, data, unit = 'items' } = props;
   const ids = useId();
-  const W = 600, ROW = 30, LABEL = 170, VALUE = 48;
+  const W = 600, ROW = 34, LABEL = 190, VALUE = 48;
   const H = data.length * ROW + 4;
   const max = Math.max(1, ...data.map((d) => d.value));
   const scale = (v: number) => ((W - LABEL - VALUE) * v) / max;
@@ -131,14 +132,15 @@ export function BarChart(props: ChartProps) {
         <line x1={LABEL} x2={LABEL} y1={0} y2={H} className={AXIS} strokeWidth="1" />
         {data.map((d, i) => {
           const yy = i * ROW + 4;
-          const short = d.label.length > 22 ? `${d.label.slice(0, 21)}…` : d.label;
+          const nice = displayLabel(d.label);
+          const short = nice.length > 20 ? `${nice.slice(0, 19)}…` : nice;
           return (
             <g key={d.label}>
               <title>{`${d.label}: ${d.value} ${unit}`}</title>
-              <text x={LABEL - 8} y={yy + ROW / 2} textAnchor="end" dominantBaseline="middle" fontSize="14" className={INK}>{short}</text>
+              <text x={LABEL - 8} y={yy + ROW / 2} textAnchor="end" dominantBaseline="middle" fontSize="17" className={INK}>{short}</text>
               <rect x={LABEL} y={yy + 4} width={W - LABEL - VALUE} height={ROW - 10} rx="4" className={TRACK} />
               {d.value > 0 && <rect x={LABEL} y={yy + 4} width={Math.max(4, scale(d.value))} height={ROW - 10} rx="4" fill={spectrumAt(i)} />}
-              <text x={LABEL + scale(d.value) + 8} y={yy + ROW / 2} dominantBaseline="middle" fontSize="14" className={VALUE_INK}>{d.value}</text>
+              <text x={LABEL + scale(d.value) + 8} y={yy + ROW / 2} dominantBaseline="middle" fontSize="17" className={VALUE_INK}>{d.value}</text>
             </g>
           );
         })}

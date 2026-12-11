@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useApp } from '../app/context';
 import { phase2Routes } from '../phase2';
@@ -6,6 +6,7 @@ import { phase3Routes } from '../phase3/routes';
 import { phase5Routes } from '../phase5/routes';
 import { InfinityMark, NavIcon } from './icons';
 import { DemoBadge } from './ui';
+import { useModal } from './useModal';
 
 const NAV = [
   { to: '/', label: 'Dashboard' },
@@ -81,7 +82,7 @@ function Panel({ email, onNavigate }: { email?: string | null; onNavigate?: () =
         <InfinityMark size={32} />
         <span className="gradient-text text-lg font-bold tracking-tight">Hunting</span>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-4">
+      <div className="nav-scroll min-h-0 flex-1 overflow-y-auto px-1 pb-6">
         <SideNav onNavigate={onNavigate} />
       </div>
       <UserBlock email={email} />
@@ -93,13 +94,9 @@ export function Layout() {
   const { api, session, toast } = useApp();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-  const current = NAV.find((n) => (n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)))?.label ?? 'Hunting';
+  const navRef = useRef<HTMLElement>(null);
+  useModal(navRef, open, () => setOpen(false));
+  const current = NAV.filter((n) => (n.to === '/' ? pathname === '/' : pathname === n.to || pathname.startsWith(`${n.to}/`))).sort((a, b) => b.to.length - a.to.length)[0]?.label ?? 'Hunting';
   const section = GROUPS.find((g) => g.labels.includes(current))?.title ?? 'Workspace';
   return (
     <div className="min-h-screen md:flex">
@@ -110,7 +107,7 @@ export function Layout() {
       {open && (
         <div className="fixed inset-0 z-40 md:hidden">
           <div className="scrim absolute inset-0" onClick={() => setOpen(false)} aria-hidden="true" />
-          <aside id="mobile-nav" className="shell-aside nav-panel relative h-full w-72 max-w-[85vw] p-4 shadow-2xl">
+          <aside id="mobile-nav" ref={navRef} role="dialog" aria-modal="true" aria-label="Main menu" tabIndex={-1} className="shell-aside nav-panel relative h-full w-72 max-w-[85vw] p-4 shadow-2xl outline-none">
             <Panel email={session?.email} onNavigate={() => setOpen(false)} />
           </aside>
         </div>

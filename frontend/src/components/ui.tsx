@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
+import { displayLabel } from '../lib/format';
 import { categoryLabel } from '../lib/match';
 import { InfinityMark } from './icons';
+import { useModal } from './useModal';
 
 export function Spinner({ label = 'Loading' }: { label?: string }) {
   return (
@@ -16,14 +18,15 @@ export function Spinner({ label = 'Loading' }: { label?: string }) {
   );
 }
 
-export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="card flex flex-col items-center gap-2 border-dashed py-12 text-center">
-      <span className="mb-1 grid h-12 w-12 place-content-center rounded-2xl border border-white/10 bg-white/5 text-cyan-300" aria-hidden="true">
+    <div className="card empty-state flex flex-col items-center gap-2 border-dashed py-10 text-center">
+      <span className="mb-1 grid h-12 w-12 place-content-center rounded-2xl border border-indigo-300/30 bg-white/5 text-cyan-300 shadow-[0_0_30px_-8px_#818cf8]" aria-hidden="true">
         <InfinityMark size={28} />
       </span>
       <p className="text-base font-semibold">{title}</p>
       {children && <div className="max-w-md text-sm text-slate-400">{children}</div>}
+      {action && <div className="mt-3">{action}</div>}
     </div>
   );
 }
@@ -115,7 +118,7 @@ export function ChipsInput({ label, values, onChange, placeholder, max = 100 }: 
       </label>
       <div className="chips-input-inner input flex flex-wrap gap-1.5 !p-2">
         {values.map((v) => (
-          <span key={v} className="chip bg-indigo-50 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-200">
+          <span key={v} className="chip bg-indigo-50 text-indigo-800 dark:!border-violet-300/30 dark:!bg-violet-400/15 dark:text-violet-100">
             {v}
             <button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(values.filter((x) => x !== v))} className="hover:text-rose-600">
               ×
@@ -154,7 +157,7 @@ export function CheckboxGroup({ legend, options, values, onChange }: { legend: s
               onChange={(e) => onChange(e.target.checked ? [...values, o] : values.filter((v) => v !== o))}
               className="h-4 w-4 accent-indigo-600"
             />
-            {o.replace(/_/g, ' ')}
+            {displayLabel(o)}
           </label>
         ))}
       </div>
@@ -165,17 +168,7 @@ export function CheckboxGroup({ legend, options, values, onChange }: { legend: s
 /** Right-side drawer (dialog) with Escape to close and focus moved inside. */
 export function Drawer({ title, open, onClose, children }: { title: string; open: boolean; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const opener = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      opener?.focus?.();
-    };
-  }, [open, onClose]);
+  useModal(ref, open, onClose);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-40 flex justify-end">

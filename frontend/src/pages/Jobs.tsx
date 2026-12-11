@@ -5,7 +5,7 @@ import { useAsync } from '../app/useAsync';
 import { MatchView } from '../components/MatchView';
 import { Drawer, EmptyState, ErrorState, PageHeader, ScoreBadge, Spinner } from '../components/ui';
 import { errorMessage } from '../lib/data';
-import { fmtDate, plainText } from '../lib/format';
+import { displayLabel, fmtDate, plainText } from '../lib/format';
 import { RULES } from '../lib/match';
 import type { JobWithMatch } from '../lib/types';
 import { safeHttpUrl } from '../lib/url';
@@ -111,7 +111,10 @@ export function Jobs({ savedOnly = false }: { savedOnly?: boolean }) {
       ) : !data ? (
         <Spinner label="Loading jobs" />
       ) : rows.length === 0 ? (
-        <EmptyState title={all.length ? 'No jobs match these filters' : savedOnly ? 'No saved jobs yet' : 'No jobs yet'}>
+        <EmptyState
+          title={all.length ? 'No jobs match these filters' : savedOnly ? 'No saved jobs yet' : 'No jobs yet'}
+          action={all.length ? <button className="btn-secondary" onClick={() => { setF(INITIAL); setPage(0); }}>Clear filters</button> : <Link to={savedOnly ? '/jobs' : '/import'} className="btn-primary">{savedOnly ? 'Browse jobs' : 'Import a job'}</Link>}
+        >
           {all.length ? 'Try clearing some filters.' : 'Run discovery from the Dashboard or import a job manually.'}
         </EmptyState>
       ) : (
@@ -131,8 +134,8 @@ export function Jobs({ savedOnly = false }: { savedOnly?: boolean }) {
                     {j.company_name} · {j.location || 'Location not stated'} · {fmtDate(j.posted_at ?? j.discovered_at)}
                   </p>
                   <p className="mt-1.5 flex flex-wrap gap-1.5">
-                    <span className="badge badge-info capitalize">{j.remote_status}</span>
-                    <span className="badge badge-neutral">{j.source}</span>
+                    <span className="badge badge-info">{displayLabel(j.remote_status)}</span>
+                    <span className="badge badge-neutral">{displayLabel(j.source)}</span>
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -206,17 +209,17 @@ function JobDetail({ job, onSave, onTrack }: { job: JobWithMatch; onSave: () => 
         <dt className="text-slate-500">Location</dt>
         <dd>{job.location || '—'}</dd>
         <dt className="text-slate-500">Work mode</dt>
-        <dd>{job.remote_status}</dd>
+        <dd>{displayLabel(job.remote_status)}</dd>
         <dt className="text-slate-500">India</dt>
-        <dd>{job.india_eligibility}</dd>
+        <dd>{displayLabel(job.india_eligibility)}</dd>
         <dt className="text-slate-500">Employment</dt>
-        <dd>{job.employment_type.replace(/_/g, ' ')}</dd>
+        <dd>{displayLabel(job.employment_type)}</dd>
         <dt className="text-slate-500">Payroll</dt>
-        <dd>{job.payroll_type.replace(/_/g, ' ')}</dd>
+        <dd>{displayLabel(job.payroll_type)}</dd>
         <dt className="text-slate-500">Experience</dt>
         <dd>{job.min_experience === null ? '—' : `${job.min_experience}${job.max_experience === null ? '+' : `–${job.max_experience}`} yrs`}</dd>
         <dt className="text-slate-500">Source</dt>
-        <dd>{job.source}</dd>
+        <dd>{displayLabel(job.source)}</dd>
         <dt className="text-slate-500">Posted</dt>
         <dd>{fmtDate(job.posted_at)}</dd>
       </dl>

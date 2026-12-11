@@ -75,7 +75,7 @@ export function NotificationsPage() {
           {list.map((n) => {
             const to = hashRoute(n.link);
             return (
-              <li key={n.id} className={`card flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between ${n.read_at ? 'opacity-70' : 'border-indigo-300 dark:border-indigo-800'}`}>
+              <li key={n.id} className={`card flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between ${n.read_at ? '' : 'border-indigo-300 dark:border-violet-400/60'}`}>
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                     {!n.read_at && <span className="chip bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200">Unread</span>}

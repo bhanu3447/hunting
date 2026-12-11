@@ -17,7 +17,7 @@ const runTitle = (r: AutomationRun) => `Discovery run ${r.status} (${r.trigger})
 export function timeline(audit: AuditLog[], runs: AutomationRun[]): TimelineItem[] {
   const a = audit.map((l) => ({
     key: `a-${l.id}`, at: l.created_at, actor: l.actor, title: humanize(l.action),
-    detail: [l.entity && `${l.entity} ${l.entity_id ?? ''}`.trim(), Object.keys(l.details ?? {}).length ? JSON.stringify(l.details) : ''].filter(Boolean).join(' · '),
+    detail: l.entity ? humanize(l.entity) : '',
   }));
   const r = runs.map((x) => ({
     key: `r-${x.id}`, at: x.started_at, actor: 'automation' as const, title: runTitle(x),

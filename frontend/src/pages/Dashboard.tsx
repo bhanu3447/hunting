@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
 import { EmptyState, ErrorState, PageHeader, Spinner, StatCard } from '../components/ui';
@@ -91,7 +92,7 @@ export function Dashboard() {
     <>
       {header}
       {loading && <p className="sr-only">Refreshing</p>}
-      <section aria-label="Job counts" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+      <section aria-label="Job counts" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5 [&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1">
         <StatCard label="Total jobs" value={jobs.length} />
         <StatCard label="New today" value={jobs.filter((j) => localDay(j.discovered_at) === today).length} />
         <StatCard label="Remote" value={jobs.filter((j) => j.remote_status === 'remote').length} />
@@ -105,7 +106,7 @@ export function Dashboard() {
             Pipeline <span className="text-sm font-normal text-slate-500">({apps.length} application{apps.length === 1 ? '' : 's'})</span>
           </h2>
           {byStatus.length === 0 ? (
-            <EmptyState title="No applications tracked yet">
+            <EmptyState title="No applications tracked yet" action={<Link to="/jobs" className="btn-primary">Browse jobs</Link>}>
               Save a job, then use “Track application” to start your pipeline.
             </EmptyState>
           ) : (

@@ -27,3 +27,18 @@ export function plainText(html: string | null | undefined): string {
     .replace(/\n\s*\n\s*\n+/g, '\n\n')
     .trim();
 }
+
+const ACRONYMS = new Set(['sql', 'aws', 'api', 'ci', 'cd', 'ui', 'ux', 'ml', 'ai', 'gcp', 'rest', 'html', 'css', 'ats', 'ctc', 'india']);
+const NAMES: Record<string, string> = { weworkremotely: 'We Work Remotely', remoteok: 'Remote OK', remotive: 'Remotive', arbeitnow: 'Arbeitnow', greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', india: 'India' };
+
+/** Raw enum / source / skill value -> readable label: "full_time" -> "Full time", "weworkremotely" -> "We Work Remotely", "sql" -> "SQL". */
+export function displayLabel(raw: string | null | undefined): string {
+  const s = (raw ?? '').trim();
+  if (!s) return '—';
+  const known = NAMES[s.toLowerCase()];
+  if (known) return known;
+  const words = s.replace(/[_]+/g, ' ').split(/\s+/);
+  return words
+    .map((w, i) => (ACRONYMS.has(w.toLowerCase()) && w.toLowerCase() !== 'india' ? w.toUpperCase() : i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(' ');
+}

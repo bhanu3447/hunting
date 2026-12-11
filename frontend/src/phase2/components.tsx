@@ -1,5 +1,6 @@
 // Shared Phase 2 UI. All resume/JD text is rendered as React text nodes (escaped), never as HTML.
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useModal } from '../components/useModal';
 import type { KeywordCoverage, StructuredResume, Validation } from './types';
 import { PRINT_CSS, PRINT_ROOT_ID } from './util';
 
@@ -95,7 +96,7 @@ export function CoverageView({ coverage }: { coverage: KeywordCoverage }) {
   return (
     <div>
       <div className="mb-2 flex items-center gap-3">
-        <div className="h-2 flex-1 overflow-hidden rounded bg-slate-200 dark:bg-slate-800" role="progressbar" aria-label="Keyword coverage" aria-valuenow={coverage.pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-2 flex-1 overflow-hidden rounded bg-slate-200 dark:bg-white/15" role="progressbar" aria-label="Keyword coverage" aria-valuenow={coverage.pct} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full bg-emerald-500" style={{ width: `${coverage.pct}%` }} />
         </div>
         <strong className="text-sm">{coverage.pct}%</strong>
@@ -189,17 +190,11 @@ export function ResumeDiff({ before, after, labels = ['Master', 'Tailored'] }: {
 
 export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, onCancel }: { open: boolean; title: string; children: ReactNode; confirmLabel: string; onConfirm: () => void; onCancel: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onCancel]);
+  useModal(ref, open, onCancel);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onCancel} aria-hidden="true" />
+      <div className="scrim absolute inset-0" onClick={onCancel} aria-hidden="true" />
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className="card relative w-full max-w-md outline-none">
         <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
         <div className="mt-2 text-sm">{children}</div>

@@ -6,7 +6,7 @@ import { useAsync } from '../app/useAsync';
 import { DemoBadge, EmptyState, ErrorState, PageHeader, ScoreBadge } from '../components/ui';
 import { Skeleton } from '../phase2/components';
 import { errorMessage } from '../lib/data';
-import { fmtDate } from '../lib/format';
+import { displayLabel, fmtDate } from '../lib/format';
 import type { JobWithMatch } from '../lib/types';
 import { safeHttpUrl } from '../lib/url';
 import { isRecommended, isRemote, RECOMMENDED_MIN_SCORE } from './jobFilters';
@@ -40,8 +40,9 @@ function JobList({ title, subtitle, filter, empty }: { title: string; subtitle: 
                 <div className="min-w-0 flex-1">
                   <p className="break-words font-medium">{j.title}</p>
                   <p className="text-sm text-slate-600 dark:text-slate-400">
-                    {j.company_name} · {j.location || 'Location not stated'} · {j.remote_status} · {fmtDate(j.posted_at ?? j.discovered_at)}
+                    {j.company_name} · {j.location || 'Location not stated'} · {fmtDate(j.posted_at ?? j.discovered_at)}
                   </p>
+                  <p className="mt-1.5"><span className="badge badge-info">{displayLabel(j.remote_status)}</span></p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {j.match && <ScoreBadge score={j.match.score} category={j.match.category} />}

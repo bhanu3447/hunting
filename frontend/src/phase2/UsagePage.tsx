@@ -42,7 +42,7 @@ export function UsagePage() {
   };
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-5xl space-y-4">
       <PageHeader title="AI usage & quota" subtitle="Free-tier budget for queued AI resume generation." actions={api.mode === 'mock' ? <DemoBadge /> : undefined} />
       {paused && (
         <div role="alert" className="card border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">

@@ -18,7 +18,7 @@ function ReportDetail({ report }: { report: DailyReport }) {
   return (
     <section className="card flex min-w-0 flex-col gap-4" aria-label={`Report ${report.day}`}>
       <h2 className="text-lg font-semibold tracking-tight">Summary for {fmtDate(report.day)}</h2>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1">
         {METRICS.map((m) => (
           <StatCard key={m} label={humanize(m)} value={typeof s[m] === 'number' ? s[m] : '—'} />
         ))}
@@ -91,14 +91,14 @@ export function ReportsPage() {
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
           <ul className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible" aria-label="Reports">
             {reports.map((r) => (
-              <li key={r.day} className="shrink-0">
+              <li key={r.day} className="min-w-[11rem] shrink-0 lg:min-w-0">
                 <button
                   className={`card w-full p-3 text-left text-sm ${selected?.day === r.day ? 'border-indigo-500' : ''}`}
                   aria-pressed={selected?.day === r.day}
                   onClick={() => setDay(r.day)}
                 >
                   <span className="block font-medium">{fmtDate(r.day)}</span>
-                  <span className="text-xs text-slate-500">
+                  <span className="mt-0.5 block text-xs text-slate-500">
                     {r.summary.new_jobs ?? 0} new · {r.summary.excellent ?? 0} excellent
                   </span>
                 </button>

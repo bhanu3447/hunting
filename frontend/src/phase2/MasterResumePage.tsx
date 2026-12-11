@@ -241,7 +241,7 @@ export function MasterResumePage() {
           </>
         }
       />
-      <p className={`mb-4 text-sm ${confirmed ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}`}>
+      <p role="status" className={`mb-5 rounded-xl border px-4 py-3 text-sm ${confirmed ? 'border-emerald-300/30 bg-emerald-300/10 text-emerald-700 dark:text-emerald-200' : 'border-yellow-300/30 bg-yellow-300/10 text-amber-700 dark:text-yellow-200'}`}>
         {confirmed ? `Confirmed as authoritative on ${fmtDateTime(confirmed)}. Saving edits clears the confirmation.` : 'Not confirmed yet: resume generation is disabled until you confirm.'}
       </p>
       <div className="grid gap-6 xl:grid-cols-2">
@@ -249,7 +249,7 @@ export function MasterResumePage() {
           <ImportPanel onUse={(r) => setDraft(r)} />
           <ResumeEditor r={draft} set={set} />
           {problems.length > 0 && <p className="text-sm text-rose-600">Fix before confirming: {problems.join('; ')}</p>}
-          <div className="sticky bottom-0 flex gap-2 bg-white/80 py-3 backdrop-blur dark:bg-slate-950/80">
+          <div className="sticky bottom-0 flex gap-2 bg-white/80 py-3 backdrop-blur dark:bg-black/85">
             <button className="btn-secondary" disabled={busy} onClick={() => run(() => api2.saveStructured(draft), 'Draft saved (not confirmed)')}>
               Save draft
             </button>
@@ -259,7 +259,7 @@ export function MasterResumePage() {
           </div>
         </div>
         <div>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">Preview</h2>
+          <h2 className="section-title mb-3">Preview</h2>
           <ResumePreview resume={draft} />
         </div>
       </div>
