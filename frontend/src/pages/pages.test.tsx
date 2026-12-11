@@ -1,10 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../test/render';
 import { dedupKey } from '../lib/dedup';
 import { scoreJob } from '../lib/match';
-import { APPLICATION_STATUSES } from '../lib/types';
+import { APPLICATION_STATUSES, statusLabel } from '../lib/types';
 
 describe('Login (mock mode)', () => {
   it('offers demo mode and signs in', async () => {
@@ -15,17 +15,31 @@ describe('Login (mock mode)', () => {
   });
 });
 
+afterEach(() => vi.unstubAllGlobals());
+
 describe('Dashboard', () => {
-  it('shows real counts from mock data, the DEMO badge, and queues a run', async () => {
+  it('shows real counts from mock data, the DEMO badge, and fetches jobs with one button', async () => {
     const { api } = await renderApp('/');
     expect(screen.getByText('DEMO DATA')).toBeInTheDocument();
     const total = await screen.findByText('Total jobs');
     const jobs = await api.listJobs();
     expect(within(total.parentElement!).getByText(String(jobs.length))).toBeInTheDocument();
     expect(screen.getByText('Last automation run')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Run discovery now' }));
-    expect(await screen.findByRole('button', { name: 'Discovery queued' })).toBeDisabled();
-    expect(await api.hasPendingRequest()).toBe(true);
+    const arbeit = { data: [
+      { slug: 'java-1', title: 'Senior Java Engineer', company_name: 'Newco GmbH', description: '<p>Spring Boot, 5 years</p>', location: 'Berlin', remote: true, job_types: ['full time'], created_at: 1765440000, url: 'https://example.com/j1', tags: ['java'] },
+      { slug: 'cook-1', title: 'Line Cook', company_name: 'Diner', description: 'Fry', location: 'Berlin', remote: false, job_types: [], created_at: 1765440000, url: 'https://example.com/j2', tags: [] },
+    ] };
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => (String(url).includes('arbeitnow') ? arbeit : String(url).includes('lever') ? [] : { jobs: [] }) })));
+    const before = (await api.listJobs()).length;
+    await userEvent.click(screen.getByRole('button', { name: 'Fetch jobs now' }));
+    expect(await screen.findByText('Fetch finished')).toBeInTheDocument();
+    const after = await api.listJobs();
+    expect(after.length).toBe(before + 1); // the java job only; the cook is filtered out
+    expect(after.some((j) => j.title === 'Senior Java Engineer' && j.source === 'arbeitnow' && j.match)).toBe(true);
+    expect(await api.hasPendingRequest()).toBe(true); // server run queued for the other sources
+    // second press adds nothing (de-duplicated)
+    await userEvent.click(screen.getByRole('button', { name: 'Fetch jobs now' }));
+    await waitFor(async () => expect((await api.listJobs()).length).toBe(before + 1));
   });
 });
 
@@ -131,12 +145,15 @@ describe('Tracker', () => {
     const select = await screen.findByLabelText('Status for Demo Sigma (DEMO) Backend Engineer');
     expect(within(select).getAllByRole('option')).toHaveLength(APPLICATION_STATUSES.length);
     expect(APPLICATION_STATUSES).toHaveLength(18);
-    await userEvent.selectOptions(select, 'application_submitted');
+    for (const s of ['awaiting_approval', 'ready_to_apply', 'application_submitted']) {
+      expect(within(select).getByRole('option', { name: statusLabel(s) })).toBeDisabled();
+    }
+    await userEvent.selectOptions(select, 'rejected');
     expect(await screen.findByText('Status updated')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Details' }));
     const dialog = await screen.findByRole('dialog');
-    expect(await within(dialog).findByText('Application Submitted', { selector: 'strong' })).toBeInTheDocument();
+    expect(await within(dialog).findByText('Rejected', { selector: 'strong' })).toBeInTheDocument();
     expect(within(dialog).getByText('Discovered', { selector: 'strong' })).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
 
@@ -144,6 +161,22 @@ describe('Tracker', () => {
     expect(await screen.findByText('No applications match')).toBeInTheDocument();
     await userEvent.clear(screen.getByLabelText('Search'));
     expect(screen.getByRole('button', { name: 'Export CSV' })).toBeEnabled();
+  });
+});
+
+describe('Tracker queue-only guard', () => {
+  it('Applied-on is locked and queue-only statuses are disabled in the details form', async () => {
+    await renderApp('/tracker');
+    await userEvent.click(await screen.findByRole('button', { name: 'Add application' }));
+    const add = await screen.findByRole('dialog');
+    await userEvent.type(within(add).getByLabelText('Company *'), 'Guard Co');
+    await userEvent.type(within(add).getByLabelText('Job title *'), 'Dev');
+    await userEvent.click(within(add).getByRole('button', { name: 'Add' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Details' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByLabelText('Applied on')).toBeDisabled();
+    expect(within(dialog).getByRole('option', { name: 'Application Submitted' })).toBeDisabled();
+    expect(within(dialog).getByRole('link', { name: 'Application queue' })).toBeInTheDocument();
   });
 });
 

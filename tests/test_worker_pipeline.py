@@ -245,3 +245,44 @@ def test_live_mode_without_env_exits_2(monkeypatch):
     monkeypatch.delenv("SUPABASE_URL", raising=False)
     monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
     assert worker.main([]) == 2
+
+
+class InsertFails(MemoryStore):
+    def insert_version(self, row):
+        raise RuntimeError("insert boom")
+
+
+def _with_store(cls) -> MemoryStore:
+    base = make_store()
+    return cls(requests=base.requests, jobs=list(base.jobs.values()), resumes=list(base.resumes.values()),
+               settings=base.settings, profiles=base.profiles, preferences=base.preferences)
+
+
+def test_insert_failure_deletes_uploaded_files():
+    store = _with_store(InsertFails)
+    deleted = []
+    orig = store.delete
+    store.delete = lambda path: (deleted.append(path), orig(path))[1]
+    run(store, 5, pipe())
+    assert store.requests[0]["status"] == "failed" and "insert boom" in store.requests[0]["error"]
+    assert len(deleted) == 3 and not store.files and not store.versions
+
+
+def test_success_does_not_delete_files():
+    store = make_store()
+    deleted = []
+    store.delete = lambda path: deleted.append(path)
+    run(store, 5, pipe())
+    assert deleted == [] and len(store.files) == 3 and len(store.versions) == 1
+
+
+def test_cleanup_failure_does_not_mask_original_error():
+    store = _with_store(InsertFails)
+
+    def bad_delete(path):
+        raise OSError("delete boom")
+
+    store.delete = bad_delete
+    with pytest.raises(RuntimeError, match="insert boom"):
+        worker.process_request(store, store.claim_pending(1)[0], pipe())
+    assert len(store.files) == 3  # cleanup failed, files remain, but the original error surfaced

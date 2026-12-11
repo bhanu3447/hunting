@@ -1,13 +1,14 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AppProvider } from '../app/AppProvider';
 import { MockApi } from '../lib/mockApi';
 import { MockPhase2Api } from '../phase2/api';
 import { MASTER } from '../phase2/fixtures';
 import { MockPhase3Api } from './api';
 import { CompanyBadge } from './CompanyBadge';
+import { SubmitDialog } from './SubmitDialog';
 import { NotificationsBell } from './Notifications';
 import { phase3Routes } from './routes';
 import { phase3Seed } from './seed';
@@ -186,5 +187,20 @@ describe('AnswersPage (mock)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Delete relocation' }));
     await userEvent.click(within(screen.getByRole('dialog', { name: 'Delete this answer?' })).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(screen.queryByText('Willing to relocate?')).toBeNull());
+  });
+});
+
+describe('SubmitDialog duplicate block', () => {
+  it('blocks submit until "This is not a duplicate" is ticked', async () => {
+    const onSubmit = vi.fn();
+    render(<SubmitDialog title="t" duplicateWarning="Possible duplicate" onCancel={() => {}} onSubmit={onSubmit} />);
+    await userEvent.click(screen.getByLabelText('I confirm I submitted it'));
+    expect(screen.getByRole('button', { name: 'Mark submitted' })).toBeDisabled();
+    await userEvent.click(screen.getByLabelText('This is not a duplicate'));
+    expect(screen.getByRole('button', { name: 'Mark submitted' })).toBeEnabled();
+  });
+  it('shows no extra checkbox without a duplicate', () => {
+    render(<SubmitDialog title="t" duplicateWarning={null} onCancel={() => {}} onSubmit={() => {}} />);
+    expect(screen.queryByLabelText('This is not a duplicate')).toBeNull();
   });
 });

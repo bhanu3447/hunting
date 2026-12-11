@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Application, JobWithMatch } from '../lib/types';
 import { dailySeries, funnel, skillDemand, weeklySeries } from './analytics';
-import { classifyEmail, excerptOf, maskPii, parseEmail, stripHtml, suggestApplication, suggestedStatus, suggestionPatch } from './email';
+import { classifyEmail, excerptOf, maskPii, parseEmail, stripHtml, suggestApplication, suggestedStatus, suggestionBlockReason, suggestionPatch } from './email';
 import { buildIcs, foldLine, icsEscape } from './ics';
 import { generatePrep, prepProgress, QUESTION_BANK } from './prep';
 import type { Interview } from './types';
@@ -39,8 +39,26 @@ describe('email classification', () => {
     expect(suggestedStatus('interview_invite', 'technical round')).toBe('technical_interview');
     expect(suggestedStatus('interview_invite', 'quick chat')).toBe('screening_scheduled');
     expect(suggestedStatus('other')).toBeNull();
-    expect(suggestionPatch(app({}), 'application_submitted')).toHaveProperty('applied_at');
     expect(suggestionPatch(app({}), 'rejected')).toEqual({ status: 'rejected' });
+  });
+});
+
+describe('suggestionPatch approval guard', () => {
+  const ev = { id: 'e1', subject: 'Thanks for applying', classification: 'application_confirmation' as const };
+  const approved = { ...app({}), approval_status: 'approved' } as Application;
+  it('refuses submitted when not approved or not a confirmation email', () => {
+    expect(suggestionPatch(app({}), 'application_submitted', ev)).toEqual({});
+    expect(suggestionPatch(approved, 'application_submitted', { ...ev, classification: 'other' })).toEqual({});
+    expect(suggestionPatch(approved, 'application_submitted')).toEqual({});
+    expect(suggestionBlockReason(app({}), 'application_submitted', 'application_confirmation')).toMatch(/Approve/);
+    expect(suggestionBlockReason(approved, 'application_submitted', 'other')).toMatch(/confirmation email/);
+  });
+  it('approved + confirmation email stores the event as confirmation', () => {
+    const p = suggestionPatch(approved, 'application_submitted', ev);
+    expect(p.status).toBe('application_submitted');
+    expect(p.applied_at).toBeTruthy();
+    expect(p.confirmation).toBe('Email e1: Thanks for applying');
+    expect(suggestionBlockReason(approved, 'application_submitted', 'application_confirmation')).toBeNull();
   });
 });
 

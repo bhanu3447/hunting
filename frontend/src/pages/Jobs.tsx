@@ -115,7 +115,7 @@ export function Jobs({ savedOnly = false }: { savedOnly?: boolean }) {
           title={all.length ? 'No jobs match these filters' : savedOnly ? 'No saved jobs yet' : 'No jobs yet'}
           action={all.length ? <button className="btn-secondary" onClick={() => { setF(INITIAL); setPage(0); }}>Clear filters</button> : <Link to={savedOnly ? '/jobs' : '/import'} className="btn-primary">{savedOnly ? 'Browse jobs' : 'Import a job'}</Link>}
         >
-          {all.length ? 'Try clearing some filters.' : 'Run discovery from the Dashboard or import a job manually.'}
+          {all.length ? 'Try clearing some filters.' : 'Press “Fetch jobs now” on the Dashboard or import a job manually.'}
         </EmptyState>
       ) : (
         <>

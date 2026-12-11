@@ -135,3 +135,25 @@ def test_headless_captcha_stops(tmp_path):
                                  wait_for_close=False, inspect=_state)
     assert report["status"] == "blocked" and report["filled"] == []
     assert report["inspect"]["values"]["first_name"] == "" and report["inspect"]["submitted"] is False
+
+
+def test_declaration_checkboxes_are_never_ticked():
+    from applications.ats_forms import is_declaration_label, may_tick
+
+    labels = ["I declare that the information is true", "I agree to the Terms and Conditions",
+              "I consent to data processing", "Privacy Policy", "I acknowledge the agreement", "Terms of use"]
+    assert all(is_declaration_label(x) for x in labels)
+    assert not is_declaration_label("LinkedIn profile") and not is_declaration_label(None)
+    assert not any(may_tick(x) for x in labels + ["anything", None])
+
+
+def test_prefill_has_no_checkbox_path():
+    import inspect
+
+    from applications import ats_forms
+
+    assert all(spec.kind in ("text", "file") for specs in FORMS.values() for spec in specs)
+    for source in (inspect.getsource(prefill.fill_page), inspect.getsource(ats_forms.plan_fill)):
+        assert ".check(" not in source and "set_checked" not in source and ".click(" not in source
+    assert not any("checkbox" in s.lower() or "agree" in s.lower() for specs in FORMS.values()
+                   for spec in specs for s in spec.selectors)

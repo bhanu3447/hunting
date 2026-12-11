@@ -123,7 +123,7 @@ def test_verify_limit_and_stale_reverification(monkeypatch):
     stamps = {c["id"]: c["last_verified_at"] for c in store.companies.values()}
     go(store, now=NOW + timedelta(days=2), verify_limit=100)  # not stale yet
     assert {c["id"]: c["last_verified_at"] for c in store.companies.values()} == stamps
-    later = NOW + timedelta(days=9)
+    later = NOW + timedelta(days=15)
     go(store, now=later, verify_limit=100)
     assert all(c["last_verified_at"] == later.isoformat() for c in store.companies.values())
 

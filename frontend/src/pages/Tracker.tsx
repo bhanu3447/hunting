@@ -1,11 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
 import { Drawer, EmptyState, ErrorState, Field, PageHeader, Spinner } from '../components/ui';
 import { downloadText, toCsv } from '../lib/csv';
 import { errorMessage } from '../lib/data';
 import { fmtDate, fmtDateTime, localDay } from '../lib/format';
-import { APPLICATION_STATUSES, statusLabel, type Application, type ApplicationInput, type ApplicationStatus } from '../lib/types';
+import { APPLICATION_STATUSES, QUEUE_ONLY_HINT, QUEUE_ONLY_STATUSES, isBlockedStatusChange, statusLabel, type Application, type ApplicationInput, type ApplicationStatus } from '../lib/types';
 import { safeHttpUrl } from '../lib/url';
 
 const CSV_COLUMNS: { key: keyof Application & string; label: string }[] = [
@@ -132,10 +133,11 @@ export function Tracker() {
                       aria-label={`Status for ${a.company_name} ${a.job_title}`}
                       className="input py-1"
                       value={a.status}
-                      onChange={(e) => act(() => api.updateApplication(a.id, { status: e.target.value as ApplicationStatus }), 'Status updated')}
+                      title={QUEUE_ONLY_HINT}
+                      onChange={(e) => !isBlockedStatusChange(a.status, e.target.value) && act(() => api.updateApplication(a.id, { status: e.target.value as ApplicationStatus }), 'Status updated')}
                     >
                       {APPLICATION_STATUSES.map((s) => (
-                        <option key={s} value={s}>{statusLabel(s)}</option>
+                        <option key={s} value={s} disabled={isBlockedStatusChange(a.status, s)}>{statusLabel(s)}</option>
                       ))}
                     </select>
                   </td>
@@ -196,17 +198,23 @@ function AddForm({ onSubmit }: { onSubmit: (a: ApplicationInput) => void }) {
   );
 }
 
+const PRE_SUBMIT = ['discovered', 'shortlisted', 'saved', 'resume_generated', ...QUEUE_ONLY_STATUSES.filter((s) => s !== 'application_submitted')];
+
 function EditForm({ app, onSave, onDelete }: { app: Application; onSave: (p: Partial<ApplicationInput>) => void; onDelete: () => void }) {
   const { api } = useApp();
   const [f, setF] = useState<Partial<ApplicationInput>>({ ...app });
   const history = useAsync(() => api.listStatusHistory(app.id), app.updated_at);
   const set = (k: keyof ApplicationInput, v: string) => setF((x) => ({ ...x, [k]: v === '' ? null : v }));
   const url = safeHttpUrl(app.job_url);
+  // Applied-on may only be edited once the submission went through the confirmation flow (or the app is past submission).
+  const appliedEditable = Boolean((app as { submitted_confirmed_at?: string | null }).submitted_confirmed_at) || !PRE_SUBMIT.includes(app.status);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const patch: Partial<ApplicationInput> = {};
     for (const k of ['status', 'applied_at', 'follow_up_date', ...TEXT_FIELDS.map((t) => t.key)] as (keyof ApplicationInput)[]) {
+      if (k === 'applied_at' && !appliedEditable) continue;
+      if (k === 'status' && isBlockedStatusChange(app.status, String(f.status))) continue;
       if (f[k] !== app[k as keyof Application]) (patch as Record<string, unknown>)[k] = typeof f[k] === 'string' ? (f[k] as string).slice(0, 5000) : f[k];
     }
     if (Object.keys(patch).length) onSave(patch);
@@ -222,14 +230,17 @@ function EditForm({ app, onSave, onDelete }: { app: Application; onSave: (p: Par
       <form className="grid gap-4 sm:grid-cols-2" onSubmit={submit} noValidate>
         <Field label="Status">
           {(id) => (
-            <select id={id} className="input" value={f.status} onChange={(e) => set('status', e.target.value)}>
-              {APPLICATION_STATUSES.map((s) => (
-                <option key={s} value={s}>{statusLabel(s)}</option>
-              ))}
-            </select>
+            <>
+              <select id={id} className="input" value={f.status} onChange={(e) => set('status', e.target.value)}>
+                {APPLICATION_STATUSES.map((s) => (
+                  <option key={s} value={s} disabled={isBlockedStatusChange(app.status, s)}>{statusLabel(s)}</option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-slate-500">Approval and submission are done in the <Link className="underline" to="/applications/queue">Application queue</Link>.</p>
+            </>
           )}
         </Field>
-        <Field label="Applied on">{(id) => <input id={id} type="date" className="input" value={f.applied_at ?? ''} onChange={(e) => set('applied_at', e.target.value)} />}</Field>
+        <Field label="Applied on">{(id) => <input id={id} type="date" className="input" value={f.applied_at ?? ''} disabled={!appliedEditable} title={appliedEditable ? undefined : 'Set through “Mark as submitted” in the Application queue'} onChange={(e) => set('applied_at', e.target.value)} />}</Field>
         <Field label="Follow-up date">{(id) => <input id={id} type="date" className="input" value={f.follow_up_date ?? ''} onChange={(e) => set('follow_up_date', e.target.value)} />}</Field>
         {TEXT_FIELDS.map((t) => (
           <div key={t.key} className={t.area ? 'sm:col-span-2' : ''}>

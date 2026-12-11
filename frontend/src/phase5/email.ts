@@ -207,7 +207,17 @@ export function suggestApplication(email: ParsedEmail, apps: Application[]): App
   return best && best.score >= 0.5 ? best.a : null;
 }
 
-/** Status patch for accepting a suggestion; "submitted" also needs applied_at (DB constraint submitted_needs_confirmation). */
-export function suggestionPatch(app: Application, status: ApplicationStatus): Partial<ApplicationInput> {
-  return status === 'application_submitted' && !app.applied_at ? { status, applied_at: localDay(new Date()) } : { status };
+/** Why accepting "submitted" is refused (null = allowed). Only an approved application with a confirmation email qualifies. */
+export function suggestionBlockReason(app: Application, status: ApplicationStatus, cls: EmailClass): string | null {
+  if (status !== 'application_submitted') return null;
+  if ((app as { approval_status?: string }).approval_status !== 'approved') return 'Approve this application in the Application queue before marking it submitted.';
+  if (cls !== 'application_confirmation') return 'Only an application-confirmation email can mark an application submitted.';
+  return null;
+}
+
+/** Status patch for accepting a suggestion. Blocked "submitted" returns {} (no change); allowed one stores the email as confirmation. */
+export function suggestionPatch(app: Application, status: ApplicationStatus, ev?: { id: string; subject: string | null; classification: EmailClass }): Partial<ApplicationInput> {
+  if (status !== 'application_submitted') return { status };
+  if (!ev || suggestionBlockReason(app, status, ev.classification)) return {};
+  return { status, applied_at: app.applied_at ?? localDay(new Date()), confirmation: `Email ${ev.id}: ${ev.subject ?? '(no subject)'}`.slice(0, 1000) };
 }

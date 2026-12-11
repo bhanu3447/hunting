@@ -147,8 +147,29 @@ def _save(store, pipe: Pipeline, req: dict, ctx: dict, result: dict, cover: str)
     paths = version_paths(req["user_id"], version_id)
     files = {"pdf": (pipe.renderers["pdf"](content), PDF_MIME), "docx": (pipe.renderers["docx"](content), DOCX_MIME),
              "cover": (pipe.renderers["cover"](cover, content), PDF_MIME)}
-    for key, (data, mime) in files.items():
-        store.upload(paths[key], data, mime)
+    uploaded: list[str] = []
+    try:
+        for key, (data, mime) in files.items():
+            store.upload(paths[key], data, mime)
+            uploaded.append(paths[key])
+        return _insert_version(store, req, ctx, result, cover, version_id, paths, pipe)
+    except Exception:
+        _cleanup_uploads(store, uploaded)
+        raise
+
+
+def _cleanup_uploads(store, paths: list[str]) -> None:
+    """Best-effort delete of files uploaded for a version that was never saved. Never raises."""
+    for path in paths:
+        try:
+            store.delete(path)
+        except Exception as exc:  # noqa: BLE001 - cleanup must not mask the original error
+            log("cleanup_failed", level="warn", path=path, error=mask(exc))
+
+
+def _insert_version(store, req: dict, ctx: dict, result: dict, cover: str, version_id: str, paths: dict,
+                    pipe: Pipeline) -> dict:
+    content = result["content"]
     analysis = {**(ctx["analysis"] or {}), "notes": list(result.get("notes") or []),
                 "quota_paused": bool(result.get("quota_paused"))}
     row = {"id": version_id, "user_id": req["user_id"], "base_resume_id": ctx["resume"]["id"],

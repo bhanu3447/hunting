@@ -156,3 +156,15 @@ def test_http_error_raises_without_leaking_key():
 def test_requires_env():
     with pytest.raises(StoreError):
         SupabaseStore("", "")
+
+
+def test_delete_hits_storage_object_endpoint():
+    seen = []
+
+    def handler(request):
+        seen.append((request.method, request.url.path))
+        return httpx.Response(200, json={})
+
+    store = SupabaseStore("https://x.supabase.co", "k", transport=httpx.MockTransport(handler))
+    store.delete("u/versions/v.pdf")
+    assert seen == [("DELETE", "/storage/v1/object/resumes/u/versions/v.pdf")]

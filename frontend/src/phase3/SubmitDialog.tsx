@@ -9,7 +9,8 @@ export function SubmitDialog({ title, duplicateWarning, onCancel, onSubmit }: { 
   const ref = useRef<HTMLFormElement>(null);
   const [s, setS] = useState<SubmitInput>({ confirmation: '', confirmed: false, date: localDay(new Date()) });
   useModal(ref, true, onCancel);
-  const ok = canSubmit(s);
+  const [notDup, setNotDup] = useState(false);
+  const ok = canSubmit(s) && (!duplicateWarning || notDup);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="scrim absolute inset-0" onClick={onCancel} aria-hidden="true" />
@@ -31,6 +32,12 @@ export function SubmitDialog({ title, duplicateWarning, onCancel, onSubmit }: { 
           <p role="alert" className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
             {duplicateWarning}
           </p>
+        )}
+        {duplicateWarning && (
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-indigo-600" checked={notDup} onChange={(e) => setNotDup(e.target.checked)} />
+            <span>This is not a duplicate</span>
+          </label>
         )}
         <div>
           <label htmlFor="submit-confirmation" className="label">

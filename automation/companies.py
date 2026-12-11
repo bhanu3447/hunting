@@ -8,7 +8,7 @@ from typing import Any
 from job_sources.normalize import norm_company
 from verification import verify_company
 
-STALE_AFTER = timedelta(days=7)
+STALE_AFTER = timedelta(days=14)
 PLACEHOLDER = norm_company("Unknown company")
 
 

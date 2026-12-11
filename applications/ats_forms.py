@@ -102,3 +102,19 @@ def plan_fill(package: dict, pdf_path: str | None, ats: str | None = None) -> li
     values = values_for(package, pdf_path)
     return [(spec, values[spec.field]) for spec in fields_for(ats or package.get("ats") or "other")
             if spec.field in values]
+
+
+# Declarations, agreements, consent and terms are legal acts of the candidate: never auto-ticked.
+NEVER_TICK_WORDS = ("declaration", "declare", "agreement", "agree", "consent", "terms", "privacy policy",
+                    "i certify", "acknowledge", "authorize", "authorise", "gdpr")
+
+
+def is_declaration_label(label: str | None) -> bool:
+    """True when a checkbox label is a declaration/agreement/consent/terms statement."""
+    text = (label or "").lower()
+    return any(word in text for word in NEVER_TICK_WORDS)
+
+
+def may_tick(label: str | None) -> bool:
+    """Prefill policy for checkboxes: always False. Kept as a function so tests and callers share one rule."""
+    return False

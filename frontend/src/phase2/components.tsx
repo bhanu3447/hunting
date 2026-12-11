@@ -17,6 +17,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function ResumePreview({ resume, printable = false }: { resume: StructuredResume; printable?: boolean }) {
   const c = resume.contact ?? {};
   const contact = [c.email, c.phone, c.location, ...(c.links ?? [])].filter(Boolean).join('  |  ');
+  const blank = !resume.name && !resume.headline && !resume.summary && !resume.skills?.length && !resume.experience?.length;
+  if (blank) {
+    return (
+      <article data-testid="resume-preview" className="rounded-lg border border-dashed border-slate-500 p-6 text-sm text-slate-400">
+        Nothing to preview yet. Fill in the form or import a PDF and the resume appears here.
+      </article>
+    );
+  }
   return (
     <article id={printable ? PRINT_ROOT_ID : undefined} data-testid="resume-preview" className="rounded-lg border border-slate-200 bg-white p-6 font-serif text-[13px] leading-snug text-slate-900 shadow-sm">
       {printable && <style>{PRINT_CSS}</style>}

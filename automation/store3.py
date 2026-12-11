@@ -23,6 +23,10 @@ def _count(resp) -> int:
     return int(total) if total.isdigit() else 0
 
 
+def _when(value) -> datetime:
+    return value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
+
+
 class PostgrestPhase3:
     """Requires `self._req(method, table, params=, json=, prefer=, extra=)` from PostgrestStore."""
 
@@ -116,6 +120,42 @@ class PostgrestPhase3:
                   json={"user_id": user_id, "day": day.isoformat(), "summary": summary},
                   prefer="resolution=merge-duplicates,return=minimal")
 
+    def awaiting_applications(self, user_id: str) -> list[dict]:
+        return self._req("GET", "applications", params={
+            "select": "id,company_name,job_title", "user_id": f"eq.{user_id}", "approval_status": "eq.awaiting"}).json()
+
+    def get_ai_settings(self, user_id: str) -> dict:
+        rows = self._req("GET", "settings", params={"select": "*", "user_id": f"eq.{user_id}"}).json()
+        return rows[0] if rows else {}
+
+    def ai_usage_on(self, user_id: str, day: date) -> int:
+        rows = self._req("GET", "usage_metrics", params={"select": "requests", "user_id": f"eq.{user_id}",
+                                                         "day": f"eq.{day.isoformat()}"}).json()
+        return sum(int(r.get("requests") or 0) for r in rows)
+
+    def master_resume_id(self, user_id: str) -> str | None:
+        rows = self._req("GET", "resumes", params={"select": "id", "user_id": f"eq.{user_id}",
+                                                   "is_master": "eq.true", "limit": 1}).json()
+        return rows[0]["id"] if rows else None
+
+    def requested_job_ids(self, user_id: str, job_ids: list[str]) -> set[str]:
+        out: set[str] = set()
+        for part in _chunks(sorted(set(job_ids))):
+            rows = self._req("GET", "generation_requests", params={"select": "job_id", "user_id": f"eq.{user_id}",
+                                                                   "job_id": _in(part)}).json()
+            out.update(r["job_id"] for r in rows)
+        return out
+
+    def count_generation_requests(self, user_id: str, since: datetime, status: str | None = None) -> int:
+        filters = {"requested_at": f"gte.{since.isoformat()}"}
+        if status:
+            filters["status"] = f"eq.{status}"
+        return self.count_rows("generation_requests", user_id, filters)
+
+    def insert_generation_requests(self, rows: list[dict]) -> None:
+        if rows:
+            self._req("POST", "generation_requests", json=rows, prefer="return=minimal")
+
     def add_audit(self, row: dict) -> None:
         self._req("POST", "audit_logs", json={**row, "actor": "automation"}, prefer="return=minimal")
 
@@ -131,6 +171,10 @@ class MemoryPhase3:
         self.saved: set[tuple[str, str]] = set()
         self.applications: list[dict] = []
         self.interviews: list[dict] = []
+        self.settings: dict[str, dict] = {}
+        self.usage: dict[tuple[str, str], int] = {}
+        self.master_resumes: dict[str, str] = {}
+        self.gen_requests: list[dict] = []
 
     def get_companies(self, user_id: str, norm_names: list[str]) -> dict[str, dict]:
         return {n: self.companies[(user_id, n)] for n in norm_names if (user_id, n) in self.companies}
@@ -192,7 +236,8 @@ class MemoryPhase3:
         return out
 
     def count_rows(self, table: str, user_id: str, filters: dict[str, str]) -> int:
-        rows: list[Any] = {"companies": list(self.companies.values()), "applications": self.applications}.get(table, [])
+        rows: list[Any] = {"companies": list(self.companies.values()), "applications": self.applications,
+                           "generation_requests": self.gen_requests}.get(table, [])
         want = {k: v.removeprefix("eq.") for k, v in filters.items()}
         return sum(1 for r in rows if r.get("user_id") == user_id and all(str(r.get(k)) == v for k, v in want.items()))
 
@@ -206,3 +251,25 @@ class MemoryPhase3:
 
     def add_audit(self, row: dict) -> None:
         self.audit_logs.append({**row, "actor": "automation"})
+
+    def awaiting_applications(self, user_id: str) -> list[dict]:
+        return [a for a in self.applications if a["user_id"] == user_id and a.get("approval_status") == "awaiting"]
+
+    def get_ai_settings(self, user_id: str) -> dict:
+        return dict(self.settings.get(user_id) or {})
+
+    def ai_usage_on(self, user_id: str, day: date) -> int:
+        return int(self.usage.get((user_id, day.isoformat()), 0))
+
+    def master_resume_id(self, user_id: str) -> str | None:
+        return self.master_resumes.get(user_id)
+
+    def requested_job_ids(self, user_id: str, job_ids: list[str]) -> set[str]:
+        return {r["job_id"] for r in self.gen_requests if r["user_id"] == user_id and r["job_id"] in set(job_ids)}
+
+    def count_generation_requests(self, user_id: str, since: datetime, status: str | None = None) -> int:
+        return sum(1 for r in self.gen_requests if r["user_id"] == user_id and _when(r["requested_at"]) >= since
+                   and (status is None or r.get("status") == status))
+
+    def insert_generation_requests(self, rows: list[dict]) -> None:
+        self.gen_requests.extend({"status": "pending", **r} for r in rows)

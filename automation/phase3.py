@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
-from automation import notify
+from automation import notify, phase3_extra
 from automation.companies import sync_companies
 from automation.report import ist_day, write_daily_report
 from job_sources.http import HttpClient
@@ -81,10 +81,16 @@ def postprocess(store, http: HttpClient, ctx: RunContext, log) -> dict:
     rows = notify.run_notes(uid, ctx.run_id, ctx.scored, ctx.new_ids, ctx.per_source)
     rows += _step("expiry_notes", lambda: _expiry_notes(store, ctx, expired), errors, log, [])
     rows += notify.reminder_notes(uid, follow_ups, interviews)
+    awaiting = _step("awaiting", lambda: store.awaiting_applications(uid), errors, log, [])
+    rows += phase3_extra.awaiting_notes(uid, awaiting)
+    queued = _step("auto_generate", lambda: phase3_extra.auto_generate(store, uid, ctx.scored, ctx.new_ids, now),
+                   errors, log, 0)
+    rows += _step("quota", lambda: phase3_extra.quota_notes(store, uid, now), errors, log, [])
     run_errors = [f"{n}: {e}" for n, s in ctx.per_source.items() for e in s.get("errors") or []]
     report = _step("daily_report", lambda: write_daily_report(store, uid, now, ctx.per_source,
                                                               [*run_errors, *errors], len(follow_ups)), errors, log)
     if report:
         rows.append(report[1])
     sent = _step("notifications", lambda: notify.emit(store, uid, rows), errors, log, 0)
-    return {"expired": len(expired), "companies": companies, "notifications": sent, "errors": errors}
+    return {"expired": len(expired), "companies": companies, "notifications": sent, "auto_generated": queued,
+            "errors": errors}

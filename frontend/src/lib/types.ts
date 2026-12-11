@@ -9,6 +9,12 @@ export const APPLICATION_STATUSES = [
 ] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
+/** Statuses only the Application queue may set (approval + confirmation flow); never settable directly. */
+export const QUEUE_ONLY_STATUSES: readonly string[] = ['awaiting_approval', 'ready_to_apply', 'application_submitted'];
+export const QUEUE_ONLY_HINT = 'Awaiting approval, Ready to apply and Application submitted are set only through the Application queue (approval, then “Mark as submitted”).';
+/** The status is a queue-only one the application does not already have. */
+export const isBlockedStatusChange = (current: string, next: string) => next !== current && QUEUE_ONLY_STATUSES.includes(next);
+
 export const statusLabel = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 export const SOURCES = ['remoteok', 'remotive', 'arbeitnow', 'weworkremotely', 'greenhouse', 'lever', 'ashby'] as const;

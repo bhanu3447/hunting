@@ -179,13 +179,13 @@ export function CompaniesPage() {
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-2">
             <input className="input" type="search" placeholder="Search companies" aria-label="Search companies" value={q} onChange={(e) => setQ(e.target.value)} />
-            <ul className="flex flex-col gap-2" aria-label="Companies">
+            <ul className="flex w-full flex-col gap-2" aria-label="Companies">
               {shown.map((c) => (
                 <li key={c.id}>
                   <Link
                     to={companyUrl(c.id)}
                     aria-current={selected?.id === c.id ? 'true' : undefined}
-                    className={`card flex flex-wrap items-center justify-between gap-2 p-3 text-sm hover:border-indigo-400 ${selected?.id === c.id ? 'border-indigo-500' : ''}`}
+                    className={`card flex w-full flex-wrap items-center justify-between gap-2 p-3 text-sm hover:border-indigo-400 ${selected?.id === c.id ? 'border-indigo-500' : ''}`}
                   >
                     <span className="min-w-0 break-words font-medium">{c.name}</span>
                     <CompanyStatusBadge status={c.status} />

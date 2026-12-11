@@ -7,7 +7,7 @@ import { errorMessage } from '../lib/data';
 import { fmtDateTime } from '../lib/format';
 import { statusLabel, type Application } from '../lib/types';
 import { ApplicationSelect } from './components';
-import { classifyEmail, excerptOf, MAX_EML_BYTES, maskPii, parseEmail, suggestApplication, suggestedStatus, suggestionPatch, type Classification, type ParsedEmail } from './email';
+import { classifyEmail, excerptOf, MAX_EML_BYTES, maskPii, parseEmail, suggestApplication, suggestedStatus, suggestionBlockReason, suggestionPatch, type Classification, type ParsedEmail } from './email';
 import { EMAIL_CLASSES, label, type EmailClass, type EmailEvent } from './types';
 import { usePhase5Api } from './util';
 
@@ -77,7 +77,9 @@ export function EmailImportPage() {
     run(async () => {
       const status = suggestedStatus(ev.classification, text);
       if (!status) return;
-      await api.updateApplication(app.id, suggestionPatch(app, status));
+      const blocked = suggestionBlockReason(app, status, ev.classification);
+      if (blocked) return toast(blocked, 'error');
+      await api.updateApplication(app.id, suggestionPatch(app, status, ev));
       await p5.markEmailApplied(ev.id);
       if (draft?.saved?.id === ev.id) setDraft({ ...draft, saved: { ...ev, applied: true } });
       toast(`${app.company_name}: status set to ${statusLabel(status)}`, 'success');

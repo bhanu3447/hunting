@@ -175,6 +175,9 @@ class SupabaseStore:
                    headers={"Content-Type": content_type, "x-upsert": "true"})
         return path
 
+    def delete(self, path: str) -> None:
+        self._send("DELETE", f"/storage/v1/object/{BUCKET}/{path}")
+
     def close(self) -> None:
         self.http.close()
 
@@ -258,6 +261,9 @@ class MemoryStore:
     def upload(self, path: str, data: bytes, content_type: str) -> str:
         self.files[path] = (bytes(data), content_type)
         return path
+
+    def delete(self, path: str) -> None:
+        self.files.pop(path, None)
 
     def close(self) -> None:
         pass

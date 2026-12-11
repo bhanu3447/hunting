@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { discoverNow, type DiscoverResult } from '../lib/discover';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
 import { EmptyState, ErrorState, PageHeader, Spinner, StatCard } from '../components/ui';
@@ -7,6 +8,23 @@ import { errorMessage } from '../lib/data';
 import { fmtDateTime, localDay } from '../lib/format';
 import { SPECTRUM, spectrumAt } from '../lib/spectrum';
 import { APPLICATION_STATUSES, statusLabel } from '../lib/types';
+
+function FetchSummary({ r, onClose }: { r: DiscoverResult; onClose: () => void }) {
+  return (
+    <div className="card mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm" role="status">
+      <strong>Fetch finished</strong>
+      <span>{r.fetched} read</span>
+      <span>{r.relevant} relevant</span>
+      <span className="text-emerald-300">{r.added} new</span>
+      <span>{r.duplicates} already saved</span>
+      {Object.entries(r.bySource).map(([k, n]) => (
+        <span key={k} className="badge badge-neutral">{k}: {n}</span>
+      ))}
+      {r.failed.length > 0 && <span className="text-amber-300" title={r.failed.join('\n')}>{r.failed.length} source{r.failed.length === 1 ? '' : 's'} failed (hover)</span>}
+      <button className="btn-ghost ml-auto" onClick={onClose} aria-label="Dismiss">✕</button>
+    </div>
+  );
+}
 
 /** Counts per local day for the last n days (oldest first). */
 function lastDays(stamps: string[], n: number): { label: string; value: number }[] {
@@ -55,17 +73,32 @@ export function Dashboard() {
     return { jobs, apps, run, pending };
   });
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState('');
+  const [summary, setSummary] = useState<DiscoverResult | null>(null);
 
-  const requestRun = async () => {
+  /** One button: fetch now in the browser, then queue the server run for the sources browsers cannot read. */
+  const fetchJobs = async () => {
     setBusy(true);
+    setSummary(null);
     try {
-      await api.requestRun();
-      toast('Discovery queued — the scheduled workflow will pick it up shortly', 'success');
+      const res = await discoverNow(api, { onProgress: setProgress });
+      setSummary(res);
+      let queued = false;
+      if (!data?.pending) {
+        try {
+          await api.requestRun();
+          queued = true;
+        } catch {
+          /* a run may already be queued; the browser fetch above is what matters */
+        }
+      }
+      toast(res.added ? `${res.added} new job${res.added === 1 ? '' : 's'} added${queued ? '; server sources queued' : ''}` : `No new jobs found (${res.duplicates} already saved)`, res.added ? 'success' : 'info');
       reload();
     } catch (e) {
       toast(errorMessage(e), 'error');
     } finally {
       setBusy(false);
+      setProgress('');
     }
   };
 
@@ -74,8 +107,8 @@ export function Dashboard() {
       title="Dashboard"
       subtitle="A live overview of your search. Counts come from your data only."
       actions={
-        <button className="btn-primary" onClick={requestRun} disabled={busy || data?.pending}>
-          {data?.pending ? 'Discovery queued' : 'Run discovery now'}
+        <button className="btn-primary" onClick={fetchJobs} disabled={busy} aria-busy={busy}>
+          {busy ? 'Fetching…' : 'Fetch jobs now'}
         </button>
       }
     />
@@ -91,6 +124,8 @@ export function Dashboard() {
   return (
     <>
       {header}
+      {busy && progress && <p role="status" className="mb-4 text-sm text-slate-400">{progress}</p>}
+      {summary && <FetchSummary r={summary} onClose={() => setSummary(null)} />}
       {loading && <p className="sr-only">Refreshing</p>}
       <section aria-label="Job counts" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5 [&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1">
         <StatCard label="Total jobs" value={jobs.length} />
@@ -135,7 +170,7 @@ export function Dashboard() {
             Last automation run
           </h2>
           {!run ? (
-            <EmptyState title="No runs yet">Discovery runs 3× daily via GitHub Actions, or queue one with “Run discovery now”.</EmptyState>
+            <EmptyState title="No runs yet">Discovery runs 3× daily via GitHub Actions, or press “Fetch jobs now”.</EmptyState>
           ) : (
             <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-3 text-sm">
               <dt className="text-slate-500">Status</dt>
