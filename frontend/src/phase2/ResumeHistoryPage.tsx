@@ -31,7 +31,7 @@ export function ResumeHistoryPage() {
         </EmptyState>
       ) : (
         <div className="card overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800">
               <tr>
                 <th className="p-3">Compare</th>

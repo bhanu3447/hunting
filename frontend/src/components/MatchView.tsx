@@ -18,7 +18,8 @@ export function MatchView({ score, category, ineligible, breakdown }: { score: n
         <span className="text-xs text-slate-500">Estimated compatibility — not an employer ATS score.</span>
       </div>
 
-      <table className="w-full text-left">
+      <div className="overflow-x-auto">
+      <table className="w-full min-w-[420px] text-left">
         <caption className="sr-only">Score components</caption>
         <thead className="text-xs uppercase text-slate-500">
           <tr>
@@ -45,6 +46,7 @@ export function MatchView({ score, category, ineligible, breakdown }: { score: n
           })}
         </tbody>
       </table>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>

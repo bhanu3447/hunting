@@ -73,8 +73,22 @@ def _today_start(now: datetime) -> datetime:
 
 
 def run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogger) -> dict:
+    """One user's run. An unexpected error closes the automation_runs row as failed (never left 'running')
+    and re-raises with `run_id` attached."""
+    run_id = store.start_run(prefs["user_id"], opts.trigger, opts.now)
+    try:
+        return _run_user(store, http, prefs, opts, log, run_id)
+    except Exception as exc:
+        try:
+            store.finish_run(run_id, "failed", {}, f"{type(exc).__name__}: {exc}"[:300], opts.now)
+        except Exception as inner:  # the DB may be the thing that failed
+            log.warning("finish_run_failed", run_id=run_id, error=f"{type(inner).__name__}: {inner}")
+        exc.run_id = run_id  # type: ignore[attr-defined]
+        raise
+
+
+def _run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogger, run_id: str) -> dict:
     user_id, now = prefs["user_id"], opts.now
-    run_id = store.start_run(user_id, opts.trigger, now)
     audit(store, user_id, "automation.run_started", run_id, {"trigger": opts.trigger}, log)
     limit = int(prefs.get("daily_discover_limit") if prefs.get("daily_discover_limit") is not None else 100)
     remaining = max(0, limit - store.count_new_jobs(user_id, _today_start(now)))
@@ -140,7 +154,8 @@ def run(store, http: HttpClient, opts: Options, log: JsonLogger) -> dict:
             res = run_user(store, http, prefs, replace(opts, trigger=trigger), log)
         except Exception as exc:  # isolate users: one bad profile/DB error must not stop the rest
             log.error("user_failed", user_id=prefs.get("user_id"), error=f"{type(exc).__name__}: {exc}")
-            res = {"user_id": prefs.get("user_id"), "run_id": None, "status": "failed", "error": str(exc)}
+            res = {"user_id": prefs.get("user_id"), "run_id": getattr(exc, "run_id", None), "status": "failed",
+                   "error": str(exc)}
         for req_id in pending.get(prefs["user_id"], []):
             store.mark_request(req_id, res.get("run_id"), opts.now)
         log.info("user_done", user_id=res["user_id"], status=res["status"],

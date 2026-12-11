@@ -125,6 +125,21 @@ def test_user_failure_is_isolated():
     assert summary["status"] == "partial" and '"event": "user_failed"' in log
 
 
+def test_crashed_run_is_closed_as_failed_not_left_running():
+    store = demo_store()
+
+    def boom(*a, **k):
+        raise RuntimeError("db down")
+
+    store.insert_jobs = boom
+    summary, _ = go(store)
+    res = summary["results"][0]
+    assert res["status"] == "failed" and res["run_id"]
+    run_row = store.runs[res["run_id"]]
+    assert run_row["status"] == "failed" and "db down" in run_row["error"] and run_row["finished_at"]
+    assert store.pending_requests() == []  # request consumed and linked to the failed run
+
+
 def test_cli_mock_dry_run(capsys):
     assert run_cli.main(["--mock", "--dry-run"]) == 0
     out = json.loads(capsys.readouterr().out)
