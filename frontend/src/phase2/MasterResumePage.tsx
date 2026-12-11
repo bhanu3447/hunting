@@ -258,7 +258,7 @@ export function MasterResumePage() {
           <ImportPanel onUse={(r) => setDraft(r)} />
           <ResumeEditor r={draft} set={set} />
           {problems.length > 0 && <p className="text-sm text-rose-600">Fix before confirming: {problems.join('; ')}</p>}
-          <div className="sticky bottom-0 flex gap-2 bg-white/80 py-3 backdrop-blur dark:bg-black/85">
+          <div className="sticky bottom-0 flex gap-2 bg-white/80 py-3 backdrop-blur dark:bg-black">
             <button className="btn-secondary" disabled={busy} onClick={() => run(() => api2.saveStructured(draft), 'Draft saved (not confirmed)')}>
               Save draft
             </button>
@@ -267,7 +267,7 @@ export function MasterResumePage() {
             </button>
           </div>
         </div>
-        <div>
+        <div className="xl:sticky xl:top-20 xl:self-start">
           <h2 className="section-title mb-3">Preview</h2>
           <ResumePreview resume={draft} />
         </div>

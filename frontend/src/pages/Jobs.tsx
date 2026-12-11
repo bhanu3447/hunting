@@ -123,7 +123,7 @@ export function Jobs({ savedOnly = false }: { savedOnly?: boolean }) {
             {rows.length} job{rows.length === 1 ? '' : 's'}
             {loading ? ' · refreshing…' : ''}
           </p>
-          <ul className="space-y-3">
+          <ul className="grid gap-3 2xl:grid-cols-2">
             {visible.map((j) => (
               <li key={j.id} className="card flex flex-col gap-3 !p-4 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">

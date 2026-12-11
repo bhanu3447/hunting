@@ -19,6 +19,7 @@ export function ProfilePage() {
   return (
     <>
       <PageHeader title="Candidate profile" subtitle="Used for matching. Stored privately in your account." />
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       {profile.error ? (
         <ErrorState message={profile.error} onRetry={profile.reload} />
       ) : profile.data === undefined ? (
@@ -27,6 +28,7 @@ export function ProfilePage() {
         <ProfileForm initial={profile.data ?? EMPTY_PROFILE} />
       )}
       <Resumes />
+      </div>
     </>
   );
 }
@@ -124,7 +126,7 @@ function Resumes() {
   const del = (r: Resume) => window.confirm(`Delete ${r.file_name}?`) && act(() => api.deleteResume(r), 'Resume deleted');
 
   return (
-    <section className="card mt-5" aria-labelledby="res-h">
+    <section className="card xl:mt-0" aria-labelledby="res-h">
       <h2 id="res-h" className="mb-1 font-semibold">Resumes</h2>
       <p className="mb-3 text-sm text-slate-500">PDF or DOCX, up to 5 MB. Stored in a private bucket; only you can read it.</p>
       <label htmlFor="resume-file" className="label">Upload resume</label>

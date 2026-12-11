@@ -130,7 +130,7 @@ export function Layout() {
             </button>
           </div>
         </header>
-        <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-3 py-5 sm:px-5 md:px-8 md:py-8">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1840px] px-3 py-5 sm:px-5 md:px-8 md:py-8 2xl:px-12">
           <Outlet />
         </main>
       </div>

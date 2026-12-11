@@ -82,7 +82,7 @@ export function ColumnChart(props: ChartProps) {
   const ticks = new Set([0, Math.floor((data.length - 1) / 2), data.length - 1]);
   return (
     <Frame {...props}>
-      <svg role="img" aria-labelledby={`${ids}t ${ids}d`} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" preserveAspectRatio="xMidYMid meet">
+      <svg role="img" aria-labelledby={`${ids}t ${ids}d`} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full lg:max-w-[660px]" preserveAspectRatio="xMidYMid meet">
         <title id={`${ids}t`}>{title}</title>
         <desc id={`${ids}d`}>{desc}</desc>
         <SpectrumGradient id={`${ids}g`} />
@@ -126,7 +126,7 @@ export function BarChart(props: ChartProps) {
   const scale = (v: number) => ((W - LABEL - VALUE) * v) / max;
   return (
     <Frame {...props}>
-      <svg role="img" aria-labelledby={`${ids}t ${ids}d`} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full">
+      <svg role="img" aria-labelledby={`${ids}t ${ids}d`} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full lg:max-w-[660px]">
         <title id={`${ids}t`}>{title}</title>
         <desc id={`${ids}d`}>{desc}</desc>
         <line x1={LABEL} x2={LABEL} y1={0} y2={H} className={AXIS} strokeWidth="1" />
