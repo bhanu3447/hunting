@@ -86,6 +86,7 @@ Login (Supabase email magic link / password), Dashboard (real counts only; DEMO 
 - Unverified: Remote OK, Remotive, We Work Remotely live feeds (TLS intercepted on office network → hand-written fixtures `*.handwritten.*`); Tier 2 search URLs for Instahyre/Cutshort/Wellfound/Hirist not opened; no live Gemini call; Supabase mode never run against a real project.
 - Known gaps: PDF resume text extraction in browser; orphan storage files if version insert fails; contractor/1099 only zeroes employment (not ineligible); no ETag cache; charts (Phase 5).
 - Next: Phase 3 items not yet covered (company verification, daily report, quota monitoring page polish), Phase 4 approval queue.
+- [x] Live 2026-12-11: repo github.com/bhanu3447/hunting (public, MASTER_PROMPT.md git-ignored: has real name); Pages https://bhanu3447.github.io/hunting/ (DEMO mode until Supabase vars set); CI + Pages runs green.
 - [ ] Blocked on user: Supabase project URL + anon key + service key (GitHub Secrets), GitHub repo for Pages.
 
 ## 8. Handover (for Antigravity / next agent)
