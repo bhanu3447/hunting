@@ -3,7 +3,7 @@ import { AppContext, type Toast, type ToastKind } from './context';
 import type { DataApi } from '../lib/data';
 import type { Session } from '../lib/types';
 
-const THEME_KEY = 'hunting.theme';
+const THEME_KEY = 'hunting.theme.v2';
 
 function initialTheme(): 'light' | 'dark' {
   const saved = localStorage.getItem(THEME_KEY);
