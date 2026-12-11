@@ -1,0 +1,40 @@
+# Secrets / env (keep the template)
+.env
+.env.*
+!.env.example
+
+# Node / frontend
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Runtime
+*.log
+.http-cache/
+
+# Personal data: never commit
+private/
+resumes/
+uploads/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Personal brief (contains real name/profile)
+MASTER_PROMPT.md

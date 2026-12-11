@@ -1,0 +1,50 @@
+name: Generate resumes
+
+# Processes the generation_requests queue (inserted by the UI): tailor -> render PDF/DOCX -> draft version.
+# GitHub may delay or skip scheduled runs (shortest interval is 5 min, often later).
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One generator at a time (usage counters are read-then-upsert); queued, not cancelled.
+concurrency:
+  group: generate
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}  # optional: without it the worker uses rules
+    steps:
+      - name: Check secrets
+        id: guard
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::notice title=Generate skipped::SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY secrets are not set. Add them in Settings > Secrets and variables > Actions."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.guard.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.guard.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-phase2.txt
+      - if: steps.guard.outputs.ok == 'true'
+        run: pip install -r requirements-phase2.txt
+      - if: steps.guard.outputs.ok == 'true'
+        name: Process pending generation requests
+        run: python -m resume.worker --max 5

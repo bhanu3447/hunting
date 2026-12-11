@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StructuredResume",
+  "description": "Authoritative resume content confirmed by the user. Tailoring may reorder/reword but never add employers, dates, skills, metrics, certifications or education not present in the master.",
+  "type": "object",
+  "required": ["name", "contact", "summary", "skills", "experience"],
+  "properties": {
+    "name": { "type": "string" },
+    "headline": { "type": "string" },
+    "contact": {
+      "type": "object",
+      "properties": { "email": { "type": "string" }, "phone": { "type": "string" }, "location": { "type": "string" }, "links": { "type": "array", "items": { "type": "string" } } }
+    },
+    "summary": { "type": "string" },
+    "skills": { "type": "array", "items": { "type": "string" } },
+    "experience": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["company", "title", "start", "bullets"],
+        "properties": {
+          "company": { "type": "string" }, "title": { "type": "string" }, "location": { "type": "string" },
+          "start": { "type": "string", "description": "YYYY-MM" }, "end": { "type": "string", "description": "YYYY-MM or Present" },
+          "bullets": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": { "type": "object", "required": ["name", "bullets"], "properties": { "name": { "type": "string" }, "tech": { "type": "array", "items": { "type": "string" } }, "bullets": { "type": "array", "items": { "type": "string" } } } }
+    },
+    "education": {
+      "type": "array",
+      "items": { "type": "object", "properties": { "degree": { "type": "string" }, "institution": { "type": "string" }, "year": { "type": "string" }, "grade": { "type": "string" } } }
+    },
+    "certifications": { "type": "array", "items": { "type": "string" } }
+  }
+}

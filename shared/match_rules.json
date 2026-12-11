@@ -1,0 +1,333 @@
+{
+  "version": 1,
+  "weights": {
+    "skills": 35,
+    "experience": 20,
+    "remote": 15,
+    "role": 10,
+    "employment": 10,
+    "benefits": 5,
+    "salary": 5
+  },
+  "categories": [
+    {
+      "min": 85,
+      "id": "excellent",
+      "label": "Excellent Match"
+    },
+    {
+      "min": 70,
+      "id": "good",
+      "label": "Good Match"
+    },
+    {
+      "min": 50,
+      "id": "partial",
+      "label": "Partial Match"
+    },
+    {
+      "min": 0,
+      "id": "low",
+      "label": "Low Match"
+    }
+  ],
+  "skills": {
+    "java": [
+      "java",
+      "core java",
+      "java 8",
+      "java 11",
+      "java 17",
+      "java 21",
+      "j2ee",
+      "jakarta ee"
+    ],
+    "spring boot": [
+      "spring boot",
+      "springboot"
+    ],
+    "spring": [
+      "spring",
+      "spring framework",
+      "spring mvc",
+      "spring security",
+      "spring data",
+      "spring cloud"
+    ],
+    "microservices": [
+      "microservices",
+      "microservice",
+      "micro-services"
+    ],
+    "rest": [
+      "rest",
+      "rest api",
+      "rest apis",
+      "restful",
+      "restful apis"
+    ],
+    "angular": [
+      "angular",
+      "angularjs"
+    ],
+    "javascript": [
+      "javascript",
+      "js",
+      "es6"
+    ],
+    "typescript": [
+      "typescript",
+      "ts"
+    ],
+    "html": [
+      "html",
+      "html5"
+    ],
+    "css": [
+      "css",
+      "css3",
+      "scss",
+      "sass",
+      "tailwind"
+    ],
+    "sql": [
+      "sql",
+      "mysql",
+      "postgresql",
+      "postgres",
+      "oracle",
+      "pl/sql",
+      "sql server"
+    ],
+    "kafka": [
+      "kafka",
+      "apache kafka"
+    ],
+    "redis": [
+      "redis"
+    ],
+    "reactive": [
+      "reactive",
+      "webflux",
+      "reactor",
+      "rxjava",
+      "reactive programming"
+    ],
+    "git": [
+      "git",
+      "github",
+      "gitlab",
+      "bitbucket"
+    ],
+    "hibernate": [
+      "hibernate",
+      "jpa"
+    ],
+    "docker": [
+      "docker"
+    ],
+    "kubernetes": [
+      "kubernetes",
+      "k8s"
+    ],
+    "aws": [
+      "aws",
+      "amazon web services"
+    ],
+    "react": [
+      "react",
+      "react.js",
+      "reactjs"
+    ],
+    "node": [
+      "node",
+      "node.js",
+      "nodejs"
+    ],
+    "python": [
+      "python"
+    ],
+    "go": [
+      "golang"
+    ],
+    "kotlin": [
+      "kotlin"
+    ],
+    "mongodb": [
+      "mongodb",
+      "mongo"
+    ],
+    "junit": [
+      "junit",
+      "mockito"
+    ],
+    "ci/cd": [
+      "ci/cd",
+      "jenkins",
+      "github actions"
+    ]
+  },
+  "implies": {
+    "spring boot": [
+      "spring"
+    ]
+  },
+  "role_words": [
+    "developer",
+    "engineer",
+    "sde",
+    "programmer"
+  ],
+  "remote_keywords": [
+    "fully remote",
+    "100% remote",
+    "remote-first",
+    "remote first",
+    "work from home",
+    "wfh",
+    "remote"
+  ],
+  "hybrid_keywords": [
+    "hybrid"
+  ],
+  "onsite_keywords": [
+    "on-site",
+    "onsite",
+    "in office",
+    "work from office",
+    "wfo",
+    "relocate",
+    "relocation required"
+  ],
+  "india_eligible_keywords": [
+    "india",
+    "indian payroll",
+    "india payroll",
+    "india entity",
+    "eor",
+    "employer of record",
+    "deel",
+    "remote.com",
+    "oyster",
+    "multiplier",
+    "inr",
+    "provident fund",
+    "apac",
+    "asia"
+  ],
+  "india_ineligible_keywords": [
+    "us only",
+    "usa only",
+    "us-only",
+    "must be authorized to work in the us",
+    "us work authorization",
+    "eu only",
+    "eu-only",
+    "europe only",
+    "uk only",
+    "must reside in the us",
+    "must be located in the us",
+    "us citizens only",
+    "green card"
+  ],
+  "contractor_keywords": [
+    "1099",
+    "b2b only",
+    "b2b contract",
+    "contractor only",
+    "freelance",
+    "freelancer"
+  ],
+  "eor_keywords": [
+    "eor",
+    "employer of record",
+    "deel",
+    "remote.com",
+    "oyster",
+    "multiplier"
+  ],
+  "india_entity_keywords": [
+    "india entity",
+    "indian payroll",
+    "india payroll",
+    "provident fund"
+  ],
+  "employment_keywords": {
+    "full_time": [
+      "full-time",
+      "full time",
+      "fulltime"
+    ],
+    "permanent": [
+      "permanent"
+    ],
+    "contract": [
+      "contract",
+      "contractual",
+      "fixed-term",
+      "fixed term",
+      "temporary"
+    ],
+    "internship": [
+      "internship",
+      "intern"
+    ],
+    "freelance": [
+      "freelance",
+      "freelancer",
+      "commission only",
+      "commission-only"
+    ],
+    "part_time": [
+      "part-time",
+      "part time"
+    ]
+  },
+  "bad_employment": [
+    "internship",
+    "freelance"
+  ],
+  "benefit_keywords": {
+    "pf": [
+      "provident fund",
+      "pf",
+      "epf"
+    ],
+    "health_insurance": [
+      "health insurance",
+      "medical insurance",
+      "health cover"
+    ],
+    "paid_leave": [
+      "paid leave",
+      "paid time off",
+      "pto",
+      "annual leave",
+      "sick leave"
+    ],
+    "gratuity": [
+      "gratuity"
+    ],
+    "laptop": [
+      "laptop",
+      "equipment provided"
+    ]
+  },
+  "short_notice_patterns": [
+    "immediate joiner",
+    "immediate joiners",
+    "immediately",
+    "0-15 days",
+    "0 - 15 days",
+    "15 days notice",
+    "within 15 days"
+  ],
+  "scam_keywords": [
+    "registration fee",
+    "security deposit",
+    "pay to apply",
+    "training fee",
+    "upfront payment",
+    "processing fee"
+  ]
+}

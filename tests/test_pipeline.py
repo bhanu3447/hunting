@@ -1,0 +1,140 @@
+import io
+import json
+from datetime import UTC, datetime, timedelta
+
+import httpx
+
+from automation import run as run_cli
+from automation.log import JsonLogger
+from automation.mock import DEMO_USER, demo_store, handler
+from automation.pipeline import Options, run
+from job_sources.http import HttpClient
+
+NOW = datetime(2026, 12, 11, 8, 0, tzinfo=UTC)
+
+
+def http_with(fail_hosts=(), sleeps=None):
+    def h(req):
+        if req.url.host in fail_hosts:
+            return httpx.Response(500)
+        return handler(req)
+
+    return HttpClient(transport=httpx.MockTransport(h), sleep=(sleeps if sleeps is not None else []).append)
+
+
+def go(store, http=None, **kw):
+    log_stream = io.StringIO()
+    summary = run(store, http or http_with(), Options(now=kw.pop("now", NOW), **kw), JsonLogger(log_stream))
+    return summary, log_stream.getvalue()
+
+
+def test_dry_run_end_to_end():
+    store = demo_store()
+    summary, log = go(store)
+    res = summary["results"][0]
+    totals = res["stats"]["totals"]
+    assert summary["status"] == "success" and res["status"] == "success"
+    assert totals == {"fetched": 20, "prefiltered": 11, "new": 11, "existing": 0, "capped": 0, "scored": 11,
+                      "sources_failed": 0}
+    assert len(store.jobs) == 11 and len(store.matches) == 11
+    titles = [j["title"] for j in store.jobs.values()]
+    assert titles.count("Senior Java Developer") == 1  # remoteok + remotive duplicate collapsed
+    nimbus = next(j for j in store.jobs.values() if j["title"] == "Senior Java Developer")
+    assert nimbus["source"] == "remoteok" and nimbus["payroll_type"] == "eor"  # enriched before insert
+    assert all(0 <= m["score"] <= 100 for m in store.matches.values())
+    run_row = store.runs[res["run_id"]]
+    assert run_row["status"] == "success" and run_row["finished_at"] == NOW
+    assert store.requests[0]["processed_at"] == NOW and store.requests[0]["run_id"] == res["run_id"]
+    assert '"event": "user_done"' in log
+
+
+def test_second_run_only_bumps_and_rescores():
+    store = demo_store()
+    go(store)
+    later = NOW + timedelta(hours=5)
+    summary, _ = go(store, now=later)
+    totals = summary["results"][0]["stats"]["totals"]
+    assert (totals["new"], totals["existing"], totals["scored"]) == (0, 11, 11)
+    assert all(j["last_verified_at"] == later and j["discovered_at"] == NOW for j in store.jobs.values())
+
+
+def test_daily_cap():
+    store = demo_store()
+    store.users[0]["daily_discover_limit"] = 4
+    summary, _ = go(store)
+    totals = summary["results"][0]["stats"]["totals"]
+    assert (totals["new"], totals["capped"]) == (4, 7) and len(store.jobs) == 4
+    again, _ = go(store, now=NOW + timedelta(hours=1))
+    assert again["results"][0]["status"] == "skipped" and len(store.jobs) == 4
+    tomorrow, _ = go(store, now=NOW + timedelta(days=1))
+    assert tomorrow["results"][0]["stats"]["totals"]["new"] == 4 and len(store.jobs) == 8
+
+
+def test_zero_limit_skips_without_fetching():
+    store = demo_store()
+    store.users[0]["daily_discover_limit"] = 0
+    calls = []
+    client = HttpClient(transport=httpx.MockTransport(lambda r: calls.append(r) or handler(r)), sleep=lambda s: None)
+    summary, _ = go(store, client)
+    assert summary["results"][0]["status"] == "skipped" and calls == []
+
+
+def test_source_errors_are_isolated_and_partial():
+    store, sleeps = demo_store(), []
+    summary, log = go(store, http_with({"remoteok.com", "api.lever.co"}, sleeps))
+    res = summary["results"][0]
+    assert res["status"] == "partial" and summary["status"] == "partial"
+    assert res["stats"]["remoteok"]["fetched"] == 0 and res["stats"]["remoteok"]["errors"]
+    assert res["stats"]["lever"]["errors"] and res["stats"]["remotive"]["fetched"] == 3
+    assert res["stats"]["totals"]["sources_failed"] == 2 and sleeps == [1.0, 2.0, 4.0] * 2
+    assert any(j["company_name"] == "Nimbus Labs" and j["source"] == "remotive" for j in store.jobs.values())
+    assert '"event": "source_failed"' in log
+
+
+def test_all_sources_failing_is_failed():
+    store = demo_store()
+    hosts = {"remoteok.com", "remotive.com", "www.arbeitnow.com", "weworkremotely.com",
+             "boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com"}
+    summary, _ = go(store, http_with(hosts))
+    assert summary["status"] == "failed" and summary["results"][0]["status"] == "failed"
+
+
+def test_disabled_and_unconfigured_sources_are_skipped():
+    store = demo_store()
+    store.users[0].update(enabled_sources=["remoteok", "greenhouse", "bogus"], greenhouse_boards=[])
+    summary, _ = go(store)
+    assert set(summary["results"][0]["stats"]) == {"remoteok", "totals"}
+
+
+def test_requests_only():
+    store = demo_store()
+    other = {**store.users[0], "user_id": "u2"}
+    store.users.append(other)
+    store.profiles["u2"] = {"skills": ["Java"], "years_experience": 5}
+    summary, _ = go(store, requests_only=True)
+    assert [r["user_id"] for r in summary["results"]] == [DEMO_USER]
+    assert store.runs[summary["results"][0]["run_id"]]["trigger"] == "request"
+    assert store.pending_requests() == []
+
+
+def test_user_failure_is_isolated():
+    store = demo_store()
+    store.users.insert(0, {"user_id": "broken", "enabled_sources": ["remoteok"], "daily_discover_limit": "x"})
+    summary, log = go(store)
+    assert [r["status"] for r in summary["results"]] == ["failed", "success"]
+    assert summary["status"] == "partial" and '"event": "user_failed"' in log
+
+
+def test_cli_mock_dry_run(capsys):
+    assert run_cli.main(["--mock", "--dry-run"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["status"] == "success" and out["dry_run"]["jobs_stored"] == 11
+    assert out["dry_run"]["top_matches"][0]["score"] >= out["dry_run"]["top_matches"][-1]["score"]
+
+
+def test_cli_missing_env_is_clear_error(monkeypatch, capsys):
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
+    assert run_cli.main(["--mock"]) == 2
+    err = capsys.readouterr().err
+    assert "missing env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY" in err and "--dry-run" in err

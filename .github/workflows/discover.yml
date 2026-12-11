@@ -1,0 +1,56 @@
+name: Discover jobs
+
+# 08:00 / 13:00 / 19:00 IST = 02:30 / 07:30 / 13:30 UTC.
+# GitHub may delay or drop scheduled runs under load; do not rely on exact times.
+on:
+  schedule:
+    - cron: "30 2 * * *"
+    - cron: "30 7 * * *"
+    - cron: "30 13 * * *"
+  workflow_dispatch:
+    inputs:
+      trigger:
+        description: Trigger label recorded in automation_runs
+        type: choice
+        options: [manual, schedule, request]
+        default: manual
+
+permissions:
+  contents: read
+
+# Shared with requests.yml so two runs never write to Supabase at once.
+concurrency:
+  group: discover
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      HUNT_TRIGGER: ${{ github.event_name == 'workflow_dispatch' && inputs.trigger || 'schedule' }}
+    steps:
+      - name: Check secrets
+        id: guard
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::notice title=Discover skipped::SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY secrets are not set. Add them in Settings > Secrets and variables > Actions."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.guard.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.guard.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - if: steps.guard.outputs.ok == 'true'
+        run: pip install -r requirements.txt
+      - if: steps.guard.outputs.ok == 'true'
+        name: Run discovery
+        run: python -m automation.run --trigger "$HUNT_TRIGGER"

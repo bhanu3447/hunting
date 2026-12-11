@@ -1,0 +1,141 @@
+"""Discovery pipeline (KB §5): fetch -> normalize -> prefilter -> dedup -> enrich -> upsert jobs ->
+score -> upsert job_matches -> record automation_runs. Store = PostgrestStore or MemoryStore."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+
+from automation.log import JsonLogger
+from job_sources import BOARD_SOURCES, SOURCES
+from job_sources.http import HttpClient, SourceError
+from job_sources.models import Job
+from job_sources.normalize import SourceConfig
+from matching.engine import any_hit, load_rules, match
+
+PREFILTER_WORDS = ["java", "spring"]
+
+
+@dataclass
+class Options:
+    trigger: str = "schedule"
+    requests_only: bool = False
+    max_jobs_per_source: int = 200
+    now: datetime = field(default_factory=lambda: datetime.now(UTC))
+
+
+def prefilter(job: Job, prefs: dict) -> bool:
+    """Keep a job when its title contains a target role (substring, case-insensitive) or the
+    title/tags mention java/spring (keyword hit)."""
+    title = job.title.lower()
+    if any(r.strip() and r.strip().lower() in title for r in prefs.get("target_roles") or []):
+        return True
+    return any_hit(f"{title} {' '.join(job.tags).lower()}", PREFILTER_WORDS)
+
+
+def collect(http: HttpClient, prefs: dict, max_jobs: int, log: JsonLogger) -> tuple[list[Job], dict, int]:
+    """Fetch every enabled source; one failing source never stops the others.
+    Returns (jobs, per-source stats, number of sources that failed completely)."""
+    jobs: list[Job] = []
+    stats: dict[str, dict[str, Any]] = {}
+    failed = 0
+    for name in prefs.get("enabled_sources") or []:
+        module = SOURCES.get(name)
+        if module is None:
+            continue
+        boards = list(prefs.get(BOARD_SOURCES[name]) or []) if name in BOARD_SOURCES else []
+        if name in BOARD_SOURCES and not boards:
+            continue  # nothing configured for this ATS
+        config = SourceConfig(boards=boards, max_jobs=max_jobs)
+        try:
+            found = module.fetch(http, config)
+            stats[name] = {"fetched": len(found), "new": 0, "errors": config.errors}
+            jobs.extend(found)
+        except (SourceError, ValueError) as exc:
+            failed += 1
+            stats[name] = {"fetched": 0, "new": 0, "errors": [*config.errors, str(exc)]}
+            log.warning("source_failed", source=name, error=str(exc))
+    return jobs, stats, failed
+
+
+def dedup(jobs: list[Job]) -> list[Job]:
+    seen: dict[str, Job] = {}
+    for job in jobs:
+        seen.setdefault(job.dedup_key, job)
+    return list(seen.values())
+
+
+def _today_start(now: datetime) -> datetime:
+    return now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogger) -> dict:
+    user_id, now = prefs["user_id"], opts.now
+    run_id = store.start_run(user_id, opts.trigger, now)
+    limit = int(prefs.get("daily_discover_limit") if prefs.get("daily_discover_limit") is not None else 100)
+    remaining = max(0, limit - store.count_new_jobs(user_id, _today_start(now)))
+    if remaining == 0:
+        stats = {"totals": {"new": 0, "cap_reached": True}}
+        store.finish_run(run_id, "skipped", stats, "daily discover limit reached", now)
+        return {"user_id": user_id, "run_id": run_id, "status": "skipped", "stats": stats}
+
+    jobs, per_source, failed = collect(http, prefs, opts.max_jobs_per_source, log)
+    kept = dedup([j for j in jobs if not j.is_expired and prefilter(j, prefs)])
+    existing = store.existing_jobs(user_id, [j.dedup_key for j in kept])
+    fresh = [j for j in kept if j.dedup_key not in existing]
+    allowed = fresh[:remaining]
+
+    profile = store.get_profile(user_id) or {}
+    rules = load_rules()
+    results = {j.dedup_key: match(j.as_dict(), profile, prefs, rules) for j in kept}
+    stamp = now.isoformat()
+    rows = [{**results[j.dedup_key]["enriched"], "user_id": user_id, "discovered_at": stamp,
+             "last_verified_at": stamp} for j in allowed]
+    inserted = store.insert_jobs(rows)
+    store.touch_jobs(user_id, list(existing), now)
+
+    ids = {**existing, **inserted}
+    store.upsert_matches([
+        {"job_id": ids[k], "user_id": user_id, "score": r["score"], "category": r["category"],
+         "ineligible": r["ineligible"], "breakdown": r["breakdown"], "computed_at": stamp}
+        for k, r in results.items() if k in ids
+    ])
+    for j in allowed:
+        if j.dedup_key in inserted:
+            per_source[j.source]["new"] += 1
+
+    enabled = len(per_source)
+    status = "failed" if enabled and failed == enabled else ("partial" if failed else "success")
+    totals = {"fetched": len(jobs), "prefiltered": len(kept), "new": len(inserted), "existing": len(existing),
+              "capped": len(fresh) - len(allowed), "scored": sum(1 for k in results if k in ids),
+              "sources_failed": failed}
+    stats = {**per_source, "totals": totals}
+    store.finish_run(run_id, status, stats, f"{failed} source(s) failed" if failed else None, now)
+    return {"user_id": user_id, "run_id": run_id, "status": status, "stats": stats}
+
+
+def run(store, http: HttpClient, opts: Options, log: JsonLogger) -> dict:
+    pending: dict[str, list[str]] = {}
+    for req in store.pending_requests():
+        pending.setdefault(req["user_id"], []).append(req["id"])
+    users = store.list_users()
+    if opts.requests_only:
+        users = [u for u in users if u["user_id"] in pending]
+    results = []
+    for prefs in users:
+        trigger = "request" if opts.requests_only else opts.trigger
+        try:
+            res = run_user(store, http, prefs, Options(trigger, opts.requests_only, opts.max_jobs_per_source,
+                                                       opts.now), log)
+        except Exception as exc:  # isolate users: one bad profile/DB error must not stop the rest
+            log.error("user_failed", user_id=prefs.get("user_id"), error=f"{type(exc).__name__}: {exc}")
+            res = {"user_id": prefs.get("user_id"), "run_id": None, "status": "failed", "error": str(exc)}
+        for req_id in pending.get(prefs["user_id"], []):
+            store.mark_request(req_id, res.get("run_id"), opts.now)
+        log.info("user_done", user_id=res["user_id"], status=res["status"],
+                 totals=res.get("stats", {}).get("totals"))
+        results.append(res)
+    statuses = [r["status"] for r in results]
+    overall = "failed" if statuses and all(s == "failed" for s in statuses) else (
+        "partial" if any(s in ("failed", "partial") for s in statuses) else "success")
+    return {"status": overall, "users": len(results), "results": results}

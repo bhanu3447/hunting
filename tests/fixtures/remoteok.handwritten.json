@@ -1,0 +1,21 @@
+[
+ {"last_updated": 1765440000, "legal": "HAND-WRITTEN TEST FIXTURE in the Remote OK API shape (live fetch failed: TLS interception on the dev network). API Terms of Service: Please link back to the URL on Remote OK and mention Remote OK as a source."},
+ {"slug": "remote-senior-java-developer-nimbus-labs-1100001", "id": "1100001", "epoch": 1765353600, "date": "2026-12-10T08:00:00+00:00",
+  "company": "Nimbus Labs", "company_logo": "", "position": "Senior Java Developer",
+  "tags": ["java", "spring boot", "microservices", "backend"], "logo": "",
+  "description": "<p>Nimbus Labs is a <strong>remote-first</strong> company. We hire in India through an employer of record (Deel).</p><ul><li>3-6 years with Java 17 &amp; Spring Boot</li><li>Kafka, PostgreSQL, Docker</li></ul><p>Full-time. Health insurance and paid time off.</p>",
+  "location": "Worldwide", "salary_min": 40000, "salary_max": 60000,
+  "apply_url": "https://remoteok.com/remote-jobs/remote-senior-java-developer-nimbus-labs-1100001", "url": "https://remoteok.com/remote-jobs/remote-senior-java-developer-nimbus-labs-1100001"},
+ {"slug": "remote-frontend-engineer-orbitly-1100002", "id": "1100002", "epoch": 1765267200, "date": "2026-12-09T08:00:00+00:00",
+  "company": "Orbitly", "company_logo": "", "position": "Frontend Engineer",
+  "tags": ["javascript", "react", "typescript"], "logo": "",
+  "description": "<p>Build our dashboard in React and TypeScript. 2+ years.</p>",
+  "location": "Worldwide", "salary_min": 0, "salary_max": 0,
+  "apply_url": "https://remoteok.com/remote-jobs/remote-frontend-engineer-orbitly-1100002", "url": "https://remoteok.com/remote-jobs/remote-frontend-engineer-orbitly-1100002"},
+ {"slug": "remote-backend-engineer-quillstack-1100003", "id": "1100003", "epoch": 1765180800, "date": "2026-12-08T08:00:00+00:00",
+  "company": "Quillstack Inc.", "company_logo": "", "position": "Backend Engineer (Java/Kotlin)",
+  "tags": ["java", "kotlin", "aws"], "logo": "",
+  "description": "<p>Remote, US only. Must be authorized to work in the US. 5+ years of Java or Kotlin.</p>",
+  "location": "United States", "salary_min": 150000, "salary_max": 190000,
+  "apply_url": "https://remoteok.com/remote-jobs/remote-backend-engineer-quillstack-1100003", "url": "https://remoteok.com/remote-jobs/remote-backend-engineer-quillstack-1100003"}
+]

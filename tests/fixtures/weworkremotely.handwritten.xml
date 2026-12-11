@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- HAND-WRITTEN TEST FIXTURE in the We Work Remotely RSS shape (live fetch failed: TLS interception on the dev network). -->
+<rss version="2.0">
+  <channel>
+    <title>We Work Remotely: Back-End Programming Jobs</title>
+    <link>https://weworkremotely.com/categories/remote-back-end-programming-jobs</link>
+    <description>Back-End Programming jobs</description>
+    <item>
+      <title>Corvid Health: Senior Backend Engineer (Java)</title>
+      <region>Anywhere in the World</region>
+      <country>Anywhere</country>
+      <skills>Java, Spring Boot, PostgreSQL</skills>
+      <category>Back-End Programming</category>
+      <type>Full-Time</type>
+      <description>&lt;p&gt;&lt;strong&gt;Headquarters:&lt;/strong&gt; Remote&lt;/p&gt;&lt;p&gt;We build healthcare APIs in Java 21 and Spring Boot. 4-7 years of experience. Paid leave, health insurance, laptop.&lt;/p&gt;</description>
+      <pubDate>Wed, 10 Dec 2026 10:00:00 +0000</pubDate>
+      <expires_at>Fri, 09 Jan 2027 10:00:00 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/corvid-health-senior-backend-engineer-java</guid>
+      <link>https://weworkremotely.com/remote-jobs/corvid-health-senior-backend-engineer-java</link>
+    </item>
+    <item>
+      <title>Saltmarsh: Ruby on Rails Developer</title>
+      <region>USA Only</region>
+      <country>United States</country>
+      <skills>Ruby, Rails</skills>
+      <category>Back-End Programming</category>
+      <type>Contract</type>
+      <description>&lt;p&gt;Rails developer, 1099 contractor. 3+ years.&lt;/p&gt;</description>
+      <pubDate>Tue, 09 Dec 2026 15:30:00 +0000</pubDate>
+      <expires_at>Thu, 08 Jan 2027 15:30:00 +0000</expires_at>
+      <guid>https://weworkremotely.com/remote-jobs/saltmarsh-ruby-on-rails-developer</guid>
+      <link>https://weworkremotely.com/remote-jobs/saltmarsh-ruby-on-rails-developer</link>
+    </item>
+  </channel>
+</rss>

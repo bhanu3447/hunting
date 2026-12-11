@@ -1,0 +1,48 @@
+name: Process run-now requests
+
+# Polls the automation_requests queue (inserted by the UI "Run now" button).
+# Public repos get unlimited free Actions minutes, so a 15-min poll costs nothing.
+# GitHub may delay or skip scheduled runs (shortest interval is 5 min, often later).
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Same group as discover.yml: never two writers at once; queued, not cancelled.
+concurrency:
+  group: discover
+  cancel-in-progress: false
+
+jobs:
+  requests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Check secrets
+        id: guard
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::notice title=Requests skipped::SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY secrets are not set. Add them in Settings > Secrets and variables > Actions."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.guard.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.guard.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - if: steps.guard.outputs.ok == 'true'
+        run: pip install -r requirements.txt
+      - if: steps.guard.outputs.ok == 'true'
+        name: Process pending requests
+        run: python -m automation.run --trigger request --requests-only

@@ -1,0 +1,169 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/gitlab/jobs/8962191002",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 6592243002,
+   "location": {
+    "name": "Remote, United Kingdom"
+   },
+   "metadata": [
+    {
+     "id": 4595831002,
+     "name": "Quota Coverage Type",
+     "value": "n/a",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 8962191002,
+   "updated_at": "2026-12-01T04:33:59-05:00",
+   "requisition_id": "7489",
+   "title": "Backend Engineer (Go), Primitives: Workflow Engine",
+   "company_name": "GitLab",
+   "first_published": "2026-12-01T04:32:27-05:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster.&lt;/p&gt;\n&lt;p&gt;The same principles built into our products are reflected in how our team works: we embrace AI as a core productivity multiplier, with all team members expected to incorporate AI into their daily workflows to drive efficiency, innovation, and impact. GitLab is where careers accelerate, innovation flourishes, and every voice is valued. Our high-performance culture is driven by our values&amp;nbsp;and continuous knowledge exchange, enabling our team members to reach their full potential while collaborating with industry leaders to solve complex problems. &lt;a href=&quot;https://www.youtube.com/watch?v=OuZIb5zszQI&quot;&gt;Co-create the future with us&lt;/a&gt; as we build technology that transforms how the world develops software.&lt;/p&gt;\n&lt;p&gt;*&lt;em&gt;Fortune 500® is a registered trademark of Fortune Media IP Limited, used under license. Claim based on GitLab data. Fortune 100 refers to the top 20% ranked companies in the 2025 Fortune 500 list, published in June 2025. Fortune and Fortune Media IP Limited are not affiliated with, and do not endorse products or services of GitLab.&lt;/em&gt;&lt;/p&gt;&lt;/div&gt;&lt;h2&gt;&lt;strong&gt;An overview of this role&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;As a Backend Engineer (Go) on the Workflow Engine team, you&#39;ll work on AutoFlow, GitLab&#39;s universal workflow engine. The Go services you build and operate are the foundation other parts of GitLab use to run workflows. You&#39;ll take features from design to production with minimal oversight.&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;What you’ll do&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Build secure, well-tested Go services that perform reliably at scale.&lt;/li&gt;\n&lt;li&gt;Use AI tools and agents daily to build, test, and review code more efficiently without lowering code quality.&lt;/li&gt;\n&lt;li&gt;Own features from design and implementation through deployment, then refine them based on what you learn in production.&lt;/li&gt;\n&lt;li&gt;Write code that meets the team&#39;s standards and give peers clear, actionable feedback in code reviews.&lt;/li&gt;\n&lt;li&gt;Identify technical debt and other obstacles in the services you work on, and propose ways to address them.&lt;/li&gt;\n&lt;li&gt;Deliver agreed features in collaboration with Product Management and engineers on your team and adjacent teams.&lt;/li&gt;\n&lt;li&gt;Migrate services to AutoFlow alongside other GitLab teams and get those services running on the engine in production.&lt;/li&gt;\n&lt;li&gt;Join the team&#39;s on-call rotation to troubleshoo",
+   "departments": [
+    {
+     "id": 4135580002,
+     "name": "Architecture Engineering",
+     "child_ids": [],
+     "parent_id": 4011044002
+    }
+   ],
+   "offices": [
+    {
+     "id": 4040908002,
+     "name": "United Kingdom",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 4019553002
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/gitlab/jobs/8704363002",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 6478405002,
+   "location": {
+    "name": "Remote, Canada; Remote, Poland; Remote, United Kingdom"
+   },
+   "metadata": [
+    {
+     "id": 4595831002,
+     "name": "Quota Coverage Type",
+     "value": "n/a",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 8704363002,
+   "updated_at": "2026-11-10T10:45:04-05:00",
+   "requisition_id": "6808",
+   "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+   "company_name": "GitLab",
+   "first_published": "2026-08-19T09:38:27-04:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster.&lt;/p&gt;\n&lt;p&gt;The same principles built into our products are reflected in how our team works: we embrace AI as a core productivity multiplier, with all team members expected to incorporate AI into their daily workflows to drive efficiency, innovation, and impact. GitLab is where careers accelerate, innovation flourishes, and every voice is valued. Our high-performance culture is driven by our values&amp;nbsp;and continuous knowledge exchange, enabling our team members to reach their full potential while collaborating with industry leaders to solve complex problems. &lt;a href=&quot;https://www.youtube.com/watch?v=OuZIb5zszQI&quot;&gt;Co-create the future with us&lt;/a&gt; as we build technology that transforms how the world develops software.&lt;/p&gt;\n&lt;p&gt;*&lt;em&gt;Fortune 500® is a registered trademark of Fortune Media IP Limited, used under license. Claim based on GitLab data. Fortune 100 refers to the top 20% ranked companies in the 2025 Fortune 500 list, published in June 2025. Fortune and Fortune Media IP Limited are not affiliated with, and do not endorse products or services of GitLab.&lt;/em&gt;&lt;/p&gt;&lt;/div&gt;&lt;h2&gt;&lt;strong&gt;An overview of this role&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;As an Intermediate Backend Engineer (Python) in GitLab&#39;s Agent Foundations stage, you&#39;ll go beyond using AI tools. You&#39;ll help build the foundations for GitLab&#39;s agentic AI experiences: the platform that lets AI agents work across the whole software delivery lifecycle, not just write code. That covers the reusable building blocks agents and flows are made from as well as our core harness, Duo Developer.&lt;/p&gt;\n&lt;p&gt;Most of your work will be backend engineering in Python, using libraries such as LangGraph to build secure, reliable and scalable features in our AI Gateway. You&#39;ll also work across the stack where needed. You&#39;ll work closely with engineers across the stage and other AI Engineering teams. This is a high-visibility area where GitLab&#39;s core platform meets its AI strategy.&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;What you&#39;ll do&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Develop, ship and maintain features for the Duo Agent Platform in the Duo Workflow Service, the AI Gateway and, where needed, the GitLab monolith. Keep them secure, well-tested and performant.&lt;/li&gt;\n&lt;li&gt;Build and improve agentic flows and their reusable parts with LangChain and LangGraph, including the Flow Registry.&lt;/li&gt;\n&lt;li&gt;Work with Product Management, UX, frontend, backend and AI s",
+   "departments": [
+    {
+     "id": 4115238002,
+     "name": "AI Engineering",
+     "child_ids": [],
+     "parent_id": 4011044002
+    }
+   ],
+   "offices": [
+    {
+     "id": 4142718002,
+     "name": "Poland",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 4019553002
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/gitlab/jobs/8940898002",
+   "data_compliance": [
+    {
+     "type": "gdpr",
+     "requires_consent": false,
+     "requires_processing_consent": false,
+     "requires_retention_consent": false,
+     "retention_period": null,
+     "demographic_data_consent_applies": false
+    }
+   ],
+   "internal_job_id": 6582759002,
+   "location": {
+    "name": "Remote, United Kingdom"
+   },
+   "metadata": [
+    {
+     "id": 4595831002,
+     "name": "Quota Coverage Type",
+     "value": "n/a",
+     "value_type": "single_select"
+    }
+   ],
+   "id": 8940898002,
+   "updated_at": "2026-11-17T08:18:23-05:00",
+   "requisition_id": "7424",
+   "title": "Backend Engineer (Ruby), AI Engineering: AI Catalog ",
+   "company_name": "GitLab",
+   "first_published": "2026-11-17T08:18:23-05:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;GitLab is the intelligent orchestration platform for DevSecOps. GitLab enables organizations to increase developer productivity, improve operational efficiency, reduce security and compliance risk, and accelerate digital transformation. More than 50 million registered users and more than 50% of the Fortune 100* trust GitLab to ship better, more secure software faster.&lt;/p&gt;\n&lt;p&gt;The same principles built into our products are reflected in how our team works: we embrace AI as a core productivity multiplier, with all team members expected to incorporate AI into their daily workflows to drive efficiency, innovation, and impact. GitLab is where careers accelerate, innovation flourishes, and every voice is valued. Our high-performance culture is driven by our values&amp;nbsp;and continuous knowledge exchange, enabling our team members to reach their full potential while collaborating with industry leaders to solve complex problems. &lt;a href=&quot;https://www.youtube.com/watch?v=OuZIb5zszQI&quot;&gt;Co-create the future with us&lt;/a&gt; as we build technology that transforms how the world develops software.&lt;/p&gt;\n&lt;p&gt;*&lt;em&gt;Fortune 500® is a registered trademark of Fortune Media IP Limited, used under license. Claim based on GitLab data. Fortune 100 refers to the top 20% ranked companies in the 2025 Fortune 500 list, published in June 2025. Fortune and Fortune Media IP Limited are not affiliated with, and do not endorse products or services of GitLab.&lt;/em&gt;&lt;/p&gt;&lt;/div&gt;&lt;h2&gt;&lt;strong&gt;An overview of this role&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;As an Intermediate Backend Engineer in GitLab&#39;s Agent Foundations stage, you&#39;ll go beyond using AI tools. You&#39;ll help build the foundations for GitLab&#39;s agentic AI experiences: the platform that lets AI agents work across the whole software delivery lifecycle, not just write code. That covers how agents are created, shared and connected to tools inside and outside GitLab, how they run, and how their work shows up and can be observed across GitLab.&lt;/p&gt;\n&lt;p&gt;In this role you&#39;ll work closely with engineers across the stage and other AI Engineering teams. This is a high-visibility area where GitLab&#39;s core platform meets its AI strategy.&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;What you&#39;ll do&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Develop, ship and maintain features for the Duo Agent Platform in the GitLab monolith (Ruby) and, where needed, the AI Gateway (Python). Keep them secure, well-tested and performant.&lt;/li&gt;\n&lt;li&gt;Work with Product Management, UX, frontend, backend and AI specialists to refine requirements and ship improvements in small iterations.&lt;/li&gt;\n&lt;li&gt;Design, implement and review GraphQL and REST APIs and the backend logic behind them, with reliable, scalable and clear contracts for clients.&lt;/li&gt;\n&lt;li&gt;Improve and extend automated testing ",
+   "departments": [
+    {
+     "id": 4115238002,
+     "name": "AI Engineering",
+     "child_ids": [],
+     "parent_id": 4011044002
+    }
+   ],
+   "offices": [
+    {
+     "id": 4040908002,
+     "name": "United Kingdom",
+     "location": null,
+     "child_ids": [],
+     "parent_id": 4019553002
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  }
+ ],
+ "meta": {
+  "total": 3
+ }
+}

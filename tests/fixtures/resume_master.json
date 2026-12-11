@@ -1,0 +1,46 @@
+{
+  "name": "Alex Demo",
+  "headline": "Senior Java Backend Engineer",
+  "contact": {
+    "email": "alex.demo@example.com",
+    "phone": "+00 000 000 0000",
+    "location": "Demo City",
+    "links": ["https://example.com/alex-demo"]
+  },
+  "summary": "Backend engineer with 6+ years of experience building Java and Spring Boot services. Enjoys mentoring and clean APIs.",
+  "skills": ["Java", "Spring Boot", "Microservices", "REST", "Kafka", "Angular", "TypeScript", "SQL", "Hibernate", "Docker", "Git", "JUnit"],
+  "experience": [
+    {
+      "company": "Demo Corp",
+      "title": "Senior Software Engineer",
+      "location": "Demo City",
+      "start": "2021-04",
+      "end": "Present",
+      "bullets": [
+        "Wrote Angular dashboards for operations teams",
+        "Mentored 4 junior developers",
+        "Built Spring Boot microservices handling 2 million requests per day",
+        "Led migration of a monolith to Kafka event streaming, cutting batch time by 35%"
+      ]
+    },
+    {
+      "company": "Sample Systems",
+      "title": "Software Engineer",
+      "start": "2018-07",
+      "end": "2021-03",
+      "bullets": [
+        "Maintained Git branching and release tagging",
+        "Developed REST APIs in Java 11 with Hibernate and SQL databases",
+        "Improved test coverage to 80% with JUnit"
+      ]
+    }
+  ],
+  "projects": [
+    { "name": "Job Tracker", "tech": ["Angular", "TypeScript"], "bullets": ["Personal tracker for applications"] },
+    { "name": "Event Gateway", "tech": ["Java", "Kafka", "Docker"], "bullets": ["Routes Kafka events to REST consumers"] }
+  ],
+  "education": [
+    { "degree": "B.E. Computer Science", "institution": "Example Institute of Technology", "year": "2018" }
+  ],
+  "certifications": ["Example Cloud Practitioner (sample)"]
+}

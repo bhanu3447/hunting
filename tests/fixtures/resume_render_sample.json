@@ -1,0 +1,47 @@
+{
+  "name": "Alex Demo",
+  "headline": "Backend Java Developer",
+  "contact": {
+    "email": "alex.demo@example.com",
+    "phone": "+00 00000 00000",
+    "location": "Pune, India",
+    "links": ["https://github.com/alex-demo-example"]
+  },
+  "summary": "Backend developer with hands-on work on Java and Spring Boot microservices — REST APIs, PostgreSQL and Kafka ‘event’ pipelines for municipal operations software.",
+  "skills": ["Java", "Spring Boot", "Microservices", "REST APIs", "PostgreSQL", "Kafka", "Docker", "JUnit", "Git"],
+  "experience": [
+    {
+      "company": "Example Systems Pvt Ltd",
+      "title": "Software Engineer",
+      "location": "Pune, India",
+      "start": "2022-07",
+      "end": "Present",
+      "bullets": [
+        "Built Spring Boot microservices exposing REST APIs for an incident-management platform.",
+        "Designed PostgreSQL schemas and tuned slow queries used by the reporting module.",
+        "Added Kafka consumers that process device events → alerts for the operations dashboard."
+      ]
+    },
+    {
+      "company": "Sample Labs",
+      "title": "Java Developer Intern",
+      "start": "2021-12",
+      "end": "2022-06",
+      "bullets": [
+        "Wrote JUnit tests for existing Java services and fixed defects found in review.",
+        "Containerised two internal tools with Docker for the QA team."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Café Queue Tracker",
+      "tech": ["Java", "Spring Boot", "PostgreSQL"],
+      "bullets": ["Personal project: queue-status REST API with Spring Boot and PostgreSQL…"]
+    }
+  ],
+  "education": [
+    {"degree": "B.Tech, Computer Science", "institution": "Demo Institute of Technology", "year": "2022", "grade": "8.1 CGPA"}
+  ],
+  "certifications": ["Oracle Certified Associate, Java SE 8 Programmer (sample)"]
+}

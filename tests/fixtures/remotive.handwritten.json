@@ -1,0 +1,22 @@
+{
+ "00-warning": "HAND-WRITTEN TEST FIXTURE in the Remotive API shape (live fetch failed: TLS interception on the dev network). Remotive asks API users to link back and not to fetch more than a few times a day.",
+ "job-count": 3,
+ "total-job-count": 3,
+ "jobs": [
+  {"id": 2200001, "url": "https://remotive.com/remote-jobs/software-dev/senior-java-developer-2200001",
+   "title": "Senior Java Developer", "company_name": "Nimbus Labs", "company_logo": "",
+   "category": "Software Development", "tags": ["java", "spring", "kafka"], "job_type": "full_time",
+   "publication_date": "2026-12-10T09:12:00", "candidate_required_location": "Worldwide", "salary": "$40k - $60k",
+   "description": "<p>Remote-first. India hires via EOR. 3-6 years Java, Spring Boot, Kafka.</p>"},
+  {"id": 2200002, "url": "https://remotive.com/remote-jobs/software-dev/java-microservices-engineer-2200002",
+   "title": "Java Microservices Engineer", "company_name": "Tessellate Systems", "company_logo": "",
+   "category": "Software Development", "tags": ["java", "microservices", "docker", "kubernetes"], "job_type": "contract",
+   "publication_date": "2026-12-09T11:00:00", "candidate_required_location": "APAC", "salary": "",
+   "description": "<p>6-month contract, B2B contract only. 4+ years with Java and Spring Boot microservices.</p>"},
+  {"id": 2200003, "url": "https://remotive.com/remote-jobs/software-dev/python-engineer-2200003",
+   "title": "Python Engineer", "company_name": "Ledgerline", "company_logo": "",
+   "category": "Software Development", "tags": ["python", "django"], "job_type": "full_time",
+   "publication_date": "2026-12-08T07:30:00", "candidate_required_location": "USA Only", "salary": "",
+   "description": "<p>Python and Django. 3+ years.</p>"}
+ ]
+}
