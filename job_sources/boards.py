@@ -1,4 +1,4 @@
-"""Shared loop for per-company ATS boards (Greenhouse/Lever/Ashby): one failing board does not
+"""Shared loop for per-company ATS boards (Greenhouse/Lever/Ashby/SmartRecruiters/Workable): one failing board does not
 sink the others; the source fails only when every board failed."""
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from job_sources.http import HttpClient, SourceError
 from job_sources.models import Job
-from job_sources.normalize import SourceConfig
+from job_sources.normalize import SourceConfig, cap
 
 
 def company_from_slug(slug: str) -> str:
@@ -26,4 +26,4 @@ def fetch_boards(
             config.errors.append(f"{slug}: {exc}")
     if config.boards and failed == len(config.boards):
         raise SourceError(f"all {failed} boards failed")
-    return jobs[: config.max_jobs]
+    return cap(jobs, config)

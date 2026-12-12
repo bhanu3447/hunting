@@ -96,6 +96,43 @@ CASES = [
         "employment_type": "full_time", "min_experience": 1, "max_experience": None,
         "required_skills": ["SpringBoot", "PostgreSQL", "Elixir", " "],
         "description": "Remote friendly team. 5-7 years. Contract."}),
+    # Role rule (2026-12-12, KB §4): off-target title keywords -> role 0 + role_mismatch + cap at Low;
+    # staff/principal/lead/architect titles with years < seniority_min_years -> role 20.
+    case("role_mismatch_manager_capped", {
+        "title": "Manager, Software Engineering (Payments)",
+        "description": "Remote, India. Full-time. Lead a team building Java, Spring Boot, Kafka microservices."},
+         prefs={"target_roles": ["Java Developer", "Software Engineer", "Backend Engineer"]}),
+    case("role_mismatch_data_engineer", {
+        "title": "Senior Data Engineer",
+        "description": "Remote. Java, Kafka, SQL, Python pipelines. 4+ years. Full-time."}),
+    case("role_mismatch_mobile_android", {
+        "title": "Senior Android Software Engineer",
+        "description": "Remote. Kotlin, Java, REST. Full-time."},
+         prefs={"target_roles": ["Software Engineer"]}),
+    case("role_mismatch_skipped_when_target_role_has_keyword", {
+        "title": "Data Engineer (Java)",
+        "description": "Remote. Java, Kafka, SQL. 3-5 years. Full-time."},
+         prefs={"target_roles": ["Data Engineer"]}),
+    case("seniority_staff_without_years", {
+        "title": "Staff Software Engineer",
+        "description": "Remote. Java, Spring Boot, microservices. Full-time."},
+         prefs={"target_roles": ["Java Developer", "Software Engineer"]}),
+    case("seniority_unknown_years_not_negative", {
+        "title": "Lead Java Developer",
+        "description": "Remote. Java, Spring Boot. Full-time."},
+         profile={"years_experience": None}),
+    case("java_backend_titles_keep_full_role_score", {
+        "title": "Software Engineer (Java) - Backend Spring Boot",
+        "description": "Remote, India. Java, Spring Boot, REST, SQL. 2-5 years. Full-time."},
+         prefs={"target_roles": ["Java Developer", "Software Engineer", "Spring Boot Developer"]}),
+    # NFKC (2026-12-12): math-bold/italic and fullwidth letters/digits in LinkedIn-style posts must still hit.
+    case("unicode_math_bold_nfkc", {
+        "title": "\U0001d5dd\U0001d5ee\U0001d603\U0001d5ee Developer",  # math-bold "Java"
+        "description": "\U0001d5e5\U0001d5f2\U0001d5fa\U0001d5fc\U0001d601\U0001d5f2, India. "  # "Remote"
+                       "\U0001d5dd\U0001d5ee\U0001d603\U0001d5ee, \U0001d61a\U0001d631\U0001d633\U0001d62a"
+                       "\U0001d62f\U0001d628 \U0001d609\U0001d630\U0001d630\U0001d635, "  # Java, italic Spring Boot
+                       "\uff2b\uff41\uff46\uff4b\uff41. \U0001d7ef-\U0001d7f1 years. "  # fullwidth Kafka, bold 3-5
+                       "\U0001d5e6\U0001d5ee\U0001d5f9\U0001d5ee\U0001d5ff\U0001d606: health insurance. Full-time."}),
     case("html_entities_and_half_up_rounding", {
         "title": "Platform Specialist",
         "description": "<p>We use <b>Java</b> &amp; Go&nbsp;(golang). 4 years required.</p>"},

@@ -81,6 +81,29 @@ def test_job_text_strips_html_and_collapses_whitespace():
     assert t == "java dev a&b x kafka sql go"
 
 
+MATH_BOLD_SALARY = "\U0001d5e6\U0001d5ee\U0001d5f9\U0001d5ee\U0001d5ff\U0001d606"  # "𝗦𝗮𝗹𝗮𝗿𝘆"
+MATH_BOLD_JAVA = "\U0001d5dd\U0001d5ee\U0001d603\U0001d5ee"  # "𝗝𝗮𝘃𝗮"
+
+
+def test_job_text_nfkc_folds_math_bold_and_fullwidth():
+    fullwidth_kafka = "\uff2b\uff41\uff46\uff4b\uff41"
+    desc = f"{MATH_BOLD_SALARY}: {fullwidth_kafka}, \U0001d7f0+ years"
+    t = job_text({"title": f"{MATH_BOLD_JAVA} Dev", "description": desc})
+    assert t == "java dev salary: kafka, 4+ years"
+    e = enrich({"title": "Dev", "description": f"{MATH_BOLD_JAVA}. \U0001d7ef-\U0001d7f1 yrs. \U0001d5e5emote"})
+    assert (e["min_experience"], e["max_experience"], e["remote_status"]) == (3, 5, "remote")
+
+
+def test_role_title_is_nfkc_normalised():
+    from matching.engine import title_text
+
+    assert title_text({"title": f"Senior {MATH_BOLD_JAVA} Developer"}) == "senior java developer"
+    prefs = {"target_roles": ["Java Developer"], "work_modes": ["remote"], "employment_types": ["full_time"]}
+    r = match({"title": f"{MATH_BOLD_JAVA} Developer", "description": "Remote."}, {"skills": ["Java"]}, prefs,
+              load_rules())
+    assert r["breakdown"]["components"]["role"]["score"] == 100 and r["breakdown"]["matched_skills"] == ["java"]
+
+
 def test_enrich_priority_and_only_unknown():
     e = enrich({"title": "Dev", "description": "Remote but hybrid in Pune, relocation required. 3 to 5 yrs"})
     assert e["remote_status"] == "onsite" and (e["min_experience"], e["max_experience"]) == (3, 5)
@@ -133,3 +156,51 @@ def test_ineligible_next_action_says_skip():
 def test_rules_categories_descending():
     mins = [c["min"] for c in load_rules()["categories"]]
     assert mins == sorted(mins, reverse=True) and mins[-1] == 0
+
+
+def test_role_mismatch_caps_score_and_explains():
+    v = by_name("role_mismatch_manager_capped")
+    r = match(v["job"], v["profile"], v["prefs"])
+    raw = sum(load_rules()["weights"][k] * r["components"][k]["score"] for k in COMPONENT_KEYS) / 100
+    assert raw > 49 and r["score"] == load_rules()["role_mismatch_max_score"] == 49 and r["category"] == "low"
+    assert r["flags"] == ["role_mismatch"] and not r["ineligible"]  # warning, not ineligible
+    avoid = r["breakdown"]["reasons_avoid"]
+    assert avoid[0].startswith("Not a developer role") and 'Title is a "manager" role' in avoid[1]
+    assert r["breakdown"]["next_action"].startswith("Low priority")
+
+
+@pytest.mark.parametrize("title,expected", [
+    ("Manager, Software Engineering", "manager"), ("Senior Data Engineer", "data engineer"),
+    ("QA Automation Engineer", "qa"), ("Senior DevOps Engineer", "devops"), ("Frontend Engineer", "frontend engineer"),
+    ("iOS Developer", "ios"), ("Director of Engineering", "director"), ("Head of Platform", "head of"),
+    ("Java Developer", None), ("Backend Engineer", None), ("Software Engineer (Java)", None),
+    ("Spring Boot Developer", None), ("Software Engineer, Data Platform", None), ("Senior Java Developer", None),
+])
+def test_role_mismatch_keywords(title, expected):
+    prefs = {"target_roles": ["Java Developer", "Software Engineer", "Backend Engineer", "Spring Boot Developer"]}
+    r = match({"title": title}, {"skills": ["Java"], "years_experience": 3.5}, prefs)
+    assert ("role_mismatch" in r["flags"]) is (expected is not None)
+    if expected:
+        assert r["components"]["role"] == {"score": 0, "status": "mismatch",
+                                           "detail": f'Title is a "{expected}" role, not one of your target roles'}
+    else:
+        assert r["components"]["role"]["score"] == 100
+
+
+def test_seniority_title_needs_known_years_below_threshold():
+    prefs = {"target_roles": ["Software Engineer"]}
+    job = {"title": "Staff Software Engineer"}
+    low = match(job, {"skills": [], "years_experience": 3.5}, prefs)["components"]["role"]
+    assert (low["score"], low["status"]) == (20, "mismatch") and "6+ years; you have 3.5" in low["detail"]
+    assert match(job, {"skills": [], "years_experience": 7}, prefs)["components"]["role"]["score"] == 100
+    unknown = match(job, {"skills": [], "years_experience": None}, prefs)
+    assert unknown["components"]["role"]["score"] == 100 and unknown["flags"] == []  # unknown is not negative
+    # a seniority word inside the user's own target role is not held against them
+    lead = match({"title": "Lead Java Developer"}, {"skills": [], "years_experience": 3}, {"target_roles": ["Lead"]})
+    assert lead["components"]["role"]["score"] == 100
+
+
+def test_role_rule_keys_in_rules():
+    rules = load_rules()
+    assert rules["role_mismatch_max_score"] < rules["categories"][2]["min"]  # capped below Partial
+    assert all(k == k.lower().strip() for k in rules["role_mismatch_keywords"] + rules["seniority_keywords"])

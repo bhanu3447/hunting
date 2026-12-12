@@ -115,6 +115,8 @@ function PrefsForm({ initial }: { initial: Preferences }) {
         <ChipsInput label="Greenhouse boards" values={p.greenhouse_boards} onChange={set('greenhouse_boards')} placeholder="board slug" />
         <ChipsInput label="Lever boards" values={p.lever_boards} onChange={set('lever_boards')} placeholder="company slug" />
         <ChipsInput label="Ashby boards" values={p.ashby_boards} onChange={set('ashby_boards')} placeholder="board name" />
+        <ChipsInput label="SmartRecruiters boards" values={p.smartrecruiters_boards} onChange={set('smartrecruiters_boards')} placeholder="company id, e.g. BoschGroup" hint="Optional filters after ?: country, q (keywords), city, region, locationType, joined with &. Example: BoschGroup?country=in&q=java" />
+        <ChipsInput label="Workable boards" values={p.workable_boards} onChange={set('workable_boards')} placeholder="account slug, e.g. weekday-1" />
         <div className="sm:col-span-2">
           <CheckboxGroup legend="Enabled sources (Tier 1, automated)" options={SOURCES} values={p.enabled_sources} onChange={set('enabled_sources')} />
         </div>

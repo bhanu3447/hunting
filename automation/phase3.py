@@ -36,8 +36,15 @@ class RunContext:
 
 
 def ok_sources(per_source: dict) -> list[str]:
-    """Sources fetched with jobs and without any error this run (only these can prove a job disappeared)."""
-    return sorted(n for n, s in per_source.items() if not s.get("errors") and s.get("fetched"))
+    """Sources fetched completely, with jobs and without any error this run (only these can prove a job
+    disappeared). A truncated fetch (relevant cap hit / pages left unread) never proves anything."""
+    return sorted(n for n, s in per_source.items()
+                  if not s.get("errors") and s.get("fetched") and not s.get("truncated"))
+
+
+def expiry_skipped(per_source: dict) -> list[str]:
+    """Sources whose fetch was truncated: expiry skipped for them this run (reported in the run summary)."""
+    return sorted(n for n, s in per_source.items() if s.get("truncated"))
 
 
 def audit(store, user_id: str, action: str, run_id: str | None, details: dict, log) -> None:
@@ -72,6 +79,9 @@ def postprocess(store, http: HttpClient, ctx: RunContext, log) -> dict:
     errors: list[str] = []
     uid, now = ctx.user_id, ctx.now
     expired = _step("expire", lambda: _expire(store, ctx), errors, log, [])
+    skipped = expiry_skipped(ctx.per_source)
+    if skipped:
+        log.info("expiry_skipped", sources=skipped, reason="truncated fetch")
     client = HttpClient(client=http.client, retries=0)  # verification: one attempt per URL, shared transport
     companies = _step("companies", lambda: sync_companies(store, client, uid, ctx.scored, ctx.new_ids, now,
                                                           ctx.verify_limit), errors, log, {})
@@ -96,5 +106,5 @@ def postprocess(store, http: HttpClient, ctx: RunContext, log) -> dict:
     sent = _step("notifications", lambda: notify.emit(store, uid, rows), errors, log, 0)
     if first_today and mailer.configured():  # once per IST day (same dedup key as the notification)
         _step("email_report", lambda: mailer.send_report(report[0], ist_day(now).isoformat()), errors, log)
-    return {"expired": len(expired), "companies": companies, "notifications": sent, "auto_generated": queued,
-            "errors": errors}
+    return {"expired": len(expired), "expiry_skipped": skipped, "companies": companies,
+            "notifications": sent, "auto_generated": queued, "errors": errors}

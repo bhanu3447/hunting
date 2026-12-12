@@ -4,7 +4,9 @@ shared/match_vectors.json.
 
 Parity notes (resolutions of spec details, mirror these in TS):
 - T = "\n".join([title, description, " ".join(tags), " ".join(required_skills)]) (None -> "");
-  then tags `<[^>]*>` -> " ", entities &amp; &lt; &gt; &quot; &#39; &nbsp; decoded (only these),
+  then Unicode NFKC (2026-12-12: math-bold/italic letters such as "𝗝𝗮𝘃𝗮", fullwidth "Ｊａｖａ" and "𝟯" become
+  plain ASCII; TS uses String.prototype.normalize('NFKC'), applied first), then tags `<[^>]*>` -> " ",
+  entities &amp; &lt; &gt; &quot; &#39; &nbsp; decoded (only these),
   lowercase, every whitespace run -> " ", trimmed.
 - Keyword hit: (?<![a-z0-9+#]) + escaped lowercase alias + (?![a-z0-9+#]) on T.
 - "unknown" field = None, "" or "unknown". Experience regex uses [0-9] (ASCII digits); the first match
@@ -14,13 +16,18 @@ Parity notes (resolutions of spec details, mirror these in TS):
 - Weights = prefs.weights if it is a non-empty object, else rules.weights; a key missing from custom
   weights counts as 0; sum order = rules.weights key order; total weight 0 -> score 0.
 - Salary currencies compared case-insensitively. Role: target role substring test is on lowercase
-  title; role_word test is a keyword hit on lowercase title.
+  title; role_word test is a keyword hit on lowercase title. "Lowercase title" = NFKC(title).lower() everywhere
+  (`title_text`), the same normalisation as T.
+- Role order (2026-12-12): role_mismatch_keywords hit in title (keyword hit, file order, skipping any keyword that
+  hits inside a lowercase target role) -> 0 + flag role_mismatch + score capped at role_mismatch_max_score; else
+  seniority_keywords hit (same skip) and years_experience known and < seniority_min_years -> 20; else old rules.
 """
 from __future__ import annotations
 
 import json
 import math
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -60,10 +67,20 @@ def strip_html(text: str) -> str:
     return re.sub(r"&(?:amp|lt|gt|quot|#39|nbsp);", lambda m: _ENTITIES[m.group(0)], text)
 
 
+def clean_text(text: str) -> str:
+    """NFKC, tags stripped, the 6 entities decoded, lowercase, whitespace collapsed (TS `cleanText`)."""
+    return re.sub(r"\s+", " ", strip_html(unicodedata.normalize("NFKC", text)).lower()).strip()
+
+
 def job_text(job: dict[str, Any]) -> str:
     parts = [job.get("title") or "", job.get("description") or "",
              " ".join(job.get("tags") or []), " ".join(job.get("required_skills") or [])]
-    return re.sub(r"\s+", " ", strip_html("\n".join(parts)).lower()).strip()
+    return clean_text("\n".join(parts))
+
+
+def title_text(job: dict[str, Any]) -> str:
+    """Lowercase title for the role rules: NFKC + lowercase (TS `titleText`)."""
+    return unicodedata.normalize("NFKC", job.get("title") or "").lower()
 
 
 def _unknown(value: Any) -> bool:
@@ -170,8 +187,22 @@ def _remote(job: dict, prefs: dict) -> dict:
     return _c(20, f"{mode.capitalize()} is not one of your work modes")
 
 
-def _role(job: dict, prefs: dict, matched: list[str], rules: dict) -> dict:
-    title = (job.get("title") or "").lower()
+def _role_mismatch(title: str, prefs: dict, rules: dict, key: str) -> str | None:
+    """First rules[key] keyword hit in the (lowercase) title that no target role contains, else None.
+    A keyword inside one of the user's own target roles (e.g. target "Data Engineer") never counts."""
+    targets = [r.strip().lower() for r in prefs.get("target_roles") or [] if r.strip()]
+    return next((k for k in rules.get(key, []) if hit(title, k) and not any(hit(r, k) for r in targets)), None)
+
+
+def _role(job: dict, prefs: dict, profile: dict, matched: list[str], rules: dict) -> dict:
+    title = title_text(job)
+    off = _role_mismatch(title, prefs, rules, "role_mismatch_keywords")
+    if off:
+        return _c(0, f'Title is a "{off}" role, not one of your target roles')
+    cand, senior = _num(profile.get("years_experience")), _role_mismatch(title, prefs, rules, "seniority_keywords")
+    need = rules.get("seniority_min_years", 0)
+    if senior and cand is not None and cand < need:
+        return _c(20, f'"{senior.capitalize()}" title usually needs {need}+ years; you have {cand:g}')
     if any(r.strip() and r.strip().lower() in title for r in prefs.get("target_roles") or []):
         return _c(100, "Title matches a target role")
     if any_hit(title, rules["role_words"]) and matched:
@@ -221,6 +252,8 @@ def _flags(t: str, job: dict, profile: dict, prefs: dict, rules: dict) -> list[s
         "short_notice": any_hit(t, rules["short_notice_patterns"]),
         "scam_signal": any_hit(t, rules["scam_keywords"]),
         "contractor": job["payroll_type"] == "contractor",
+        "role_mismatch": _role_mismatch(title_text(job), prefs, rules, "role_mismatch_keywords")
+        is not None,
     }
     return sorted(name for name, on in checks.items() if on)
 
@@ -247,6 +280,7 @@ _FLAG_TEXT = {
     "short_notice": "Asks for immediate / short-notice joiners",
     "scam_signal": "Mentions fees or deposits (possible scam)",
     "contractor": "Contractor engagement (no employee benefits)",
+    "role_mismatch": "Not a developer role you target (score capped at Low)",
 }
 
 
@@ -283,13 +317,15 @@ def match(job: dict[str, Any], profile: dict[str, Any], prefs: dict[str, Any],
         "skills": skills,
         "experience": _experience(e, profile),
         "remote": _remote(e, prefs),
-        "role": _role(e, prefs, matched, rules),
+        "role": _role(e, prefs, profile, matched, rules),
         "employment": _employment(e, prefs, rules),
         "benefits": _benefits(t, rules),
         "salary": _salary(e, prefs),
     }
-    score = score_of(comps, prefs, rules)
     flags = _flags(t, e, profile, prefs, rules)
+    score = score_of(comps, prefs, rules)
+    if "role_mismatch" in flags:  # e.g. "Manager, Software Engineering": never above Low, whatever the skills
+        score = min(score, int(rules["role_mismatch_max_score"]))
     ineligible = any(f in INELIGIBLE_FLAGS for f in flags)
     apply, avoid = _reasons(comps, flags, matched)
     breakdown = {"components": comps, "matched_skills": matched, "missing_skills": missing, "flags": flags,

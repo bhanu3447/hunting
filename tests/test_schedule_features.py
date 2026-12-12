@@ -2,7 +2,7 @@
 duplicate guard by normalised company + title, migration 0005."""
 import io
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -13,8 +13,8 @@ from automation import mailer
 from automation.log import JsonLogger
 from automation.mock import DEMO_USER, demo_store
 from automation.pipeline import Options, run
-from automation.report import ai_usage
-from automation.schedule import is_due, run_hours
+from automation.report import IST, ai_usage
+from automation.schedule import is_due, is_overdue, last_due_time, run_hours, should_run
 from job_sources.http import HttpClient
 from matching.engine import INELIGIBLE_FLAGS, load_rules, match
 
@@ -33,12 +33,94 @@ def test_run_hours_parsing_and_due():
     assert is_due({"run_hours_ist": [8]}, IST_08) and not is_due({"run_hours_ist": []}, IST_08)
 
 
-def test_scheduled_run_skips_user_outside_hours():
+def _ran_at(store, when, status="success", user_id=DEMO_USER):
+    store.runs[f"r{len(store.runs)}"] = {"id": f"r{len(store.runs)}", "user_id": user_id, "status": status,
+                                         "started_at": when}
+
+
+def test_last_due_time_today_or_yesterday():
+    p = {"run_hours_ist": [8, 13, 19]}
+    assert last_due_time(p, NOW) == datetime(2026, 12, 11, 13, 0, tzinfo=IST)  # 13:30 IST
+    assert last_due_time(p, IST_08) == datetime(2026, 12, 11, 8, 0, tzinfo=IST)  # exactly 08:00 IST
+    early = datetime(2026, 12, 11, 1, 0, tzinfo=UTC)  # 06:30 IST -> yesterday 19:00
+    assert last_due_time(p, early) == datetime(2026, 12, 10, 19, 0, tzinfo=IST)
+    assert last_due_time({}, NOW) is None and last_due_time({"run_hours_ist": []}, NOW) is None
+
+
+def test_overdue_rule():
+    p = {"run_hours_ist": [8, 19]}  # now 13:30 IST, last due 08:00 IST = 02:30 UTC
+    assert is_overdue(p, NOW, None)  # nothing in the lookback window
+    assert is_overdue(p, NOW, datetime(2026, 12, 11, 2, 29, tzinfo=UTC))  # ran before the 08:00 slot
+    assert not is_overdue(p, NOW, datetime(2026, 12, 11, 2, 40, tzinfo=UTC))  # the 08:00 slot ran
+    assert not is_overdue({}, NOW, None) and not is_overdue({"run_hours_ist": []}, NOW, None)
+    assert should_run({}, NOW, NOW, False)  # absent column = always run
+    assert should_run({"run_hours_ist": []}, NOW, None, True)  # pending request wins
+    assert not should_run({"run_hours_ist": []}, NOW, None, False)
+
+
+def test_scheduled_run_skips_user_outside_hours_when_last_slot_ran():
     store = demo_store()
     store.users[0]["run_hours_ist"] = [8, 19]
     store.requests.clear()
-    summary, _ = go(store, respect_hours=True)  # 13:30 IST
-    assert summary["users"] == 0 and store.runs == {} and store.jobs == {}
+    _ran_at(store, datetime(2026, 12, 11, 2, 37, tzinfo=UTC))  # 08:07 IST run happened
+    summary, log = go(store, respect_hours=True)  # 13:30 IST
+    assert summary["users"] == 0 and store.jobs == {} and len(store.runs) == 1
+    assert '"catch_up": 0' in log
+
+
+def test_scheduled_run_catches_up_missed_hour():
+    """GitHub dropped the 08:07 IST cron: the next scheduled run (13:30 IST, not a run hour) catches up."""
+    store = demo_store()
+    store.users[0]["run_hours_ist"] = [8, 19]
+    store.requests.clear()
+    _ran_at(store, datetime(2026, 12, 10, 13, 37, tzinfo=UTC))  # yesterday 19:07 IST
+    _ran_at(store, datetime(2026, 12, 11, 2, 40, tzinfo=UTC), status="failed")  # failed today: does not count
+    summary, log = go(store, respect_hours=True)
+    assert summary["users"] == 1 and summary["status"] == "success" and len(store.jobs) == 13
+    assert '"catch_up": 1' in log
+    again, _ = go(store, respect_hours=True, now=NOW + timedelta(minutes=50))  # 14:20 IST: caught up already
+    assert again["users"] == 0
+
+
+def test_catch_up_uses_one_query_and_tolerates_its_failure():
+    store = demo_store()
+    store.requests.clear()
+    store.users[0]["run_hours_ist"] = [8, 19]
+    calls = []
+    store.last_runs = lambda since: calls.append(since) or {}
+    assert go(store, respect_hours=True)[0]["users"] == 1 and calls == [NOW - timedelta(hours=48)]
+    calls.clear()
+    store.users[0]["run_hours_ist"] = [13]  # due by hour -> no query at all
+    go(store, respect_hours=True)
+    assert calls == []
+
+    def broken(since):
+        raise RuntimeError("db down")
+
+    store.users[0]["run_hours_ist"] = [8, 19]
+    store.last_runs = broken
+    summary, log = go(store, respect_hours=True)
+    assert summary["users"] == 0 and '"event": "last_runs_failed"' in log
+
+
+def test_postgrest_last_runs_single_query():
+    seen = []
+
+    def h(req):
+        seen.append(req)
+        return httpx.Response(200, json=[{"user_id": "u1", "started_at": "2026-12-11T02:37:00+00:00"},
+                                         {"user_id": "u1", "started_at": "2026-12-10T13:37:00+00:00"},
+                                         {"user_id": "u2", "started_at": "2026-12-10T08:00:00.123456+00:00"}])
+
+    from automation.db import PostgrestStore
+    store = PostgrestStore("https://p.supabase.co", "k", httpx.Client(transport=httpx.MockTransport(h)))
+    got = store.last_runs(NOW - timedelta(hours=48))
+    assert got == {"u1": datetime(2026, 12, 11, 2, 37, tzinfo=UTC),
+                   "u2": datetime(2026, 12, 10, 8, 0, 0, 123456, tzinfo=UTC)}
+    assert len(seen) == 1 and seen[0].url.path == "/rest/v1/automation_runs"
+    params = seen[0].url.params
+    assert params["status"] == "in.(success,partial,skipped)" and params["order"] == "started_at.desc"
+    assert params["started_at"] == "gte.2026-12-09T08:00:00+00:00" and params["select"] == "user_id,started_at"
 
 
 def test_scheduled_run_happens_inside_hours_and_manual_ignores_hours():

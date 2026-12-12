@@ -100,9 +100,11 @@ function safeChar(code: number, fallback: string): string {
 
 const MATCH_ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
 
-/** Matching text: tags -> " ", only the 6 entities of engine.py decoded, lowercased, whitespace collapsed. */
+/** Matching text: NFKC first (math-bold "𝗝𝗮𝘃𝗮" -> "Java", engine.py `clean_text`), tags -> " ", only the 6 entities of
+ * engine.py decoded, lowercased, whitespace collapsed. */
 export function cleanText(s: string): string {
   return s
+    .normalize('NFKC')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (m) => MATCH_ENTITIES[m])
     .toLowerCase()
@@ -110,11 +112,16 @@ export function cleanText(s: string): string {
     .trim();
 }
 
-/** T = lowercase(title \n description \n tags \n required_skills), HTML stripped, whitespace collapsed. */
+/** T = lowercase(NFKC(title \n description \n tags \n required_skills)), HTML stripped, whitespace collapsed. */
 export function jobText(job: MatchJob): string {
   return cleanText(
     [job.title ?? '', job.description ?? '', (job.tags ?? []).join(' '), (job.required_skills ?? []).join(' ')].join('\n'),
   );
+}
+
+/** Lowercase title for the role rules: NFKC + lowercase (engine.py `title_text`). */
+export function titleText(job: MatchJob): string {
+  return (job.title ?? '').normalize('NFKC').toLowerCase();
 }
 
 const reCache = new Map<string, RegExp>();
@@ -300,8 +307,22 @@ function remoteComp(c: Ctx): ComponentResult {
   return comp(20, `${M} is not one of your work modes`);
 }
 
+/** First rules[key] keyword hit in the lowercase title that no target role contains (engine.py `_role_mismatch`). */
+export function roleMismatch(title: string, prefs: MatchPrefs, rules: Rules, key: 'role_mismatch_keywords' | 'seniority_keywords'): string | null {
+  const targets = lowerList(prefs.target_roles);
+  return rules[key].find((k) => hasKeyword(title, k) && !targets.some((r) => hasKeyword(r, k))) ?? null;
+}
+
 function roleComp(c: Ctx): ComponentResult {
-  const title = (c.job.title ?? '').toLowerCase();
+  const title = titleText(c.job);
+  const off = roleMismatch(title, c.prefs, c.rules, 'role_mismatch_keywords');
+  if (off) return comp(0, `Title is a "${off}" role, not one of your target roles`);
+  const cand = c.profile.years_experience ?? null;
+  const senior = roleMismatch(title, c.prefs, c.rules, 'seniority_keywords');
+  const need = c.rules.seniority_min_years;
+  if (senior && cand !== null && cand < need) {
+    return comp(20, `"${senior.charAt(0).toUpperCase() + senior.slice(1)}" title usually needs ${need}+ years; you have ${cand}`);
+  }
   if (lowerList(c.prefs.target_roles).some((r) => title.includes(r))) return comp(100, 'Title matches a target role');
   if (anyKeyword(title, c.rules.role_words) && c.matched.length > 0) return comp(60, 'Developer/engineer role with overlapping skills');
   return comp(30, 'Title does not match your target roles');
@@ -387,6 +408,7 @@ function computeFlags(c: Ctx): string[] {
   if (anyKeyword(c.text, c.rules.short_notice_patterns)) flags.push('short_notice');
   if (anyKeyword(c.text, c.rules.scam_keywords)) flags.push('scam_signal');
   if (c.e.payroll_type === 'contractor') flags.push('contractor');
+  if (roleMismatch(titleText(c.job), c.prefs, c.rules, 'role_mismatch_keywords')) flags.push('role_mismatch');
   return flags.sort();
 }
 
@@ -398,6 +420,7 @@ export const FLAG_LABELS: Record<string, string> = {
   short_notice: 'Asks for immediate / short-notice joiners',
   scam_signal: 'Mentions fees or deposits (possible scam)',
   contractor: 'Contractor engagement (no employee benefits)',
+  role_mismatch: 'Not a developer role you target (score capped at Low)',
 };
 
 function reasons(c: Ctx, components: Record<ComponentKey, ComponentResult>, flags: string[]) {
@@ -430,8 +453,10 @@ export function scoreJob(job: MatchJob, profile: MatchProfile, prefs: MatchPrefs
   const missing = [...J].filter((s) => !C.has(s)).sort();
   const ctx: Ctx = { job, e, text, profile, prefs, rules, J, C, matched };
   const components = Object.fromEntries(COMPONENT_KEYS.map((k) => [k, COMPONENT_FNS[k](ctx)])) as Record<ComponentKey, ComponentResult>;
-  const score = weightedScore(components, effectiveWeights(prefs, rules), rules);
   const flags = computeFlags(ctx);
+  const raw = weightedScore(components, effectiveWeights(prefs, rules), rules);
+  // e.g. "Manager, Software Engineering": never above Low, whatever the skills (engine.py match())
+  const score = flags.includes('role_mismatch') ? Math.min(raw, rules.role_mismatch_max_score) : raw;
   const ineligible = flags.some((f) => INELIGIBLE_FLAGS.includes(f));
   const r = reasons(ctx, components, flags);
   return {

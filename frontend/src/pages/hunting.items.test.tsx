@@ -34,6 +34,44 @@ describe('Preferences run hours (IST)', () => {
   });
 });
 
+describe('Preferences SmartRecruiters / Workable boards (0006)', () => {
+  it('defaults to empty boards with both sources enabled, and validates slugs', () => {
+    expect(DEFAULT_PREFS.smartrecruiters_boards).toEqual([]);
+    expect(DEFAULT_PREFS.workable_boards).toEqual([]);
+    expect(DEFAULT_PREFS.enabled_sources).toEqual(expect.arrayContaining(['smartrecruiters', 'workable']));
+    expect(validatePrefs({ ...DEFAULT_PREFS, smartrecruiters_boards: ['BoschGroup'], workable_boards: ['weekday-1'] })).toBeNull();
+    expect(validatePrefs({ ...DEFAULT_PREFS, smartrecruiters_boards: ['bad id!'] })).toMatch(/bad id!/);
+    expect(validatePrefs({ ...DEFAULT_PREFS, workable_boards: ['a/b'] })).toMatch(/slug/);
+  });
+
+  it('fills defaults for demo state saved before the board columns existed', async () => {
+    const api = new MockApi();
+    const old: Partial<typeof DEFAULT_PREFS> = { ...DEFAULT_PREFS, target_roles: ['old'] };
+    delete old.smartrecruiters_boards;
+    delete old.workable_boards;
+    await api.savePreferences(old as typeof DEFAULT_PREFS);
+    const got = await api.getPreferences();
+    expect(got?.target_roles).toEqual(['old']);
+    expect([got?.smartrecruiters_boards, got?.workable_boards]).toEqual([[], []]);
+  });
+
+  it('adds boards like the other ATS fields and saves them in mock mode', async () => {
+    const { api } = await renderApp('/preferences');
+    const sr = await screen.findByLabelText('SmartRecruiters boards');
+    await userEvent.type(sr, 'BoschGroup{Enter}');
+    await userEvent.type(screen.getByLabelText('Workable boards'), 'weekday-1{Enter}');
+    expect(screen.getByRole('button', { name: 'Remove weekday-1' })).toBeInTheDocument();
+    const sources = screen.getByRole('group', { name: /Enabled sources/ });
+    expect(within(sources).getByLabelText('SmartRecruiters')).toBeChecked();
+    expect(within(sources).getByLabelText('Workable')).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Save preferences' }));
+    await waitFor(async () => {
+      const p = await api.getPreferences();
+      expect([p?.smartrecruiters_boards, p?.workable_boards]).toEqual([['BoschGroup'], ['weekday-1']]);
+    });
+  });
+});
+
 describe('Usage history (14 days)', () => {
   it('fills a fixed window with zeros and sums per day', () => {
     const now = new Date(2026, 11, 12, 12);

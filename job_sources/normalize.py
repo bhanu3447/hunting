@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import re
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -27,12 +28,35 @@ _TITLE_REGION_REMOTE = re.compile(rf"\b{_REGION}\s*[-\u2013|/,()]*\s*(?i:remote)
 
 @dataclass
 class SourceConfig:
-    """Per-run settings for one adapter. `boards` = slugs for Greenhouse/Lever/Ashby.
-    Adapters append non-fatal per-board errors to `errors`."""
+    """Per-run settings for one adapter. `boards` = board slugs (Greenhouse/Lever/Ashby/SmartRecruiters/Workable).
+    `keep` = relevance test (pipeline prefilter; None = every job counts). `max_jobs` is a safety limit on RELEVANT
+    jobs only (see `cap`). Adapters append non-fatal per-board errors to `errors` and set `truncated` when they did
+    not return the whole listing (relevant cap hit or pages left unread): expiry must then skip that source."""
 
     boards: list[str] = field(default_factory=list)
     max_jobs: int = 200
     errors: list[str] = field(default_factory=list)
+    keep: Callable[[Job], bool] | None = None
+    truncated: bool = False
+
+    def relevant(self, job: Job) -> bool:
+        return self.keep is None or self.keep(job)
+
+
+def cap(jobs: list[Job], config: SourceConfig) -> list[Job]:
+    """Prefilter BEFORE the cap (2026-12-12): jobs failing `config.keep` are returned as well (they still prove the
+    listing is live, so their stored rows get re-verified) but never count toward `max_jobs`; relevant jobs past
+    `max_jobs` are dropped (input order kept) and `config.truncated` is set."""
+    out: list[Job] = []
+    seen = 0
+    for job in jobs:
+        if config.relevant(job):
+            seen += 1
+            if seen > config.max_jobs:
+                config.truncated = True
+                continue
+        out.append(job)
+    return out
 
 
 def norm(value: str | None) -> str:

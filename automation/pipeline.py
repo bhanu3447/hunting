@@ -11,13 +11,13 @@ from typing import Any
 
 from automation.log import JsonLogger
 from automation.phase3 import RunContext, audit, postprocess, verify_limit
-from automation.schedule import is_due, request_kind
+from automation.schedule import is_due, request_kind, should_run
 from automation.verify_requests import process_verify_requests
 from job_sources import BOARD_SOURCES, SOURCES
 from job_sources.http import HttpClient, SourceError
 from job_sources.models import Job
 from job_sources.normalize import SourceConfig
-from matching.engine import any_hit, load_rules, match
+from matching.engine import any_hit, load_rules, match, title_text
 
 PREFILTER_WORDS = ["java", "spring"]
 
@@ -35,15 +35,18 @@ class Options:
 
 def prefilter(job: Job, prefs: dict) -> bool:
     """Keep a job when its title contains a target role (substring, case-insensitive) or the
-    title/tags mention java/spring (keyword hit)."""
-    title = job.title.lower()
+    title/tags mention java/spring (keyword hit). Title/tags NFKC-normalised like the match text."""
+    title = title_text({"title": job.title})
     if any(r.strip() and r.strip().lower() in title for r in prefs.get("target_roles") or []):
         return True
-    return any_hit(f"{title} {' '.join(job.tags).lower()}", PREFILTER_WORDS)
+    return any_hit(title_text({"title": f"{title} {' '.join(job.tags)}"}), PREFILTER_WORDS)
 
 
 def collect(http: HttpClient, prefs: dict, max_jobs: int, log: JsonLogger) -> tuple[list[Job], dict, int]:
-    """Fetch every enabled source; one failing source never stops the others.
+    """Fetch every enabled source; one failing source never stops the others. The prefilter runs inside the
+    adapters BEFORE the per-source cap (`SourceConfig.keep`, `normalize.cap`), so `max_jobs` only limits relevant
+    jobs; irrelevant listed jobs come back too (they re-verify stored rows). Per-source stats: fetched, relevant,
+    truncated (listing not fully read -> phase3 skips expiry for it), new, errors.
     Returns (jobs, per-source stats, number of sources that failed completely)."""
     jobs: list[Job] = []
     stats: dict[str, dict[str, Any]] = {}
@@ -55,11 +58,14 @@ def collect(http: HttpClient, prefs: dict, max_jobs: int, log: JsonLogger) -> tu
         boards = list(prefs.get(BOARD_SOURCES[name]) or []) if name in BOARD_SOURCES else []
         if name in BOARD_SOURCES and not boards:
             continue  # nothing configured for this ATS
-        config = SourceConfig(boards=boards, max_jobs=max_jobs)
+        config = SourceConfig(boards=boards, max_jobs=max_jobs, keep=lambda j: prefilter(j, prefs))
         try:
             found = module.fetch(http, config)
-            stats[name] = {"fetched": len(found), "new": 0, "errors": config.errors}
+            stats[name] = {"fetched": len(found), "relevant": sum(1 for j in found if config.relevant(j)),
+                           "truncated": config.truncated, "new": 0, "errors": config.errors}
             jobs.extend(found)
+            if config.truncated:
+                log.info("source_truncated", source=name, max_jobs=max_jobs)
         except (SourceError, ValueError) as exc:
             failed += 1
             stats[name] = {"fetched": 0, "new": 0, "errors": [*config.errors, str(exc)]}
@@ -154,6 +160,29 @@ def _run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogg
     return {"user_id": user_id, "run_id": run_id, "status": status, "stats": stats, "phase3": phase3}
 
 
+CATCH_UP_LOOKBACK = timedelta(hours=48)  # covers "yesterday's last run hour" from any time today
+
+
+def _last_runs(store, users: list[dict], pending: dict, now: datetime, log: JsonLogger) -> dict[str, datetime]:
+    """One automation_runs query, only when some user is not already due by request/hour. A failing query only
+    disables catch-up for this run (the hour gate still works)."""
+    if all(u["user_id"] in pending or is_due(u, now) for u in users):
+        return {}
+    try:
+        return store.last_runs(now - CATCH_UP_LOOKBACK)
+    except Exception as exc:
+        log.warning("last_runs_failed", error=f"{type(exc).__name__}: {exc}")
+        return {u["user_id"]: now for u in users}  # treat as "ran just now" -> no catch-up
+
+
+def _scheduled_users(store, users: list[dict], pending: dict, now: datetime, log: JsonLogger) -> list[dict]:
+    last = _last_runs(store, users, pending, now, log)
+    due = [u for u in users if should_run(u, now, last.get(u["user_id"]), u["user_id"] in pending)]
+    caught_up = [u["user_id"] for u in due if u["user_id"] not in pending and not is_due(u, now)]
+    log.info("schedule_filter", users=len(users), due=len(due), catch_up=len(caught_up))
+    return due
+
+
 def run(store, http: HttpClient, opts: Options, log: JsonLogger) -> dict:
     pending: dict[str, list[str]] = {}
     verify_reqs: list[dict] = []
@@ -167,9 +196,7 @@ def run(store, http: HttpClient, opts: Options, log: JsonLogger) -> dict:
     if opts.requests_only:
         users = [u for u in users if u["user_id"] in pending]
     elif opts.respect_hours and opts.trigger == "schedule":
-        due = [u for u in users if u["user_id"] in pending or is_due(u, opts.now)]
-        log.info("schedule_filter", users=len(users), due=len(due))
-        users = due
+        users = _scheduled_users(store, users, pending, opts.now, log)
     results = []
     for prefs in users:
         trigger = "request" if opts.requests_only else opts.trigger

@@ -538,8 +538,8 @@
         "min_experience": 8.0,
         "max_experience": null
       },
-      "score": 71,
-      "category": "good",
+      "score": 67,
+      "category": "partial",
       "ineligible": true,
       "flags": [
         "experience_gap"
@@ -554,7 +554,7 @@
         "skills": 100.0,
         "experience": 0.0,
         "remote": 100,
-        "role": 60,
+        "role": 20,
         "employment": 100,
         "benefits": 50,
         "salary": 50
@@ -1479,6 +1479,749 @@
         "role": 100,
         "employment": 100,
         "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "role_mismatch_manager_capped",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Manager, Software Engineering (Payments)",
+      "description": "Remote, India. Full-time. Lead a team building Java, Spring Boot, Kafka microservices.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Java Developer",
+        "Software Engineer",
+        "Backend Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "eligible",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": null,
+        "max_experience": null
+      },
+      "score": 49,
+      "category": "low",
+      "ineligible": false,
+      "flags": [
+        "role_mismatch"
+      ],
+      "matched_skills": [
+        "java",
+        "kafka",
+        "microservices",
+        "spring",
+        "spring boot"
+      ],
+      "missing_skills": [],
+      "components": {
+        "skills": 100.0,
+        "experience": 50,
+        "remote": 100,
+        "role": 0,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "role_mismatch_data_engineer",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Senior Data Engineer",
+      "description": "Remote. Java, Kafka, SQL, Python pipelines. 4+ years. Full-time.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Java Developer",
+        "Backend Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "unknown",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": 4.0,
+        "max_experience": null
+      },
+      "score": 49,
+      "category": "low",
+      "ineligible": false,
+      "flags": [
+        "role_mismatch"
+      ],
+      "matched_skills": [
+        "java",
+        "kafka",
+        "sql"
+      ],
+      "missing_skills": [
+        "python"
+      ],
+      "components": {
+        "skills": 75.0,
+        "experience": 75.0,
+        "remote": 80,
+        "role": 0,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "role_mismatch_mobile_android",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Senior Android Software Engineer",
+      "description": "Remote. Kotlin, Java, REST. Full-time.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Software Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "unknown",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": null,
+        "max_experience": null
+      },
+      "score": 49,
+      "category": "low",
+      "ineligible": false,
+      "flags": [
+        "role_mismatch"
+      ],
+      "matched_skills": [
+        "java",
+        "rest"
+      ],
+      "missing_skills": [
+        "kotlin"
+      ],
+      "components": {
+        "skills": 66.66666666666667,
+        "experience": 50,
+        "remote": 80,
+        "role": 0,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "role_mismatch_skipped_when_target_role_has_keyword",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Data Engineer (Java)",
+      "description": "Remote. Java, Kafka, SQL. 3-5 years. Full-time.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Data Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "unknown",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": 3.0,
+        "max_experience": 5.0
+      },
+      "score": 92,
+      "category": "excellent",
+      "ineligible": false,
+      "flags": [],
+      "matched_skills": [
+        "java",
+        "kafka",
+        "sql"
+      ],
+      "missing_skills": [],
+      "components": {
+        "skills": 100.0,
+        "experience": 100,
+        "remote": 80,
+        "role": 100,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "seniority_staff_without_years",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Staff Software Engineer",
+      "description": "Remote. Java, Spring Boot, microservices. Full-time.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Java Developer",
+        "Software Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "unknown",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": null,
+        "max_experience": null
+      },
+      "score": 74,
+      "category": "good",
+      "ineligible": false,
+      "flags": [],
+      "matched_skills": [
+        "java",
+        "microservices",
+        "spring",
+        "spring boot"
+      ],
+      "missing_skills": [],
+      "components": {
+        "skills": 100.0,
+        "experience": 50,
+        "remote": 80,
+        "role": 20,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "seniority_unknown_years_not_negative",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Lead Java Developer",
+      "description": "Remote. Java, Spring Boot. Full-time.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": null,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Java Developer",
+        "Backend Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "unknown",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": null,
+        "max_experience": null
+      },
+      "score": 82,
+      "category": "good",
+      "ineligible": false,
+      "flags": [],
+      "matched_skills": [
+        "java",
+        "spring",
+        "spring boot"
+      ],
+      "missing_skills": [],
+      "components": {
+        "skills": 100.0,
+        "experience": 50,
+        "remote": 80,
+        "role": 100,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "java_backend_titles_keep_full_role_score",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Software Engineer (Java) - Backend Spring Boot",
+      "description": "Remote, India. Java, Spring Boot, REST, SQL. 2-5 years. Full-time.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Java Developer",
+        "Software Engineer",
+        "Spring Boot Developer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "eligible",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": 2.0,
+        "max_experience": 5.0
+      },
+      "score": 95,
+      "category": "excellent",
+      "ineligible": false,
+      "flags": [],
+      "matched_skills": [
+        "java",
+        "rest",
+        "spring",
+        "spring boot",
+        "sql"
+      ],
+      "missing_skills": [],
+      "components": {
+        "skills": 100.0,
+        "experience": 100,
+        "remote": 100,
+        "role": 100,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "unicode_math_bold_nfkc",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "𝗝𝗮𝘃𝗮 Developer",
+      "description": "𝗥𝗲𝗺𝗼𝘁𝗲, India. 𝗝𝗮𝘃𝗮, 𝘚𝘱𝘳𝘪𝘯𝘨 𝘉𝘰𝘰𝘵, Ｋａｆｋａ. 𝟯-𝟱 years. 𝗦𝗮𝗹𝗮𝗿𝘆: health insurance. Full-time.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Java Developer",
+        "Backend Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "eligible",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": 3.0,
+        "max_experience": 5.0
+      },
+      "score": 96,
+      "category": "excellent",
+      "ineligible": false,
+      "flags": [],
+      "matched_skills": [
+        "java",
+        "kafka",
+        "spring",
+        "spring boot"
+      ],
+      "missing_skills": [],
+      "components": {
+        "skills": 100.0,
+        "experience": 100,
+        "remote": 100,
+        "role": 100,
+        "employment": 100,
+        "benefits": 70,
         "salary": 50
       }
     }

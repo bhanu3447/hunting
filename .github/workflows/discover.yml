@@ -1,12 +1,14 @@
 name: Discover jobs
 
-# Hourly at :30 UTC = :00 IST. Each user's job_preferences.run_hours_ist (default 08, 13, 19 IST) decides whether
-# that hour is a run for them; other hours exit in seconds without fetching anything (public repo: Actions minutes
-# are free, and the pip cache keeps an idle run to ~30 s). Manual dispatch and run-now requests ignore the hours.
-# GitHub may delay or drop scheduled runs under load; do not rely on exact times.
+# Hourly at :37 UTC = :07 IST (odd minute: GitHub throttles :00/:30 crons the most; a delay of up to ~50 min
+# still lands in the same IST hour). Each user's job_preferences.run_hours_ist (default 08, 13, 19 IST) decides
+# whether that hour is a run for them; other hours skip discovery in seconds (public repo: Actions minutes are free).
+# Every run also handles pending run-now requests (pipeline.run includes users with a pending request, any hour)
+# and then drains the generation_requests queue (job "generate" = generate.yml), so one surviving cron covers discovery
+# and both queues. GitHub may delay or drop scheduled runs (2026-12-12: 1 of ~21 hourly crons fired); idempotent.
 on:
   schedule:
-    - cron: "30 * * * *"
+    - cron: "37 * * * *"
   workflow_dispatch:
     inputs:
       trigger:
@@ -18,14 +20,14 @@ on:
 permissions:
   contents: read
 
-# Shared with requests.yml so two runs never write to Supabase at once.
-concurrency:
-  group: discover
-  cancel-in-progress: false
-
 jobs:
   discover:
     runs-on: ubuntu-latest
+    # Job-level (shared with requests.yml) so two discovery runs never write to Supabase at once; queued, not
+    # cancelled. Job-level so the follow-up generate job does not hold this group.
+    concurrency:
+      group: discover
+      cancel-in-progress: false
     timeout-minutes: 20
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -67,3 +69,10 @@ jobs:
       - if: steps.guard.outputs.ok == 'true'
         name: Run discovery
         run: python -m automation.run --trigger "$HUNT_TRIGGER"
+
+  # Drain generation_requests (incl. ones auto-queued above for new Excellent jobs) even if discovery failed.
+  generate:
+    needs: discover
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/generate.yml
+    secrets: inherit

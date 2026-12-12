@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  categoryFor, cleanText, COMPONENT_KEYS, enrich, hasKeyword, jobText, normalizeSkill, parseExperience, scoreJob, weightedScore,
+  categoryFor, cleanText, COMPONENT_KEYS, enrich, hasKeyword, jobText, normalizeSkill, parseExperience, scoreJob, titleText, weightedScore,
   type ComponentResult, type ComponentKey,
 } from './match';
 
@@ -34,6 +34,17 @@ describe('text', () => {
   });
   it('joins title, description, tags and required skills', () => {
     expect(jobText({ title: 'Dev', description: 'X', tags: ['a', 'b'], required_skills: ['Kafka'] })).toBe('dev x a b kafka');
+  });
+  it('NFKC-folds math-bold/italic and fullwidth text like engine.py (test_job_text_nfkc_folds_math_bold_and_fullwidth)', () => {
+    const boldJava = '\u{1d5dd}\u{1d5ee}\u{1d603}\u{1d5ee}';
+    const boldSalary = '\u{1d5e6}\u{1d5ee}\u{1d5f9}\u{1d5ee}\u{1d5ff}\u{1d606}';
+    expect(jobText({ title: `${boldJava} Dev`, description: `${boldSalary}: \uff2b\uff41\uff46\uff4b\uff41, \u{1d7f0}+ years` })).toBe('java dev salary: kafka, 4+ years');
+    const e = enrich({ title: 'Dev', description: `${boldJava}. \u{1d7ef}-\u{1d7f1} yrs. \u{1d5e5}emote` });
+    expect([e.min_experience, e.max_experience, e.remote_status]).toEqual([3, 5, 'remote']);
+    expect(titleText({ title: `Senior ${boldJava} Developer` })).toBe('senior java developer');
+    const r = scoreJob({ title: `${boldJava} Developer`, description: 'Remote.' }, { skills: ['Java'] }, { target_roles: ['Java Developer'], work_modes: ['remote'], employment_types: ['full_time'] });
+    expect(r.breakdown.components.role.score).toBe(100);
+    expect(r.breakdown.matched_skills).toEqual(['java']);
   });
 });
 
@@ -112,5 +123,38 @@ describe('scoring', () => {
     const r2 = scoreJob({ title: 'Java Developer', description: 'Remote. Immediate joiners. 3 years.' }, PROFILE, PREFS);
     expect(r2.breakdown.flags).toEqual(['short_notice']);
     expect(r2.ineligible).toBe(false);
+  });
+});
+
+describe('role rule (role_mismatch_keywords + seniority_keywords, KB §4)', () => {
+  const prefs = { target_roles: ['Java Developer', 'Software Engineer', 'Backend Engineer', 'Spring Boot Developer'] };
+  const prof = { years_experience: 3.5, skills: ['Java', 'Spring Boot', 'Kafka'] };
+  it.each([
+    ['Manager, Software Engineering', 'manager'],
+    ['Senior Data Engineer', 'data engineer'],
+    ['QA Automation Engineer', 'qa'],
+    ['Senior Android Software Engineer', 'android'],
+    ['Java Developer', null],
+    ['Software Engineer (Java)', null],
+    ['Spring Boot Developer', null],
+    ['Software Engineer, Data Platform', null],
+  ])('%s', (title, kw) => {
+    const r = scoreJob({ title, description: 'Remote. Java, Spring Boot, Kafka. Full-time.' }, prof, prefs);
+    expect(r.breakdown.flags.includes('role_mismatch')).toBe(kw !== null);
+    expect(r.breakdown.components.role.score).toBe(kw ? 0 : 100);
+    if (kw) {
+      expect(r.score).toBeLessThanOrEqual(49);
+      expect(r.category).toBe('low');
+      expect(r.ineligible).toBe(false);
+      expect(r.breakdown.reasons_avoid).toContain(`Title is a "${kw}" role, not one of your target roles`);
+    }
+  });
+  it('seniority: only when years are known and below the threshold', () => {
+    const job = { title: 'Staff Software Engineer' };
+    expect(scoreJob(job, { years_experience: 3.5 }, prefs).breakdown.components.role.score).toBe(20);
+    expect(scoreJob(job, { years_experience: 7 }, prefs).breakdown.components.role.score).toBe(100);
+    const unknown = scoreJob(job, { years_experience: null }, prefs);
+    expect(unknown.breakdown.components.role.score).toBe(100);
+    expect(unknown.breakdown.flags).toEqual([]);
   });
 });

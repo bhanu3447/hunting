@@ -5,7 +5,7 @@ from typing import Any
 
 from job_sources.http import HttpClient
 from job_sources.models import Job
-from job_sources.normalize import SourceConfig, make_job, positive
+from job_sources.normalize import SourceConfig, cap, make_job, positive
 from job_sources.text import html_to_text
 
 NAME = "remoteok"
@@ -37,4 +37,4 @@ def parse(payload: Any) -> list[Job]:
 
 
 def fetch(client: HttpClient, config: SourceConfig) -> list[Job]:
-    return parse(client.get_json(URL))[: config.max_jobs]
+    return cap(parse(client.get_json(URL)), config)

@@ -1,11 +1,12 @@
 name: Email tracking
 
-# Optional (brief §17): read-only IMAP scan of recent recruiter/ATS mail. 08:30 IST = 03:00 UTC.
+# Optional (brief §17): read-only IMAP scan of recent recruiter/ATS mail. 08:41 IST = 03:11 UTC (odd minute:
+# GitHub throttles :00 crons the most).
 # Needs secrets HUNT_IMAP_HOST, HUNT_IMAP_USER, HUNT_IMAP_APP_PASSWORD (e.g. Gmail App Password),
 # HUNT_IMAP_USER_ID (Supabase user id) + SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY. Skips with a notice otherwise.
 on:
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "11 3 * * *"
   workflow_dispatch:
     inputs:
       days:

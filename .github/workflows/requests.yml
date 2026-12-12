@@ -1,24 +1,23 @@
 name: Process run-now requests
 
-# Polls the automation_requests queue (inserted by the UI "Run now" button).
-# Public repos get unlimited free Actions minutes, so a 15-min poll costs nothing.
-# GitHub may delay or skip scheduled runs (shortest interval is 5 min, often later).
+# Polls the automation_requests queue (inserted by the UI "Run now" button), then drains generation_requests.
+# Odd minutes :07/:22/:52 (GitHub throttles :00/:30 the most); discover.yml at :37 covers the 4th slot. Public repos
+# get free Actions minutes. GitHub may delay or drop scheduled runs (2026-12-12: 1 of ~127 */15 crons fired).
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,22,52 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Same group as discover.yml: never two writers at once; queued, not cancelled.
-concurrency:
-  group: discover
-  cancel-in-progress: false
-
 jobs:
   requests:
     runs-on: ubuntu-latest
+    # Same group as discover.yml's discover job: never two writers at once; queued, not cancelled.
+    concurrency:
+      group: discover
+      cancel-in-progress: false
     timeout-minutes: 10
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -46,3 +45,10 @@ jobs:
       - if: steps.guard.outputs.ok == 'true'
         name: Process pending requests
         run: python -m automation.run --trigger request --requests-only
+
+  # A run-now request may auto-queue drafts for new Excellent jobs: drain the queue right after.
+  generate:
+    needs: requests
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/generate.yml
+    secrets: inherit

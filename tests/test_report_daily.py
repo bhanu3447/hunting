@@ -22,14 +22,14 @@ def test_daily_report_shape_and_values():
     go(store)
     report = store.daily_reports[(DEMO_USER, "2026-12-11")]["summary"]
     assert set(report) == SHAPE
-    assert report["new_jobs"] == 11 and report["awaiting_approval"] == 1
+    assert report["new_jobs"] == 13 and report["awaiting_approval"] == 1
     assert report["verified_companies"] == sum(1 for c in store.companies.values() if c["status"] == "verified")
     assert report["top_jobs"] and set(report["top_jobs"][0]) == {"id", "title", "company", "score"}
     scores = [t["score"] for t in report["top_jobs"]]
     assert scores == sorted(scores, reverse=True) and len(scores) <= 5
     assert report["sources"]["remoteok"]["runs"] == 1 and report["errors"] == []
     summary = next(n for n in store.notifications if n["kind"] == "daily_summary")
-    assert summary["dedup_key"] == "daily_summary:2026-12-11" and "11 new job(s)" in summary["body"]
+    assert summary["dedup_key"] == "daily_summary:2026-12-11" and "13 new job(s)" in summary["body"]
 
 
 def test_daily_report_accumulates_within_ist_day_and_resets():
@@ -38,7 +38,7 @@ def test_daily_report_accumulates_within_ist_day_and_resets():
     go(store, now=NOW + timedelta(hours=5), http=http_with({"api.lever.co"}, []))
     report = store.daily_reports[(DEMO_USER, "2026-12-11")]["summary"]
     assert report["sources"]["remoteok"]["runs"] == 2 and report["sources"]["lever"]["errors"] >= 1
-    assert report["new_jobs"] == 11 and any(e.startswith("lever:") for e in report["errors"])
+    assert report["new_jobs"] == 13 and any(e.startswith("lever:") for e in report["errors"])
     go(store, now=datetime(2026, 12, 11, 19, 0, tzinfo=UTC))  # 00:30 IST next day
     nxt = store.daily_reports[(DEMO_USER, "2026-12-12")]["summary"]
     assert nxt["new_jobs"] == 0 and nxt["sources"]["remoteok"]["runs"] == 1

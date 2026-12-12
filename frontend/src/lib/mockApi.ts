@@ -6,6 +6,7 @@ import type {
   Application, ApplicationInput, AutomationRun, Job, JobMatch, JobWithMatch, NewJob, Preferences, Profile, Resume, Session,
   StatusHistory,
 } from './types';
+import { DEFAULT_PREFS } from './types';
 import { validateResume } from './upload';
 
 const KEY = 'hunting.mock.v1';
@@ -150,7 +151,8 @@ export class MockApi implements DataApi {
     this.update((s) => void (s.profile = p));
   }
   async getPreferences(): Promise<Preferences | null> {
-    return this.load().prefs;
+    // Demo state saved before a column existed (e.g. 0006 board fields) gets the defaults for it.
+    return { ...DEFAULT_PREFS, ...this.load().prefs };
   }
   async savePreferences(p: Preferences): Promise<void> {
     this.update((s) => void (s.prefs = p));

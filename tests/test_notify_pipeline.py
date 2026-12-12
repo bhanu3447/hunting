@@ -6,7 +6,8 @@ import httpx
 from automation import notify
 from automation.db import MemoryStore, PostgrestStore
 from automation.mock import DEMO_USER, demo_store
-from automation.phase3 import ok_sources
+from automation.phase3 import expiry_skipped, ok_sources
+from job_sources.http import HttpClient
 
 from .test_pipeline import NOW, go, http_with
 
@@ -19,7 +20,7 @@ def test_first_run_companies_notifications_audit():
     store = demo_store()
     summary, _ = go(store)
     res = summary["results"][0]
-    assert res["phase3"]["errors"] == [] and res["phase3"]["companies"]["seen"] == 7
+    assert res["phase3"]["errors"] == [] and res["phase3"]["companies"]["seen"] == 8
     statuses = {c["name"]: c["status"] for c in store.companies.values()}
     assert statuses["GitLab"] == "verified" and "potential_risk" not in statuses.values()
     gitlab = next(c for c in store.companies.values() if c["name"] == "GitLab")
@@ -77,7 +78,34 @@ def test_jobs_still_listed_never_expire():
 
 def test_expiry_only_for_clean_sources_with_jobs():
     assert ok_sources({"a": {"errors": [], "fetched": 3}, "b": {"errors": ["x"], "fetched": 2},
-                       "c": {"errors": [], "fetched": 0}}) == ["a"]
+                       "c": {"errors": [], "fetched": 0}, "d": {"errors": [], "fetched": 9, "truncated": True},
+                       "e": {"errors": [], "fetched": 9, "truncated": False}}) == ["a", "e"]
+    assert expiry_skipped({"a": {"truncated": False}, "d": {"truncated": True}, "x": {}}) == ["d"]
+
+
+def _truncated_run(store, now, max_jobs):
+    """One Workable board with 5 Java jobs; max_jobs < 5 truncates the fetch."""
+    jobs = [{"title": f"Java Developer {i}", "shortcode": f"J{i}", "published_on": f"2026-12-0{i + 1}",
+             "city": "Pune", "country": "India"} for i in range(5)]
+    http = HttpClient(transport=httpx.MockTransport(lambda r: httpx.Response(200, json={"name": "Big", "jobs": jobs})),
+                      sleep=lambda s: None)
+    return go(store, http=http, now=now, max_jobs_per_source=max_jobs)
+
+
+def test_truncated_fetch_skips_expiry_and_reports_it():
+    """Jobs outside the cap were wrongly expired: a capped source can no longer prove a job disappeared."""
+    store = demo_store()
+    store.users[0].update(enabled_sources=["workable"], workable_boards=["big"])
+    _truncated_run(store, NOW, 10)  # complete fetch: all 5 stored
+    assert len(store.jobs) == 5
+    summary, log = _truncated_run(store, NOW + timedelta(days=5), 2)  # only the 2 newest are returned now
+    phase3 = summary["results"][0]["phase3"]
+    assert phase3["expiry_skipped"] == ["workable"] and phase3["expired"] == 0
+    assert not any(j.get("is_expired") for j in store.jobs.values())
+    assert '"event": "expiry_skipped"' in log
+    summary, _ = _truncated_run(store, NOW + timedelta(days=10), 10)  # complete fetch again: expiry back on
+    assert summary["results"][0]["phase3"]["expiry_skipped"] == []
+    assert not any(j.get("is_expired") for j in store.jobs.values())  # all 5 listed again -> touched
 
 
 def test_expiry_in_pipeline_marks_missing_jobs():
@@ -147,7 +175,7 @@ def test_phase3_errors_are_soft():
     store.add_audit = broken
     summary, log = go(store)
     res = summary["results"][0]
-    assert res["status"] == "success" and len(store.jobs) == 11
+    assert res["status"] == "success" and len(store.jobs) == 13
     assert res["phase3"]["errors"][0].startswith("companies: RuntimeError")
     assert '"event": "audit_failed"' in log and '"event": "phase3_step_failed"' in log
 

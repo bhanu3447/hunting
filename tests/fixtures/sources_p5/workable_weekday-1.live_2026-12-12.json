@@ -1,0 +1,96 @@
+{
+ "name": "Weekday AI",
+ "description": "<p>At Weekday (backed by YC; also Product Hunt #1 product of the day), we are building the next frontier in hiring. We have built the largest database of white collar talent in India and have built outreach tools on top of it to generate highest response rates. </p>",
+ "jobs": [
+  {
+   "title": "Backend Engineer",
+   "shortcode": "649CCB017F",
+   "code": "",
+   "employment_type": "Full-time",
+   "telecommuting": false,
+   "department": "Weekday's Client via platform",
+   "url": "https://apply.workable.com/j/649CCB017F",
+   "shortlink": "https://apply.workable.com/j/649CCB017F",
+   "application_url": "https://apply.workable.com/j/649CCB017F/apply",
+   "published_on": "2026-12-11",
+   "created_at": "2026-12-11",
+   "country": "India",
+   "city": "Bengaluru",
+   "state": "Karnataka",
+   "education": "",
+   "experience": "Associate",
+   "function": "",
+   "industry": "",
+   "locations": [
+    {
+     "country": "India",
+     "countryCode": "IN",
+     "city": "Bengaluru",
+     "region": "Karnataka",
+     "hidden": false
+    }
+   ],
+   "description": "<p>𝗧𝗵𝗶𝘀 𝗿𝗼𝗹𝗲 𝗶𝘀 𝗳𝗼𝗿 𝗼𝗻𝗲 𝗼𝗳 𝘁𝗵𝗲 𝗪𝗲𝗲𝗸𝗱𝗮𝘆'𝘀 𝗰𝗹𝗶𝗲𝗻𝘁𝘀</p><p>𝗦𝗮𝗹𝗮𝗿𝘆 𝗿𝗮𝗻𝗴𝗲: 𝗥𝘀 𝟮𝟴𝟬𝟬𝟬𝟬𝟬 - 𝗥𝘀 𝟰𝟬𝟬𝟬𝟬𝟬𝟬 (𝗶𝗲 𝗜𝗡𝗥 𝟮𝟴-𝟰𝟬 𝗟𝗣𝗔)</p><p>Experience: 5+ yrs</p><p>Location: Bengaluru</p><p></p><p>As a Backend Engineer, you will design, build, and maintain reliable backend services and APIs using Python and Node.js. You will develop database solutions that support secure, scalable, and high-performing applications. Working closely with frontend engineers, product teams, and other stakeholders, you will turn requirements into robust technical implementations. You will contribute to architecture decisions, testing, deployment, and ongoing improvements across the software lifecycle. This role is based in Bengaluru and is suited to an engineer with 5+ years of relevant experience.</p><p><strong>Requirements</strong></p><p>𝗞𝗲𝘆 𝗥𝗲𝘀𝗽𝗼𝗻𝘀𝗶𝗯𝗶𝗹𝗶𝘁𝗶𝗲𝘀</p><p>• Design, develop, and maintain backend services and applications using Python and Node.js.</p><p>• Build and document RESTful APIs and other service interfaces for internal and external consumers.</p><p>• Model, implement, and optimize database schemas, queries, indexes, and migrations.</p><p>• Work with relational and NoSQL databases to select suitable approaches for application requirements.</p><p>• Improve application performance, reliability, scalability, and resource efficiency.</p><p>• Write unit, integration, and service-level tests to verify functionality and prevent regressions.</p><p>• Identify and resolve defects, production incidents, and performance bottlenecks.</p><p>• Apply security best practices, including input validation, authentication, authorization, and data protection.</p><p>• Collaborate with product managers, frontend engineers, QA, and platform teams to deliver features.</p><p>• Review code, maintain technical documentation, and contribute to continuous delivery and engineering standards.</p><p></p><p>𝗪𝗵𝗮𝘁 𝗠𝗮𝗸𝗲𝘀 𝗬𝗼𝘂 𝗮 𝗚𝗿𝗲𝗮𝘁 𝗙𝗶𝘁</p><p>• 5+ years of professional experience in backend engineering or software development.</p><p>• Strong proficiency in Python and experience building production backend systems with it.</p><p>• Practical experience developing backend services and APIs with Node.js.</p><p>• Solid understanding of database development, data modeling, and query optimization.</p><p>• Experience with relational databases such as PostgreSQL or MySQL and familiarity with NoSQL databases.</p><p>• Knowledge of API design, HTTP, and common backend architecture patterns.</p><p>• Experience writing automated tests and maintaining code quality in collaborative codebases.</p><p>• Understanding of application security, authentication, authorization, and secure data handling.</p><p>• Familiarity with Git, code review workflows, and CI/CD practices.</p><p>• Strong problem-solving and communication skills, with the ability to work effectively with cross-functional teams in Bengaluru.</p>"
+  },
+  {
+   "title": "Backend Engineer, AI Expert",
+   "shortcode": "1B4ABEC618",
+   "code": "",
+   "employment_type": "Full-time",
+   "telecommuting": true,
+   "department": "AI Training",
+   "url": "https://apply.workable.com/j/1B4ABEC618",
+   "shortlink": "https://apply.workable.com/j/1B4ABEC618",
+   "application_url": "https://apply.workable.com/j/1B4ABEC618/apply",
+   "published_on": "2026-11-24",
+   "created_at": "2026-11-24",
+   "country": "United States",
+   "city": "",
+   "state": "",
+   "education": "",
+   "experience": "Mid-Senior level",
+   "function": "",
+   "industry": "",
+   "locations": [
+    {
+     "country": "United States",
+     "countryCode": "US",
+     "city": "",
+     "region": null,
+     "hidden": false
+    }
+   ],
+   "description": "<p><strong>This role is for one of our clients</strong></p><p><strong>Compensation: $50 - $80 per hour</strong></p><p></p><p><strong>Location:</strong> United States<br><strong>Experience:</strong> 5+ Years<br><strong>Employment Type:</strong> Full-Time, W-2<br><strong>Work Commitment:</strong> 40 Hours per Week<br><strong>Technical Stack:</strong> Node.js, TypeScript, Rust, REST APIs, GraphQL, Generative AI</p><h2>About the Role</h2><p>We are seeking an experienced Backend Engineer to join a platform engineering team supporting core customer-facing applications across web and mobile platforms at a leading enterprise technology organization.</p><p>In this role, you will design, develop, and maintain scalable backend services while collaborating with Engineering, Product, UX, Business, and Analytics teams. You will contribute to high-impact platform initiatives, build reliable API integrations, and help introduce advanced capabilities such as Generative AI into production systems.</p><p>The ideal candidate has strong hands-on experience with Node.js, TypeScript, and Rust, along with a deep understanding of web technologies, distributed systems, and high-traffic application architecture.</p><p>This is a full-time opportunity requiring a commitment of 40 hours per week.</p><p><strong>Requirements</strong></p><h2>Key Responsibilities</h2><ul><li>Lead the development and delivery of backend features in collaboration with cross-functional engineering teams.</li><li>Design, develop, test, and maintain scalable, efficient, and high-quality backend services using Node.js, TypeScript, and Rust.</li><li>Build and optimize server-to-server integrations and API layers using REST and GraphQL.</li><li>Develop backend solutions that support high-traffic, customer-facing web and mobile applications.</li><li>Integrate AI/ML capabilities, including Generative AI, into production services and product workflows.</li><li>Leverage AI-powered development tools to improve engineering productivity and software delivery.</li><li>Participate in technical architecture discussions, solution design, and implementation planning.</li><li>Conduct code reviews and ensure adherence to best practices for security, scalability, performance, and maintainability.</li><li>Monitor application performance, troubleshoot production issues, and drive continuous system improvements.</li><li>Work across the complete software development lifecycle, including testing, deployment, and CI/CD processes.</li><li>Mentor team members, share technical knowledge, and contribute to overall engineering excellence.</li></ul><h2>Core Qualifications</h2><ul><li>5+ years of professional software engineering experience, or a Bachelor's degree in Computer Science or a related field with at least 3+ years of relevant experience.</li><li>Experience building and maintaining production-grade backend systems in established, high-scale technology environments.</li><li>Strong hands-on backend development experience with <strong>Node.js and TypeScript</strong>.</li><li>Practical coding experience with <strong>Rust</strong>, preferably in production services, performance-critical modules, or large-scale systems.</li><li>Strong understanding of web fundamentals, including:</li><ul><li>HTTP methods, semantics, headers, and cookies.</li><li>Caching mechanisms and session management.</li><li>Authentication and authorization between services.</li><li>Server-to-server communication patterns.</li><li>Timeouts, retries, and error-handling strategies.</li></ul><li>Experience building, scaling, or maintaining high-traffic consumer-facing web applications.</li><li>Strong understanding of backend architecture, API design, and distributed systems.</li><li>Ability to write clean, efficient, testable, and maintainable code.</li><li>Demonstrated career progression with experience taking ownership of senior-level engineering responsibilities.</li><li>Excellent written and verbal communication skills, with the ability to explain complex technical concepts to diverse audiences.</li><li>Ability to commit reliably to 40 hours per week during standard weekdays.</li></ul><h2>Good-to-Have Skills</h2><ul><li>Experience with GraphQL in Node.js environments, including schema design, resolvers, and federation.</li><li>Familiarity with web accessibility standards and best practices.</li><li>Experience integrating AI/ML capabilities or Generative AI into production applications.</li><li>Familiarity with modern CI/CD pipelines, automated testing, and cloud-based infrastructure.</li><li>Experience working in cross-functional product engineering teams.</li></ul><h2>Ideal Candidate Profile</h2><ul><li>Senior backend engineers with strong production experience in Node.js, TypeScript, and Rust.</li><li>Professionals who have worked on scalable, customer-facing platforms.</li><li>Engineers with strong system design capabilities and an understanding of web technologies at scale.</li><li>Individuals who can independently own technical deliverables while collaborating effectively with product and engineering stakeholders.</li></ul><h2>Employment Details</h2><ul><li>Full-time W-2 employment opportunity.</li><li>40 hours per week, primarily during weekdays.</li><li>Opportunity to contribute to the engineering organization of a leading enterprise technology company.</li><li>Work will focus on platform engineering, backend development, scalable services, and AI integration.</li></ul>"
+  },
+  {
+   "title": "2D Event Visualiser",
+   "shortcode": "2C09B31982",
+   "code": "",
+   "employment_type": "Full-time",
+   "telecommuting": false,
+   "department": "Weekday's Client via platform",
+   "url": "https://apply.workable.com/j/2C09B31982",
+   "shortlink": "https://apply.workable.com/j/2C09B31982",
+   "application_url": "https://apply.workable.com/j/2C09B31982/apply",
+   "published_on": "2026-12-01",
+   "created_at": "2026-12-01",
+   "country": "India",
+   "city": "New Delhi",
+   "state": "Delhi",
+   "education": "",
+   "experience": "Associate",
+   "function": "",
+   "industry": "",
+   "locations": [
+    {
+     "country": "India",
+     "countryCode": "IN",
+     "city": "New Delhi",
+     "region": "Delhi",
+     "hidden": false
+    }
+   ],
+   "description": "<p>𝗧𝗵𝗶𝘀 𝗿𝗼𝗹𝗲 𝗶𝘀 𝗳𝗼𝗿 𝗼𝗻𝗲 𝗼𝗳 𝘁𝗵𝗲 𝗪𝗲𝗲𝗸𝗱𝗮𝘆'𝘀 𝗰𝗹𝗶𝗲𝗻𝘁𝘀</p><p>𝗦𝗮𝗹𝗮𝗿𝘆 𝗿𝗮𝗻𝗴𝗲: 𝗥𝘀 𝟭𝟬𝟬𝟬𝟬𝟬𝟬 - 𝗥𝘀 𝟭𝟱𝟬𝟬𝟬𝟬𝟬 (𝗶𝗲 𝗜𝗡𝗥 𝟭𝟬-𝟭𝟱 𝗟𝗣𝗔)</p><p>Experience: 3+ yrs</p><p>Location: Delhi, India</p><p></p><p>As a 2D Event Visualiser, you will transform event briefs and creative concepts into compelling visual designs that bring experiences to life. Based in Delhi, India, you will develop clear, imaginative event visuals and layouts for presentations, client approvals, and production. You will use Adobe Photoshop, Adobe Illustrator, CorelDRAW, and AutoCAD to create and refine design assets, spatial plans, and visual concepts. Working closely with internal teams and clients, you will ensure that each design communicates the event’s story while meeting practical requirements. This role is suited to a creative professional with at least three years of relevant experience and a strong eye for detail.</p><p><strong>Requirements</strong></p><p>𝗞𝗲𝘆 𝗥𝗲𝘀𝗽𝗼𝗻𝘀𝗶𝗯𝗶𝗹𝗶𝘁𝗶𝗲𝘀</p><p>• Develop original visual concepts and design directions for events based on briefs, objectives, audiences, and brand guidelines.</p><p>• Create event layouts, stage designs, backdrops, signage, installations, and other visual elements.</p><p>• Use Adobe Photoshop to edit images, create composites, and prepare polished visual presentations.</p><p>• Use Adobe Illustrator and CorelDRAW to produce scalable artwork, graphics, and design assets.</p><p>• Use AutoCAD to create accurate 2D plans, layouts, and technical drawings for event spaces.</p><p>• Translate creative concepts into cohesive visual stories that communicate the event experience.</p><p>• Prepare mood boards, concept decks, renderings, and design presentations for client review and approval.</p><p>• Coordinate with project, production, and vendor teams to confirm design feasibility, dimensions, materials, and specifications.</p><p>• Incorporate feedback and revise designs while maintaining creative quality, accuracy, and consistency.</p><p>• Organise design files and deliver production-ready artwork within project timelines.</p><p></p><p>𝗪𝗵𝗮𝘁 𝗠𝗮𝗸𝗲𝘀 𝗬𝗼𝘂 𝗮 𝗚𝗿𝗲𝗮𝘁 𝗙𝗶𝘁</p><p>• At least three years of professional experience in event visualisation, event design, or a closely related field.</p><p>• Proficiency in Adobe Photoshop for image editing, compositing, and presentation design.</p><p>• Proficiency in Adobe Illustrator for vector graphics and scalable artwork.</p><p>• Working proficiency in CorelDRAW for preparing and adapting design assets.</p><p>• Working proficiency in AutoCAD for event layouts and technical drawings.</p><p>• Strong creative conceptualisation skills and the ability to develop ideas from a brief.</p><p>• A talent for visual storytelling and communicating concepts clearly through design.</p><p>• A strong understanding of event spaces, visual hierarchy, layout, and design composition.</p><p>• Attention to detail and the ability to balance creative ambition with practical production needs.</p><p>• Effective communication and collaboration skills, with the ability to manage feedback and deadlines.</p>"
+  }
+ ]
+}

@@ -17,7 +17,7 @@ export const isBlockedStatusChange = (current: string, next: string) => next !==
 
 export const statusLabel = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-export const SOURCES = ['remoteok', 'remotive', 'arbeitnow', 'weworkremotely', 'greenhouse', 'lever', 'ashby'] as const;
+export const SOURCES = ['remoteok', 'remotive', 'arbeitnow', 'weworkremotely', 'greenhouse', 'lever', 'ashby', 'smartrecruiters', 'workable'] as const;
 export const WORK_MODES = ['remote', 'hybrid', 'onsite'] as const;
 export const EMPLOYMENT_TYPES = ['full_time', 'permanent', 'contract', 'part_time', 'internship', 'freelance'] as const;
 
@@ -47,6 +47,10 @@ export interface Preferences {
   greenhouse_boards: string[];
   lever_boards: string[];
   ashby_boards: string[];
+  /** SmartRecruiters company ids (0006). */
+  smartrecruiters_boards: string[];
+  /** Workable account slugs (0006). */
+  workable_boards: string[];
   enabled_sources: string[];
   daily_discover_limit: number;
   /** IST hours (0-23) at which scheduled runs happen; DB default [8,13,19]. */
@@ -170,6 +174,8 @@ export const DEFAULT_PREFS: Preferences = {
   greenhouse_boards: [],
   lever_boards: [],
   ashby_boards: [],
+  smartrecruiters_boards: [],
+  workable_boards: [],
   enabled_sources: [...SOURCES],
   daily_discover_limit: 100,
   run_hours_ist: [8, 13, 19],

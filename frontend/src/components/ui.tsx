@@ -97,7 +97,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 /** Free-text chips (skills, roles, keywords). Enter or comma adds; trimmed, de-duplicated, length-capped. */
-export function ChipsInput({ label, values, onChange, placeholder, max = 100 }: { label: string; values: string[]; onChange: (v: string[]) => void; placeholder?: string; max?: number }) {
+export function ChipsInput({ label, values, onChange, placeholder, hint, max = 100 }: { label: string; values: string[]; onChange: (v: string[]) => void; placeholder?: string; hint?: string; max?: number }) {
   const [draft, setDraft] = useState('');
   const id = useId();
   const add = () => {
@@ -134,8 +134,10 @@ export function ChipsInput({ label, values, onChange, placeholder, max = 100 }: 
           }}
           onBlur={() => draft.trim() && add()}
           className="min-w-[8rem] flex-1 !border-0 !bg-transparent px-1 text-sm !shadow-none !outline-none"
+          aria-describedby={hint ? `${id}-hint` : undefined}
         />
       </div>
+      {hint && <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );
 }

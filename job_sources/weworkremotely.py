@@ -11,7 +11,7 @@ from email.utils import parsedate_to_datetime
 
 from job_sources.http import HttpClient, SourceError
 from job_sources.models import Job
-from job_sources.normalize import SourceConfig, employment_from, make_job
+from job_sources.normalize import SourceConfig, cap, employment_from, make_job
 from job_sources.text import html_to_text
 
 NAME = "weworkremotely"
@@ -83,4 +83,4 @@ def parse(xml_text: str) -> list[Job]:
 
 
 def fetch(client: HttpClient, config: SourceConfig) -> list[Job]:
-    return parse(client.get_text(URL))[: config.max_jobs]
+    return cap(parse(client.get_text(URL)), config)

@@ -34,9 +34,9 @@ def test_dry_run_end_to_end():
     res = summary["results"][0]
     totals = res["stats"]["totals"]
     assert summary["status"] == "success" and res["status"] == "success"
-    assert totals == {"fetched": 20, "prefiltered": 11, "new": 11, "existing": 0, "capped": 0, "scored": 11,
+    assert totals == {"fetched": 26, "prefiltered": 13, "new": 13, "existing": 0, "capped": 0, "scored": 13,
                       "sources_failed": 0}
-    assert len(store.jobs) == 11 and len(store.matches) == 11
+    assert len(store.jobs) == 13 and len(store.matches) == 13
     titles = [j["title"] for j in store.jobs.values()]
     assert titles.count("Senior Java Developer") == 1  # remoteok + remotive duplicate collapsed
     nimbus = next(j for j in store.jobs.values() if j["title"] == "Senior Java Developer")
@@ -54,7 +54,7 @@ def test_second_run_only_bumps_and_rescores():
     later = NOW + timedelta(hours=5)
     summary, _ = go(store, now=later)
     totals = summary["results"][0]["stats"]["totals"]
-    assert (totals["new"], totals["existing"], totals["scored"]) == (0, 11, 11)
+    assert (totals["new"], totals["existing"], totals["scored"]) == (0, 13, 13)
     assert all(j["last_verified_at"] == later and j["discovered_at"] == NOW for j in store.jobs.values())
 
 
@@ -63,7 +63,7 @@ def test_daily_cap():
     store.users[0]["daily_discover_limit"] = 4
     summary, _ = go(store)
     totals = summary["results"][0]["stats"]["totals"]
-    assert (totals["new"], totals["capped"]) == (4, 7) and len(store.jobs) == 4
+    assert (totals["new"], totals["capped"]) == (4, 9) and len(store.jobs) == 4
     again, _ = go(store, now=NOW + timedelta(hours=1))
     assert again["results"][0]["status"] == "skipped" and len(store.jobs) == 4
     tomorrow, _ = go(store, now=NOW + timedelta(days=1))
@@ -94,7 +94,8 @@ def test_source_errors_are_isolated_and_partial():
 def test_all_sources_failing_is_failed():
     store = demo_store()
     hosts = {"remoteok.com", "remotive.com", "www.arbeitnow.com", "weworkremotely.com",
-             "boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com"}
+             "boards-api.greenhouse.io", "api.lever.co", "api.ashbyhq.com", "api.smartrecruiters.com",
+             "apply.workable.com"}
     summary, _ = go(store, http_with(hosts))
     assert summary["status"] == "failed" and summary["results"][0]["status"] == "failed"
 
@@ -104,6 +105,21 @@ def test_disabled_and_unconfigured_sources_are_skipped():
     store.users[0].update(enabled_sources=["remoteok", "greenhouse", "bogus"], greenhouse_boards=[])
     summary, _ = go(store)
     assert set(summary["results"][0]["stats"]) == {"remoteok", "totals"}
+
+
+def test_smartrecruiters_and_workable_run_when_boards_set():
+    store = demo_store()
+    store.users[0].update(enabled_sources=["smartrecruiters", "workable"])
+    summary, _ = go(store)
+    stats = summary["results"][0]["stats"]
+    assert stats["smartrecruiters"] == {"fetched": 3, "relevant": 0, "truncated": False, "new": 0,
+                                        "errors": []}  # Bosch sample: no Java titles
+    assert stats["workable"]["fetched"] == 3 and stats["workable"]["new"] == 2
+    assert {j["title"] for j in store.jobs.values()} == {"Backend Engineer", "Backend Engineer, AI Expert"}
+    store = demo_store()  # enabled but no boards (DB default) -> not called at all
+    store.users[0].update(enabled_sources=["smartrecruiters", "workable"], smartrecruiters_boards=[],
+                          workable_boards=[])
+    assert set(go(store)[0]["results"][0]["stats"]) == {"totals"}
 
 
 def test_requests_only():
@@ -143,7 +159,7 @@ def test_crashed_run_is_closed_as_failed_not_left_running():
 def test_cli_mock_dry_run(capsys):
     assert run_cli.main(["--mock", "--dry-run"]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert out["status"] == "success" and out["dry_run"]["jobs_stored"] == 11
+    assert out["status"] == "success" and out["dry_run"]["jobs_stored"] == 13
     assert out["dry_run"]["top_matches"][0]["score"] >= out["dry_run"]["top_matches"][-1]["score"]
 
 
@@ -163,3 +179,48 @@ def test_finished_at_is_start_plus_elapsed_not_start():
     run_row = store.runs[summary["results"][0]["run_id"]]
     assert run_row["started_at"] == NOW
     assert run_row["finished_at"] == NOW + timedelta(seconds=30.5)
+
+
+def _big_board(n_other: int, n_java: int) -> dict:
+    """Workable-like board sorted newest first: n_other irrelevant titles, then n_java Java titles (older)."""
+    other = [{"title": f"Sales Rep {i}", "shortcode": f"S{i}", "published_on": "2026-12-11"} for i in range(n_other)]
+    java = [{"title": f"Java Developer {i}", "shortcode": f"J{i}", "published_on": "2026-12-01",
+             "city": "Pune", "country": "India"} for i in range(n_java)]
+    return {"name": "BigCo", "jobs": other + java}
+
+
+def _board_http(payload: dict) -> HttpClient:
+    return HttpClient(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=payload)), sleep=lambda s: None)
+
+
+def test_prefilter_runs_before_per_source_cap():
+    """Workable weekday-1 had 1405 jobs: a raw 200 cap kept mostly irrelevant ones. Now the cap counts only
+    relevant jobs, so all 5 Java jobs behind 300 newer irrelevant ones survive."""
+    store = demo_store()
+    store.users[0].update(enabled_sources=["workable"], workable_boards=["bigco"])
+    summary, _ = go(store, http=_board_http(_big_board(300, 5)))
+    stats = summary["results"][0]["stats"]
+    assert stats["workable"] == {"fetched": 305, "relevant": 5, "truncated": False, "new": 5, "errors": []}
+    assert stats["totals"]["prefiltered"] == 5 and len(store.jobs) == 5
+
+
+def test_cap_is_a_safety_limit_on_relevant_jobs():
+    store = demo_store()
+    store.users[0].update(enabled_sources=["workable"], workable_boards=["bigco"])
+    summary, log = go(store, http=_board_http(_big_board(50, 8)), max_jobs_per_source=3)
+    stats = summary["results"][0]["stats"]
+    assert stats["workable"]["relevant"] == 3 and stats["workable"]["truncated"] is True
+    assert stats["workable"]["fetched"] == 53  # irrelevant jobs still returned (re-verify stored rows)
+    assert len(store.jobs) == 3 and '"event": "source_truncated"' in log
+
+
+def test_prefilter_folds_math_bold_titles():
+    from automation.pipeline import prefilter
+    from job_sources import workable
+
+    bold_java = "\U0001d5dd\U0001d5ee\U0001d603\U0001d5ee"
+    a, b = workable.parse({"name": "X", "jobs": [{"title": f"{bold_java} Engineer", "shortcode": "1"},
+                                                 {"title": "Platform Engineer", "shortcode": "2",
+                                                  "department": "\uff33\uff50\uff52\uff49\uff4e\uff47"}]}, "x")
+    assert prefilter(a, {"target_roles": []}) and prefilter(b, {"target_roles": []})  # fullwidth "Spring" tag
+    assert prefilter(a, {"target_roles": ["Java Engineer"]})

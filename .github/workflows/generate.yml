@@ -1,23 +1,26 @@
 name: Generate resumes
 
-# Processes the generation_requests queue (inserted by the UI): tailor -> render PDF/DOCX -> draft version.
-# GitHub may delay or skip scheduled runs (shortest interval is 5 min, often later).
+# Processes the generation_requests queue (inserted by the UI or auto-queued for Excellent jobs): tailor -> render
+# PDF/DOCX -> draft version. Also called as a follow-up job by discover.yml and requests.yml (workflow_call), so the
+# queue is drained up to ~5 times an hour; this hourly :44 cron is only a backstop. GitHub may delay or drop
+# scheduled runs (2026-12-12: 1 of ~127 */15 crons fired). Idempotent: the worker only takes pending rows.
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "44 * * * *"
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
-# One generator at a time (usage counters are read-then-upsert); queued, not cancelled.
-concurrency:
-  group: generate
-  cancel-in-progress: false
-
 jobs:
   generate:
     runs-on: ubuntu-latest
+    # One generator at a time (usage counters are read-then-upsert); queued, not cancelled. Job-level (not
+    # workflow-level) so it also applies when called from discover.yml / requests.yml.
+    concurrency:
+      group: generate
+      cancel-in-progress: false
     timeout-minutes: 15
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

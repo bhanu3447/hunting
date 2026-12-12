@@ -1,7 +1,8 @@
 """Workable public job widget API (no auth): https://apply.workable.com/api/v1/widget/accounts/{slug}?details=true
-Boards = account subdomains (prefs `workable_boards`). NOT live-verified: apply.workable.com is TLS-intercepted
-on the dev network, so the fixture is hand-written from the documented widget shape
-(`tests/fixtures/sources_p5/workable_*.handwritten.json`)."""
+Boards = account slugs as in apply.workable.com/<slug> (prefs `workable_boards`). Live-verified 2026-12-12 with
+`weekday-1` (Weekday AI, 1405 jobs, India) and `huggingface`; fixture `workable_weekday-1.live_2026-12-12.json`.
+The widget returns the whole board in one response, sorted by TITLE, so jobs are re-sorted newest first before the
+per-source cap (otherwise every run would keep the same A-C titles). Unknown slugs answer 200 with `jobs: []`."""
 from __future__ import annotations
 
 from typing import Any
@@ -54,8 +55,12 @@ def parse(payload: Any, slug: str) -> list[Job]:
     ]
 
 
+def _newest_first(jobs: list[Job]) -> list[Job]:
+    return sorted(jobs, key=lambda j: j.posted_at.timestamp() if j.posted_at else float("-inf"), reverse=True)
+
+
 def _one(client: HttpClient, slug: str) -> list[Job]:
-    return parse(client.get_json(URL.format(slug=slug), {"details": "true"}), slug)
+    return _newest_first(parse(client.get_json(URL.format(slug=slug), {"details": "true"}), slug))
 
 
 def fetch(client: HttpClient, config: SourceConfig) -> list[Job]:

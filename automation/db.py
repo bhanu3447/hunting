@@ -108,6 +108,17 @@ class PostgrestStore(PostgrestPhase3):
                   json={"status": status, "stats": stats, "error": error, "finished_at": now.isoformat()},
                   prefer="return=minimal")
 
+    def last_runs(self, since: datetime) -> dict[str, datetime]:
+        """Latest started_at per user of completed runs (success/partial/skipped) since `since`: ONE query for all
+        users (schedule catch-up). Rows come newest first, the first row per user wins."""
+        rows = self._req("GET", "automation_runs", params={
+            "select": "user_id,started_at", "status": "in.(success,partial,skipped)",
+            "started_at": f"gte.{since.isoformat()}", "order": "started_at.desc"}).json()
+        out: dict[str, datetime] = {}
+        for r in rows:
+            out.setdefault(r["user_id"], datetime.fromisoformat(r["started_at"]))
+        return out
+
     def pending_requests(self) -> list[dict]:
         # "*" so this still works before migration 0005 adds kind/payload (missing kind = discover)
         return self._req("GET", "automation_requests",
@@ -171,6 +182,13 @@ class MemoryStore(MemoryPhase3):
 
     def finish_run(self, run_id: str, status: str, stats: dict, error: str | None, now: datetime) -> None:
         self.runs[run_id].update(status=status, stats=stats, error=error, finished_at=now)
+
+    def last_runs(self, since: datetime) -> dict[str, datetime]:
+        out: dict[str, datetime] = {}
+        for r in self.runs.values():
+            if r["status"] in ("success", "partial", "skipped") and r["started_at"] >= since:
+                out[r["user_id"]] = max(out.get(r["user_id"], r["started_at"]), r["started_at"])
+        return out
 
     def pending_requests(self) -> list[dict]:
         return [r for r in self.requests if r.get("processed_at") is None]

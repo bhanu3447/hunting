@@ -29,7 +29,7 @@ export function plainText(html: string | null | undefined): string {
 }
 
 const ACRONYMS = new Set(['sql', 'aws', 'api', 'ci', 'cd', 'ui', 'ux', 'ml', 'ai', 'gcp', 'rest', 'html', 'css', 'ats', 'ctc', 'india']);
-const NAMES: Record<string, string> = { weworkremotely: 'We Work Remotely', remoteok: 'Remote OK', remotive: 'Remotive', arbeitnow: 'Arbeitnow', greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', india: 'India' };
+const NAMES: Record<string, string> = { weworkremotely: 'We Work Remotely', remoteok: 'Remote OK', remotive: 'Remotive', arbeitnow: 'Arbeitnow', greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', smartrecruiters: 'SmartRecruiters', workable: 'Workable', india: 'India' };
 
 /** Raw enum / source / skill value -> readable label: "full_time" -> "Full time", "weworkremotely" -> "We Work Remotely", "sql" -> "SQL". */
 export function displayLabel(raw: string | null | undefined): string {
