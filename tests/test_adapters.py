@@ -99,3 +99,23 @@ def test_sends_user_agent_and_query():
     remotive.fetch(client, SourceConfig())
     assert seen[0].headers["User-Agent"] == "test-agent/1.0"
     assert seen[0].url.params["category"] == "software-dev"
+
+
+def test_weworkremotely_live_feed_uses_country_not_region():
+    """Live 2026-12-12: every <region> said "Anywhere in the World"; the restriction is in <country>."""
+    xml = (FIXTURES / "weworkremotely.live_2026-12-12.xml").read_text(encoding="utf-8")
+    by = {j.company_name: j for j in weworkremotely.parse(xml)}
+    assert (by["Okta"].location, by["Okta"].india_eligibility) == ("Anywhere in the World", "eligible")
+    assert (by["Sezzle"].location, by["Sezzle"].india_eligibility) == ("Mexico", "ineligible")
+    assert by["GitLab"].location == "Canada, Poland, United Kingdom of Great Britain and Northern Ireland"
+    assert by["GitLab"].india_eligibility == "ineligible"
+    # empty <country> but the title limits the job to the US
+    assert by["ZoomInfo Technologies LLC"].india_eligibility == "ineligible"
+    assert by["Grafana Labs"].india_eligibility == "ineligible"
+
+
+def test_weworkremotely_countries_split():
+    flag = "\U0001F1EE\U0001F1F3"
+    assert weworkremotely.countries(f"{flag} India, and {flag} Finland") == ["India", "Finland"]
+    assert weworkremotely.countries("Anywhere") == [] and weworkremotely.countries("") == []
+    assert weworkremotely.countries("United States") == ["United States"]

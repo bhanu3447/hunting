@@ -3,8 +3,10 @@ score -> upsert job_matches -> Phase 3 post-processing (automation/phase3.py: ex
 notifications, daily report) -> record automation_runs. Store = PostgrestStore or MemoryStore."""
 from __future__ import annotations
 
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from automation.log import JsonLogger
@@ -28,6 +30,7 @@ class Options:
     now: datetime = field(default_factory=lambda: datetime.now(UTC))
     verify_limit: int = field(default_factory=verify_limit)
     respect_hours: bool = False  # scheduled runs only: skip users whose run_hours_ist excludes the IST hour
+    clock: Callable[[], float] = field(default=time.monotonic)  # elapsed time for automation_runs.finished_at
 
 
 def prefilter(job: Job, prefs: dict) -> bool:
@@ -79,18 +82,25 @@ def run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogge
     """One user's run. An unexpected error closes the automation_runs row as failed (never left 'running')
     and re-raises with `run_id` attached."""
     run_id = store.start_run(prefs["user_id"], opts.trigger, opts.now)
+    t0 = opts.clock()
     try:
-        return _run_user(store, http, prefs, opts, log, run_id)
+        return _run_user(store, http, prefs, opts, log, run_id, t0)
     except Exception as exc:
         try:
-            store.finish_run(run_id, "failed", {}, f"{type(exc).__name__}: {exc}"[:300], opts.now)
+            store.finish_run(run_id, "failed", {}, f"{type(exc).__name__}: {exc}"[:300], _finished(opts, t0))
         except Exception as inner:  # the DB may be the thing that failed
             log.warning("finish_run_failed", run_id=run_id, error=f"{type(inner).__name__}: {inner}")
         exc.run_id = run_id  # type: ignore[attr-defined]
         raise
 
 
-def _run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogger, run_id: str) -> dict:
+def _finished(opts: Options, t0: float) -> datetime:
+    """Run end time = run start (opts.now) + elapsed; opts.now alone made finished_at equal started_at."""
+    return opts.now + timedelta(seconds=max(0.0, opts.clock() - t0))
+
+
+def _run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogger, run_id: str,
+              t0: float) -> dict:
     user_id, now = prefs["user_id"], opts.now
     audit(store, user_id, "automation.run_started", run_id, {"trigger": opts.trigger}, log)
     limit = int(prefs.get("daily_discover_limit") if prefs.get("daily_discover_limit") is not None else 100)
@@ -99,7 +109,7 @@ def _run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogg
         stats = {"totals": {"new": 0, "cap_reached": True}}
         phase3 = postprocess(store, http, RunContext(user_id, run_id, now, verify_limit=opts.verify_limit), log)
         audit(store, user_id, "automation.run_finished", run_id, {"status": "skipped"}, log)
-        store.finish_run(run_id, "skipped", stats, "daily discover limit reached", now)
+        store.finish_run(run_id, "skipped", stats, "daily discover limit reached", _finished(opts, t0))
         return {"user_id": user_id, "run_id": run_id, "status": "skipped", "stats": stats, "phase3": phase3}
 
     jobs, per_source, failed = collect(http, prefs, opts.max_jobs_per_source, log)
@@ -139,7 +149,8 @@ def _run_user(store, http: HttpClient, prefs: dict, opts: Options, log: JsonLogg
     phase3 = postprocess(store, http, ctx, log)
     stats = {**per_source, "totals": totals}
     audit(store, user_id, "automation.run_finished", run_id, {"status": status, "totals": totals}, log)
-    store.finish_run(run_id, status, stats, f"{failed} source(s) failed" if failed else None, now)
+    store.finish_run(run_id, status, stats, f"{failed} source(s) failed" if failed else None,
+                     _finished(opts, t0))
     return {"user_id": user_id, "run_id": run_id, "status": status, "stats": stats, "phase3": phase3}
 
 

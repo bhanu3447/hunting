@@ -43,7 +43,7 @@ def test_dry_run_end_to_end():
     assert nimbus["source"] == "remoteok" and nimbus["payroll_type"] == "eor"  # enriched before insert
     assert all(0 <= m["score"] <= 100 for m in store.matches.values())
     run_row = store.runs[res["run_id"]]
-    assert run_row["status"] == "success" and run_row["finished_at"] == NOW
+    assert run_row["status"] == "success" and NOW <= run_row["finished_at"] < NOW + timedelta(minutes=1)
     assert store.requests[0]["processed_at"] == NOW and store.requests[0]["run_id"] == res["run_id"]
     assert '"event": "user_done"' in log
 
@@ -153,3 +153,13 @@ def test_cli_missing_env_is_clear_error(monkeypatch, capsys):
     assert run_cli.main(["--mock"]) == 2
     err = capsys.readouterr().err
     assert "missing env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY" in err and "--dry-run" in err
+
+
+def test_finished_at_is_start_plus_elapsed_not_start():
+    """Live run 2026-12-12 stored finished_at == started_at (opts.now reused); it must add the run's duration."""
+    ticks = iter([100.0, 130.5])
+    store = demo_store()
+    summary, _ = go(store, clock=lambda: next(ticks))
+    run_row = store.runs[summary["results"][0]["run_id"]]
+    assert run_row["started_at"] == NOW
+    assert run_row["finished_at"] == NOW + timedelta(seconds=30.5)

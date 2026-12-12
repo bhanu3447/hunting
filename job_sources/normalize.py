@@ -16,6 +16,13 @@ _LEGAL_SUFFIXES = {"inc", "ltd", "llc", "gmbh", "pvt", "private", "limited", "co
                    "plc", "ag", "bv", "sa", "llp"}
 # Ingestion-only location hints (not part of the §4 parity spec, which reads only title/description/tags).
 _LOCATION_ELIGIBLE = ["india", "apac", "asia", "worldwide", "anywhere", "global"]
+# "<somewhere> only" (live Remote OK 2026-12-12: "Canada Only") restricts the job to that place.
+_ONLY_PLACE = re.compile(r"\bonly\b", re.IGNORECASE)
+# Title says the remote job is limited to a non-India region, e.g. "Senior Engineer (Java)- US Remote" or
+# "Backend Engineer | US | Remote" (live We Work Remotely 2026-12-12, region "Anywhere in the World").
+_REGION = r"(?:US|USA|U\.S\.|(?i:united states|canada|uk|europe|eu|emea|latam|americas))"
+_TITLE_REGION_REMOTE = re.compile(rf"\b{_REGION}\s*[-\u2013|/,()]*\s*(?i:remote)\b"
+                                  rf"|\b(?i:remote)\s*[-\u2013|/,():]*\s*{_REGION}\b")
 
 
 @dataclass
@@ -58,18 +65,27 @@ def employment_from(label: str | None) -> str:
     return "unknown"
 
 
+def _eligibility_hint(loc: str, title: str, rules: dict) -> str | None:
+    """ineligible: location names a non-India place as the only one, or the title limits the remote job to a
+    non-India region; eligible: location names India/APAC/anywhere. None = no hint."""
+    india_ok = any_hit(loc, _LOCATION_ELIGIBLE)
+    if any_hit(loc, rules["india_ineligible_keywords"]) or (_ONLY_PLACE.search(loc) and not india_ok):
+        return "ineligible"
+    if _TITLE_REGION_REMOTE.search(title or "") and not any_hit((title or "").lower(), _LOCATION_ELIGIBLE):
+        return "ineligible"
+    return "eligible" if india_ok else None
+
+
 def apply_location_hints(raw: RawJob) -> RawJob:
-    """Fill remote_status / india_eligibility from the location string when still unknown."""
+    """Fill remote_status / india_eligibility from the location string (and a region-limited title) when
+    still unknown."""
     loc = (raw.location or "").lower()
-    if not loc:
-        return raw
     rules = load_rules()
     update: dict[str, Any] = {}
     if raw.india_eligibility == "unknown":
-        if any_hit(loc, rules["india_ineligible_keywords"]):
-            update["india_eligibility"] = "ineligible"
-        elif any_hit(loc, _LOCATION_ELIGIBLE):
-            update["india_eligibility"] = "eligible"
+        eligibility = _eligibility_hint(loc, raw.title, rules)
+        if eligibility:
+            update["india_eligibility"] = eligibility
     if raw.remote_status == "unknown":
         for status in ("onsite", "hybrid", "remote"):
             key = f"{status}_keywords"

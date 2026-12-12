@@ -76,3 +76,19 @@ def test_search_links():
     assert by["indeed"] == "https://in.indeed.com/jobs?q=Java+Developer&l=Remote"
     onsite = {x["site"]: x["url"] for x in build_search_links(["SDE"], remote=False, location="Pune")}
     assert "f_WT" not in onsite["linkedin"] and "l=Pune" in onsite["naukri"]
+
+
+def test_only_place_location_and_region_limited_title_are_ineligible():
+    """Live 2026-12-12: Remote OK "Canada Only" stayed unknown; a "- US Remote" title was marked eligible."""
+    assert make_job(source="x", company_name="A", title="T", location="Canada Only").india_eligibility == "ineligible"
+    assert make_job(source="x", company_name="A", title="T", location="India only").india_eligibility == "eligible"
+    us = make_job(source="x", company_name="A", title="Senior Engineer (Java)- US Remote",
+                  location="Anywhere in the World")
+    assert us.india_eligibility == "ineligible"
+    assert make_job(source="x", company_name="A", title="Engineer | US | Remote").india_eligibility == "ineligible"
+    assert make_job(source="x", company_name="A", title="Engineer, Remote (Europe)").india_eligibility == "ineligible"
+    both = make_job(source="x", company_name="A", title="Engineer - Remote US or India")
+    assert both.india_eligibility == "unknown"  # India named: no title hint
+    # "us" as an ordinary word is not a region
+    assert make_job(source="x", company_name="A", title="Join us remote engineer").india_eligibility == "unknown"
+    assert make_job(source="x", company_name="A", title="Remote Java Developer").india_eligibility == "unknown"
