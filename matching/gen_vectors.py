@@ -109,6 +109,21 @@ CASES = [
         "title": "Senior Android Software Engineer",
         "description": "Remote. Kotlin, Java, REST. Full-time."},
          prefs={"target_roles": ["Software Engineer"]}),
+    # 2026-12-12: "Frontend Software Engineer" scored Excellent live; bare frontend words now count unless the
+    # title also says backend / full stack (role_mismatch_unless).
+    case("role_mismatch_frontend_software_engineer", {
+        "title": "Frontend Software Engineer",
+        "description": "Remote, India. Full-time. Java, Spring Boot, REST, Angular, TypeScript. 2-5 years."}),
+    case("role_mismatch_frontend_suffix", {
+        "title": "Senior Software Engineer - Frontend",
+        "description": "Remote. Angular, TypeScript, Java, REST. Full-time."},
+         prefs={"target_roles": ["Software Engineer"]}),
+    case("role_mismatch_unless_backend_frontend", {
+        "title": "Backend/Frontend Engineer",
+        "description": "Remote, India. Java, Spring Boot, Angular. 3-5 years. Full-time."}),
+    case("role_mismatch_unless_full_stack_frontend", {
+        "title": "Full Stack Developer (Java + React frontend)",
+        "description": "Remote, India. Java, Spring Boot, React. 3-5 years. Full-time."}),
     case("role_mismatch_skipped_when_target_role_has_keyword", {
         "title": "Data Engineer (Java)",
         "description": "Remote. Java, Kafka, SQL. 3-5 years. Full-time."},

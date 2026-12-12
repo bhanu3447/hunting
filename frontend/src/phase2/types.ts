@@ -46,6 +46,9 @@ export interface JdAnalysis {
   preferred: string[];
   responsibilities: string[];
   seniority: string;
+  /** Set by the resume worker (resume/worker.py): tailor notes, and true when the AI quota was hit and the draft fell back to rules. */
+  notes?: string[];
+  quota_paused?: boolean;
 }
 
 export interface KeywordCoverage {
@@ -104,6 +107,9 @@ export interface GenerationRequest {
   result_version_id: string | null;
   requested_at: string;
   processed_at: string | null;
+  /** Derived by listRequests (not a column): the result draft's jd_analysis.quota_paused. The worker marks such
+   *  requests `done`, so this, not status 'quota_paused', is how the UI learns the AI quota was hit. */
+  quota_paused?: boolean;
 }
 
 export interface AiSettings {

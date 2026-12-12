@@ -310,7 +310,15 @@ function remoteComp(c: Ctx): ComponentResult {
 /** First rules[key] keyword hit in the lowercase title that no target role contains (engine.py `_role_mismatch`). */
 export function roleMismatch(title: string, prefs: MatchPrefs, rules: Rules, key: 'role_mismatch_keywords' | 'seniority_keywords'): string | null {
   const targets = lowerList(prefs.target_roles);
-  return rules[key].find((k) => hasKeyword(title, k) && !targets.some((r) => hasKeyword(r, k))) ?? null;
+  const skip = key === 'role_mismatch_keywords' ? unlessSkipped(title, rules) : new Set<string>();
+  return rules[key].find((k) => !skip.has(k) && hasKeyword(title, k) && !targets.some((r) => hasKeyword(r, k))) ?? null;
+}
+
+/** role_mismatch_unless groups: their keywords do not count when the title also hits a group `unless` keyword
+ *  ("Backend/Frontend Engineer" is not frontend-only; engine.py `_unless_skipped`). */
+function unlessSkipped(title: string, rules: Rules): Set<string> {
+  const groups = rules.role_mismatch_unless ?? [];
+  return new Set(groups.filter((g) => anyKeyword(title, g.unless)).flatMap((g) => g.keywords));
 }
 
 function roleComp(c: Ctx): ComponentResult {

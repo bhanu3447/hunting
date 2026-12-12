@@ -2,6 +2,7 @@
 // Runs public/sw.js against a fake ServiceWorkerGlobalScope (caches, fetch, events) to check the caching rules.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { stampServiceWorker } from './swPrecache';
 
 const SRC = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
 const SCOPE = 'https://user.github.io/hunting/';
@@ -11,15 +12,17 @@ interface FakeRes {
   status: number;
   type: string;
   body: string;
+  varyOrigin?: boolean;
   clone(): FakeRes;
   text(): Promise<string>;
 }
-const res = (body: string, status = 200, type = 'basic'): FakeRes => ({
+const res = (body: string, status = 200, type = 'basic', varyOrigin = false): FakeRes => ({
   ok: status >= 200 && status < 300,
   status,
   type,
   body,
-  clone: () => res(body, status, type),
+  varyOrigin,
+  clone: () => res(body, status, type, varyOrigin),
   text: async () => body,
 });
 const req = (url: string, init: { method?: string; mode?: string; headers?: Record<string, string> } = {}) => ({
@@ -38,14 +41,18 @@ const INDEX_HTML = `<!doctype html><html><head>
 <link rel="stylesheet" crossorigin href="/hunting/assets/index-DhF3kQ9p.css">
 </head><body><div id="root"></div></body></html>`;
 
-function load(network: (url: string) => FakeRes | Promise<FakeRes>) {
+function load(network: (url: string) => FakeRes | Promise<FakeRes>, src: string = SRC) {
   const listeners: Record<string, (e: unknown) => void> = {};
   const store = new Map<string, Map<string, FakeRes>>();
   const open = async (name: string) => {
     if (!store.has(name)) store.set(name, new Map());
     const m = store.get(name)!;
     return {
-      match: async (r: string | Req) => m.get(keyOf(r))?.clone(),
+      match: async (r: string | Req, opts?: { ignoreVary?: boolean }) => {
+        const hit = m.get(keyOf(r));
+        // Like the real Cache API: a cached `Vary: Origin` response only matches when Vary is ignored.
+        return hit && (!hit.varyOrigin || opts?.ignoreVary) ? hit.clone() : undefined;
+      },
       put: async (r: string | Req, v: FakeRes) => void m.set(keyOf(r), v),
     };
   };
@@ -66,7 +73,7 @@ function load(network: (url: string) => FakeRes | Promise<FakeRes>) {
     skipWaiting: vi.fn(async () => {}),
     clients: { claim: vi.fn(async () => {}) },
   };
-  new Function('self', 'caches', 'fetch', SRC)(self, caches, fetch);
+  new Function('self', 'caches', 'fetch', src)(self, caches, fetch);
   const lifecycle = async (type: 'install' | 'activate') => {
     let p: Promise<unknown> = Promise.resolve();
     listeners[type]({ waitUntil: (x: Promise<unknown>) => (p = x) });
@@ -157,6 +164,53 @@ describe('service worker (public/sw.js)', () => {
     await sw.lifecycle('activate');
     expect([...sw.store.keys()].sort()).toEqual(['hunting-__SW_VERSION__', 'someone-else']);
     expect(sw.self.clients.claim).toHaveBeenCalled();
+  });
+
+  // A build-stamped worker: BUILD_ASSETS lists every dist/assets file, incl. lazy chunks index.html never references.
+  const LAZY = ['assets/pdf-DipdKTYB.js', 'assets/pdf.worker.min-CIqJB0yW.mjs', 'assets/supabaseApi-SpuSeWSy.js', 'assets/mockApi-BeX059JV.js'];
+  const BUILT = stampServiceWorker(SRC, 'v1', ['assets/index-B2x9_aZk.js', ...LAZY, '../evil/x-AbCdEf12.js', 'assets/no-hash.js']);
+
+  it('precaches every built asset (lazy chunks too) and serves them offline without having been used online', async () => {
+    let net: (u: string) => FakeRes | Promise<FakeRes> = online;
+    const sw = load((u) => net(u), BUILT);
+    await sw.lifecycle('install');
+    const keys = [...sw.store.get('hunting-v1')!.keys()];
+    for (const p of LAZY) expect(keys).toContain(`${SCOPE}${p}`);
+    net = offline;
+    sw.fetch.mockClear();
+    for (const p of LAZY) expect((await sw.dispatch(req(p))!).body).toBe(`body of ${SCOPE}${p}`);
+    expect(sw.fetch).not.toHaveBeenCalled();
+  });
+
+  it('serves precached chunks offline even when the server sent Vary: Origin (vite preview does)', async () => {
+    let net: (u: string) => FakeRes | Promise<FakeRes> = (u) => (u.includes('/assets/') ? res(`body of ${u}`, 200, 'basic', true) : online(u));
+    const sw = load((u) => net(u), BUILT);
+    await sw.lifecycle('install');
+    net = offline;
+    expect((await sw.dispatch(req(LAZY[0]))!).body).toBe(`body of ${SCOPE}${LAZY[0]}`);
+  });
+
+  it('keeps the never-cache rules for listed assets: nothing outside ./assets/ or without a content hash is precached', async () => {
+    const sw = load(online, BUILT);
+    await sw.lifecycle('install');
+    const fetched = sw.fetch.mock.calls.map(([r]) => keyOf(r));
+    expect(fetched.some((u) => u.includes('evil'))).toBe(false);
+    expect(fetched.some((u) => u.endsWith('no-hash.js'))).toBe(false);
+  });
+
+  it('one failing asset (404 or network error) does not abort the install; the rest are cached', async () => {
+    const sw = load((u) => {
+      if (u.includes('pdf.worker')) return res('gone', 404);
+      if (u.includes('supabaseApi')) return Promise.reject(new TypeError('Failed to fetch'));
+      return online(u);
+    }, BUILT);
+    await sw.lifecycle('install');
+    const keys = [...sw.store.get('hunting-v1')!.keys()];
+    expect(keys).toContain(`${SCOPE}assets/pdf-DipdKTYB.js`);
+    expect(keys).toContain(`${SCOPE}assets/mockApi-BeX059JV.js`);
+    expect(keys).not.toContain(`${SCOPE}assets/pdf.worker.min-CIqJB0yW.mjs`);
+    expect(keys).not.toContain(`${SCOPE}assets/supabaseApi-SpuSeWSy.js`);
+    expect(sw.self.skipWaiting).toHaveBeenCalled();
   });
 
   it('install fails (so the old worker stays) when index.html cannot be fetched', async () => {

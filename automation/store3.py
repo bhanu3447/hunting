@@ -168,6 +168,11 @@ class PostgrestPhase3:
             filters["status"] = f"eq.{status}"
         return self.count_rows("generation_requests", user_id, filters)
 
+    def count_paused_drafts(self, user_id: str, since: datetime) -> int:
+        """Drafts written since `since` whose AI call was paused (quota): jd_analysis.quota_paused = true."""
+        return self.count_rows("resume_versions", user_id, {"created_at": f"gte.{since.isoformat()}",
+                                                            "jd_analysis->>quota_paused": "eq.true"})
+
     def insert_generation_requests(self, rows: list[dict]) -> None:
         if rows:
             self._req("POST", "generation_requests", json=rows, prefer="return=minimal")
@@ -192,6 +197,7 @@ class MemoryPhase3:
         self.usage_tokens: dict[tuple[str, str], tuple[int, int]] = {}
         self.master_resumes: dict[str, str] = {}
         self.gen_requests: list[dict] = []
+        self.versions: list[dict] = []  # resume_versions: user_id, created_at, jd_analysis
 
     def get_companies(self, user_id: str, norm_names: list[str]) -> dict[str, dict]:
         return {n: self.companies[(user_id, n)] for n in norm_names if (user_id, n) in self.companies}
@@ -302,6 +308,10 @@ class MemoryPhase3:
     def count_generation_requests(self, user_id: str, since: datetime, status: str | None = None) -> int:
         return sum(1 for r in self.gen_requests if r["user_id"] == user_id and _when(r["requested_at"]) >= since
                    and (status is None or r.get("status") == status))
+
+    def count_paused_drafts(self, user_id: str, since: datetime) -> int:
+        return sum(1 for v in self.versions if v["user_id"] == user_id and _when(v["created_at"]) >= since
+                   and (v.get("jd_analysis") or {}).get("quota_paused") is True)
 
     def insert_generation_requests(self, rows: list[dict]) -> None:
         self.gen_requests.extend({"status": "pending", **r} for r in rows)

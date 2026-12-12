@@ -52,16 +52,22 @@ def auto_generate(store, user_id: str, scored: list[dict], new_ids: set[str], no
 
 
 def quota_notes(store, user_id: str, now: datetime) -> list[dict]:
-    """quota_exhausted (one per IST day) once today's AI usage reached the daily limit or a request was paused."""
+    """quota_exhausted (one per IST day) once today's AI usage reached the daily limit or a draft was paused.
+    The worker marks a paused request `done` and flags its draft (`resume_versions.jd_analysis.quota_paused`),
+    so paused drafts count as well as requests in status `quota_paused` (a 429 can pause below the limit)."""
     settings = store.get_ai_settings(user_id)
+    if not settings.get("ai_enabled", True):
+        return []
     limit = int(settings.get("ai_daily_request_limit") or 0)
-    if not settings.get("ai_enabled", True) or limit <= 0:
-        return []
     used = store.ai_usage_on(user_id, now.astimezone(UTC).date())
-    paused = store.count_generation_requests(user_id, _utc_midnight(now), "quota_paused")
-    if used < limit and not paused:
+    since = _utc_midnight(now)
+    paused = (store.count_generation_requests(user_id, since, "quota_paused")
+              + store.count_paused_drafts(user_id, since))
+    over = limit > 0 and used >= limit
+    if not over and not paused:
         return []
+    body = (f"{used}/{limit} AI requests used" if over or limit <= 0 else
+            f"AI provider quota hit ({paused} draft(s) paused, {used}/{limit} used)")
     day = ist_day(now).isoformat()
     return [note(user_id, "quota_exhausted", "AI quota exhausted for today",
-                 f"{used}/{limit} AI requests used; drafts fall back to rules until the quota resets",
-                 "#/usage", f"quota_exhausted:{day}")]
+                 f"{body}; drafts fall back to rules until the quota resets", "#/usage", f"quota_exhausted:{day}")]

@@ -101,6 +101,38 @@ def test_quota_exhausted_from_paused_request_in_pipeline():
         "quota_exhausted:2026-12-11"]
 
 
+def test_quota_exhausted_from_paused_draft_worker_marks_done():
+    """The worker marks a paused request `done` and flags the draft; that alone must fire the note,
+    also with a daily limit of 0 (every AI call paused) and below the limit (provider 429)."""
+    for limit, used in ((0, 0), (50, 3)):
+        s = store_with(ai_daily_request_limit=limit)
+        s.usage[(U, NOW.date().isoformat())] = used
+        s.gen_requests.append({"user_id": U, "job_id": "j", "status": "done", "requested_at": NOW})
+        assert px.quota_notes(s, U, NOW) == []
+        s.versions.append({"user_id": U, "created_at": NOW - timedelta(days=1), "jd_analysis": {"quota_paused": True}})
+        s.versions.append({"user_id": U, "created_at": NOW, "jd_analysis": {"quota_paused": False}})
+        assert px.quota_notes(s, U, NOW) == []  # yesterday's paused draft / unpaused draft today: no note
+        s.versions.append({"user_id": U, "created_at": NOW, "jd_analysis": {"quota_paused": True}})
+        rows = px.quota_notes(s, U, NOW)
+        assert [r["dedup_key"] for r in rows] == ["quota_exhausted:2026-12-11"]
+        assert f"{used}/{limit}" in rows[0]["body"]
+    assert px.quota_notes(store_with(ai_daily_request_limit=0), U, NOW) == []  # limit 0, nothing paused
+
+
+def test_postgrest_count_paused_drafts_filter():
+    from automation.store3 import PostgrestPhase3
+
+    class Fake(PostgrestPhase3):
+        def count_rows(self, table, user_id, filters):
+            self.seen = (table, user_id, filters)
+            return 1
+
+    f = Fake()
+    assert f.count_paused_drafts(U, NOW) == 1
+    assert f.seen == ("resume_versions", U, {"created_at": f"gte.{NOW.isoformat()}",
+                                            "jd_analysis->>quota_paused": "eq.true"})
+
+
 def test_company_stale_after_14_days():
     now = datetime(2026, 12, 20, tzinfo=UTC)
     assert not is_stale({"last_verified_at": (now - timedelta(days=13)).isoformat()}, now)

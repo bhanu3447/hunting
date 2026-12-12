@@ -21,6 +21,8 @@ Parity notes (resolutions of spec details, mirror these in TS):
 - Role order (2026-12-12): role_mismatch_keywords hit in title (keyword hit, file order, skipping any keyword that
   hits inside a lowercase target role) -> 0 + flag role_mismatch + score capped at role_mismatch_max_score; else
   seniority_keywords hit (same skip) and years_experience known and < seniority_min_years -> 20; else old rules.
+  role_mismatch_unless (2026-12-12): each group's keywords are skipped when the title also hits one of the group's
+  `unless` keywords (frontend/ui words vs backend / full stack), checked with the same keyword-hit rule.
 """
 from __future__ import annotations
 
@@ -191,7 +193,15 @@ def _role_mismatch(title: str, prefs: dict, rules: dict, key: str) -> str | None
     """First rules[key] keyword hit in the (lowercase) title that no target role contains, else None.
     A keyword inside one of the user's own target roles (e.g. target "Data Engineer") never counts."""
     targets = [r.strip().lower() for r in prefs.get("target_roles") or [] if r.strip()]
-    return next((k for k in rules.get(key, []) if hit(title, k) and not any(hit(r, k) for r in targets)), None)
+    skip = _unless_skipped(title, rules) if key == "role_mismatch_keywords" else set()
+    return next((k for k in rules.get(key, [])
+                 if k not in skip and hit(title, k) and not any(hit(r, k) for r in targets)), None)
+
+
+def _unless_skipped(title: str, rules: dict) -> set[str]:
+    """role_mismatch_unless groups: their keywords do not count when the title also hits one of the group's
+    `unless` keywords (e.g. "Backend/Frontend Engineer", "Full Stack Frontend Developer" are not frontend-only)."""
+    return {k for g in rules.get("role_mismatch_unless", []) if any_hit(title, g["unless"]) for k in g["keywords"]}
 
 
 def _role(job: dict, prefs: dict, profile: dict, matched: list[str], rules: dict) -> dict:

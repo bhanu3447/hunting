@@ -138,6 +138,9 @@ describe('role rule (role_mismatch_keywords + seniority_keywords, KB §4)', () =
     ['Software Engineer (Java)', null],
     ['Spring Boot Developer', null],
     ['Software Engineer, Data Platform', null],
+    ['Frontend Software Engineer', 'frontend software engineer'],
+    ['UI Software Engineer', 'ui software engineer'],
+    ['Senior Software Engineer - Frontend', 'frontend'],
   ])('%s', (title, kw) => {
     const r = scoreJob({ title, description: 'Remote. Java, Spring Boot, Kafka. Full-time.' }, prof, prefs);
     expect(r.breakdown.flags.includes('role_mismatch')).toBe(kw !== null);
@@ -149,6 +152,14 @@ describe('role rule (role_mismatch_keywords + seniority_keywords, KB §4)', () =
       expect(r.breakdown.reasons_avoid).toContain(`Title is a "${kw}" role, not one of your target roles`);
     }
   });
+  it.each(['Backend/Frontend Engineer', 'Full Stack (Java + React)', 'Full-Stack Frontend Developer', 'Java Backend + Frontend Developer'])(
+    'role_mismatch_unless: %s is a mixed role, not frontend-only', (title) => {
+      const r = scoreJob({ title }, prof, prefs);
+      expect(r.breakdown.flags).not.toContain('role_mismatch');
+      expect(r.breakdown.components.role.score).toBeGreaterThan(0);
+      expect(scoreJob({ title: `Engineering Manager, ${title}` }, prof, prefs).breakdown.flags).toContain('role_mismatch');
+    },
+  );
   it('seniority: only when years are known and below the threshold', () => {
     const job = { title: 'Staff Software Engineer' };
     expect(scoreJob(job, { years_experience: 3.5 }, prefs).breakdown.components.role.score).toBe(20);

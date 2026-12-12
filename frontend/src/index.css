@@ -1094,6 +1094,32 @@ main .demo-badge {
 .chip-remove {
   min-width: 1rem;
 }
+/* Chip x (ChipsInput): wrapped chip rows are 24px + 6px gap = 30px apart, so a 40px-tall box would overlap the x of the
+ * row above/below (the later one wins the tap). Hit area is 40 wide x 30 tall instead: >= 24px with no overlap, i.e.
+ * WCAG 2.5.8 (target size minimum) via size + spacing, visuals unchanged. */
+.chip-remove::after {
+  min-height: 30px;
+}
+/* Skip link (keyboard only, shown on focus): 37px -> 40px tall */
+.skip-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+/* Phone nav drawer: rows were 36px with a 2px gap, so a 40px pseudo box would overlap the neighbour. Instead each row is
+ * 40px (2px transparent top/bottom border + gap 0) and the highlight is clipped to the padding box: it still paints
+ * 36px, the active ::before bar (top/bottom 8px of the padding box) and the focus outline (-2px offset) are unchanged. */
+@media (max-width: 767px) {
+  nav[aria-label='Main'] .nav-link {
+    min-height: 40px;
+    border-top: 2px solid transparent;
+    border-bottom: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  nav[aria-label='Main'] div:has(> .nav-link) {
+    gap: 0;
+  }
+}
 
 /* ---- Unified badges: ONE recipe for every pill (status, category, score, flags, DEMO, skills, tokens) ----
  * Use <Badge tone=...> (components/Badge.tsx) or badgeClass() (lib/badge.ts). Tones are set as --badge-* custom

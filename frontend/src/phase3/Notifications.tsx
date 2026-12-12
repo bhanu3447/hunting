@@ -1,4 +1,5 @@
 import { Badge } from '../components/Badge';
+import { TAP_LINK_CLASS } from '../lib/tap';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useApp } from '../app/context';
@@ -83,7 +84,7 @@ export function NotificationsPage() {
                     <span>{NOTIFICATION_KIND_LABEL[n.kind] ?? n.kind}</span>
                     <span>{fmtDateTime(n.created_at)}</span>
                   </p>
-                  <p className="mt-1 break-words font-medium">{to ? <Link to={to} onClick={() => !n.read_at && run(() => api3.markRead(n.id))} className="hover:underline">{n.title}</Link> : n.title}</p>
+                  <p className="mt-1 break-words font-medium">{to ? <Link to={to} onClick={() => !n.read_at && run(() => api3.markRead(n.id))} className={`hover:underline ${TAP_LINK_CLASS}`}>{n.title}</Link> : n.title}</p>
                   {n.body && <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-400">{n.body}</p>}
                 </div>
                 {!n.read_at && (

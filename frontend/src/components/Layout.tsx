@@ -7,6 +7,7 @@ import { phase5Routes } from '../phase5/routes';
 import { InfinityMark, NavIcon } from './icons';
 import { DemoBadge } from './ui';
 import { useModal } from './useModal';
+import { TAP_TARGET_CLASS } from '../lib/tap';
 
 const NAV = [
   { to: '/', label: 'Dashboard' },
@@ -125,7 +126,7 @@ export function Layout() {
           </div>
           {api.mode === 'mock' && <DemoBadge />}
           <div className="ml-auto flex items-center gap-1.5">
-            <button className="btn-secondary whitespace-nowrap" onClick={() => api.signOut().catch(() => toast('Sign out failed', 'error'))}>
+            <button className={`btn-secondary whitespace-nowrap ${TAP_TARGET_CLASS}`} onClick={() => api.signOut().catch(() => toast('Sign out failed', 'error'))}>
               Sign out
             </button>
           </div>

@@ -2,7 +2,8 @@
 <html><head><meta charset="utf-8"><title>Greenhouse-style application (MIMIC fixture, not a live site)</title>
 <style>.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style></head>
 <body>
-<!-- Structure copied from LIVE job-boards.greenhouse.io forms on 2026-12-12 (gitlab, anthropic, databricks embed):
+<!-- Structure copied from LIVE job-boards.greenhouse.io forms on 2026-12-12 (gitlab, anthropic, databricks embed; phone/country
+     widget and GDPR demographic consent from wolt, monzo, celonis, contentful):
      inputs have ids but no name; custom questions input#question_<n> with aria-label + label[for]; resume and
      cover letter are visually-hidden file inputs; invisible reCAPTCHA Enterprise badge; submit button[type=submit]. -->
 <h1>Backend Engineer (mimic of a Greenhouse job-board form)</h1>
@@ -10,7 +11,17 @@
   <label id="first_name-label" for="first_name">First Name*</label><input id="first_name" type="text" aria-label="First Name" aria-required="true" required>
   <label id="last_name-label" for="last_name">Last Name*</label><input id="last_name" type="text" aria-label="Last Name" aria-required="true" required>
   <label id="email-label" for="email">Email*</label><input id="email" type="text" aria-label="Email" aria-required="true" required>
-  <label id="phone-label" for="phone">Phone</label><input id="phone" class="iti__tel-input" type="tel" aria-label="Phone" aria-required="false">
+  <!-- Phone block copied from LIVE wolt/monzo/celonis/contentful forms 2026-12-12: a separate required "Country"
+       react-select combobox (input#country role=combobox) plus an intl-tel-input wrapper whose flag button and
+       hidden search box pick the dial code; the number itself is input#phone[type=tel]. -->
+  <div class="phone-input"><div class="phone-input__country"><label id="country-label" for="country">Country*</label>
+    <div class="select__input-container"><input id="country" type="text" role="combobox" aria-required="true" aria-expanded="false" autocomplete="off" required></div></div>
+  <div class="phone-input__phone"><label id="phone-label" for="phone">Phone*</label>
+    <div class="iti iti--allow-dropdown iti--show-flags iti--inline-dropdown"><div class="iti__country-container">
+      <button type="button" class="iti__selected-country" aria-expanded="false" aria-label="Select country" title="Select country"><div class="iti__flag iti__globe"></div></button>
+      <div id="iti-0__dropdown-content" class="iti__dropdown-content iti__hide" role="dialog" style="display:none">
+        <input id="iti-0__search-input" type="search" class="iti__search-input" placeholder="Search" role="combobox" aria-label="Search" autocomplete="off"></div></div>
+    <input id="phone" class="iti__tel-input" type="tel" aria-label="Phone" aria-required="true" maxlength="255" autocomplete="off" required></div></div></div>
   <div class="file-upload"><div class="label">Resume/CV*</div>
     <button type="button">Attach</button><label class="visually-hidden" for="resume">Attach</label>
     <input id="resume" class="visually-hidden" type="file" accept=".pdf,.doc,.docx,.txt,.rtf">
@@ -22,13 +33,17 @@
   <label id="question_1-label" for="question_1">LinkedIn Profile</label><input id="question_1" type="text" aria-label="LinkedIn Profile">
   <label id="question_2-label" for="question_2">What is your expected CTC?*</label><input id="question_2" type="text" aria-label="What is your expected CTC?" aria-required="true" required>
   <label><input type="checkbox" id="gdpr_consent"> I consent to the processing of my data under the Privacy Policy</label>
+  <!-- Live wolt/monzo (Greenhouse built-in GDPR demographic consent, 2026-12-12). -->
+  <input type="checkbox" id="gdpr_demographic_data_consent_given_1" name="gdpr_demographic_data_consent_given" value="1" required>
+  <label for="gdpr_demographic_data_consent_given_1">By checking this box, I consent to Example collecting, storing, and processing my responses to the demographic data surveys above.*</label>
   <textarea id="g-recaptcha-response-100000" name="g-recaptcha-response" style="display:none"></textarea>
   <button type="submit" class="btn btn--pill">Submit application</button>
 </form>
 <div><div class="grecaptcha-badge" data-style="bottomright" style="width:256px;height:60px;position:fixed;bottom:14px;right:-186px">
   <div class="grecaptcha-logo"><iframe title="reCAPTCHA" src="data:text/html,recaptcha-enterprise-anchor-invisible-mimic" width="256" height="60"></iframe></div></div></div>
 <script>
-  window.__submitted = false; window.__submitClicked = false;
+  window.__submitted = false; window.__submitClicked = false; window.__countryPicked = false;
+  document.addEventListener("click", function (e) { if (e.target.closest(".iti__selected-country, #country")) window.__countryPicked = true; }, true);
   document.addEventListener("submit", function (e) { window.__submitted = true; e.preventDefault(); }, true);
   document.addEventListener("click", function (e) { if (e.target.closest("[type=submit],button:not([type=button]),[data-submit]")) { window.__submitClicked = true; e.preventDefault(); } }, true);
   var q = new URLSearchParams(location.search).get("blocker"), host = document.getElementById("app");

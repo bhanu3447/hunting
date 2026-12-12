@@ -12,7 +12,33 @@ permissions:
   contents: read
 
 jobs:
+  # Cheap poll OUTSIDE the discover group: GitHub keeps only one pending run per concurrency group, so a
+  # requests job that joined the group with nothing to do could replace (cancel) a queued discover run
+  # (seen 2026-12-12, run 49006978075). Only enter the group when a request is actually pending.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      pending: ${{ steps.poll.outputs.pending }}
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Any unprocessed automation_requests?
+        id: poll
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "pending=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          body=$(curl -sfS --max-time 30 \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            "$SUPABASE_URL/rest/v1/automation_requests?select=id&processed_at=is.null&limit=1") || body=error
+          # On a failed poll, fall through to the real job (fail open, as before).
+          if [ "$body" = "[]" ]; then echo "pending=false"; else echo "pending=true"; fi >> "$GITHUB_OUTPUT"
+
   requests:
+    needs: check
+    if: needs.check.outputs.pending == 'true'
     runs-on: ubuntu-latest
     # Same group as discover.yml's discover job: never two writers at once; queued, not cancelled.
     concurrency:
@@ -49,6 +75,8 @@ jobs:
   # A run-now request may auto-queue drafts for new Excellent jobs: drain the queue right after.
   generate:
     needs: requests
-    if: ${{ !cancelled() }}
+    # Runs after a real requests job (also if it failed); a poll with nothing pending skips it (generate.yml
+    # has its own :44 backstop and discover runs it hourly).
+    if: ${{ !cancelled() && needs.requests.result != 'skipped' }}
     uses: ./.github/workflows/generate.yml
     secrets: inherit

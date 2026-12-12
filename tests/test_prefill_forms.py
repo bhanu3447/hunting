@@ -142,7 +142,10 @@ def test_declaration_checkboxes_are_never_ticked():
 
     labels = ["I declare that the information is true", "I agree to the Terms and Conditions",
               "I consent to data processing", "Privacy Policy", "I acknowledge the agreement", "Terms of use",
-              "I confirm I have read the above."]  # last one: live Ashby form, 2026-12-12
+              "I confirm I have read the above.",  # live Ashby form, 2026-12-12
+              # live Greenhouse GDPR demographic consent (wolt, monzo), 2026-12-12
+              "By checking this box, I consent to Monzo collecting, storing, and processing my responses to the "
+              "demographic data surveys above."]
     assert all(is_declaration_label(x) for x in labels)
     assert not is_declaration_label("LinkedIn profile") and not is_declaration_label(None)
     assert not any(may_tick(x) for x in labels + ["anything", None])

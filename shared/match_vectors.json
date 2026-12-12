@@ -1768,6 +1768,382 @@
     }
   },
   {
+    "name": "role_mismatch_frontend_software_engineer",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Frontend Software Engineer",
+      "description": "Remote, India. Full-time. Java, Spring Boot, REST, Angular, TypeScript. 2-5 years.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Java Developer",
+        "Backend Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "eligible",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": 2.0,
+        "max_experience": 5.0
+      },
+      "score": 49,
+      "category": "low",
+      "ineligible": false,
+      "flags": [
+        "role_mismatch"
+      ],
+      "matched_skills": [
+        "angular",
+        "java",
+        "rest",
+        "spring",
+        "spring boot"
+      ],
+      "missing_skills": [
+        "typescript"
+      ],
+      "components": {
+        "skills": 83.33333333333333,
+        "experience": 100,
+        "remote": 100,
+        "role": 0,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "role_mismatch_frontend_suffix",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Senior Software Engineer - Frontend",
+      "description": "Remote. Angular, TypeScript, Java, REST. Full-time.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Software Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "unknown",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": null,
+        "max_experience": null
+      },
+      "score": 49,
+      "category": "low",
+      "ineligible": false,
+      "flags": [
+        "role_mismatch"
+      ],
+      "matched_skills": [
+        "angular",
+        "java",
+        "rest"
+      ],
+      "missing_skills": [
+        "typescript"
+      ],
+      "components": {
+        "skills": 75.0,
+        "experience": 50,
+        "remote": 80,
+        "role": 0,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "role_mismatch_unless_backend_frontend",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Backend/Frontend Engineer",
+      "description": "Remote, India. Java, Spring Boot, Angular. 3-5 years. Full-time.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Java Developer",
+        "Backend Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "eligible",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": 3.0,
+        "max_experience": 5.0
+      },
+      "score": 91,
+      "category": "excellent",
+      "ineligible": false,
+      "flags": [],
+      "matched_skills": [
+        "angular",
+        "java",
+        "spring",
+        "spring boot"
+      ],
+      "missing_skills": [],
+      "components": {
+        "skills": 100.0,
+        "experience": 100,
+        "remote": 100,
+        "role": 60,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
+    "name": "role_mismatch_unless_full_stack_frontend",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Full Stack Developer (Java + React frontend)",
+      "description": "Remote, India. Java, Spring Boot, React. 3-5 years. Full-time.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": null,
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Java Developer",
+        "Backend Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "remote",
+        "india_eligibility": "eligible",
+        "employment_type": "full_time",
+        "payroll_type": "unknown",
+        "min_experience": 3.0,
+        "max_experience": 5.0
+      },
+      "score": 82,
+      "category": "good",
+      "ineligible": false,
+      "flags": [],
+      "matched_skills": [
+        "java",
+        "spring",
+        "spring boot"
+      ],
+      "missing_skills": [
+        "react"
+      ],
+      "components": {
+        "skills": 75.0,
+        "experience": 100,
+        "remote": 100,
+        "role": 60,
+        "employment": 100,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
     "name": "role_mismatch_skipped_when_target_role_has_keyword",
     "job": {
       "source": "manual",

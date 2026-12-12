@@ -9,6 +9,7 @@ import { ResumePreview } from './components';
 import { MASTER } from './fixtures';
 import { phase2Routes } from './routes';
 import { validate } from './rules';
+import type { GenerationRequest } from './types';
 
 const JOB_ID = 'demo-job-1';
 
@@ -34,6 +35,18 @@ async function seedConfirmedMaster() {
   const api2 = new MockPhase2Api();
   await api2.confirmStructured(MASTER);
   return api2;
+}
+
+/** What resume/worker.py leaves behind when the AI quota is hit: a rules draft with jd_analysis.quota_paused and
+ *  the request marked `done` (never status 'quota_paused'). */
+async function seedWorkerQuotaPaused(api2: MockPhase2Api, quotaPaused = true) {
+  const jd = { keywords: [], required: [], preferred: [], responsibilities: [], seniority: '', notes: ['AI quota reached'], quota_paused: quotaPaused };
+  const v = await api2.saveVersion({ job_id: JOB_ID, content: MASTER, cover_letter: '', jd_analysis: jd, keyword_coverage: null, estimated_score: 70, generator: 'rules', validation: validate(MASTER, MASTER) });
+  const r = await api2.requestGeneration(JOB_ID, true);
+  const key = 'hunting.mock.phase2.v1';
+  const state = JSON.parse(localStorage.getItem(key)!) as { requests: GenerationRequest[] };
+  Object.assign(state.requests.find((x) => x.id === r.id)!, { status: 'done', result_version_id: v.id, processed_at: new Date().toISOString() });
+  localStorage.setItem(key, JSON.stringify(state));
 }
 
 describe('ResumePreview', () => {
@@ -89,6 +102,23 @@ describe('ResumeBuilderPage (mock)', () => {
     expect((await api2.listRequests(JOB_ID))[0]).toMatchObject({ use_ai: true, status: 'pending' });
   });
 
+  it('shows Paused when the worker saved a quota_paused draft (request status done)', async () => {
+    const api2 = await seedConfirmedMaster();
+    await seedWorkerQuotaPaused(api2);
+    expect((await api2.listRequests(JOB_ID))[0]).toMatchObject({ status: 'done', quota_paused: true });
+    await renderAt(`/resume/builder/${JOB_ID}`);
+    expect(await screen.findByText(/Paused: AI quota reached/)).toBeInTheDocument();
+  });
+
+  it('shows Done when the result draft was not quota paused', async () => {
+    const api2 = await seedConfirmedMaster();
+    await seedWorkerQuotaPaused(api2, false);
+    expect((await api2.listRequests(JOB_ID))[0]).toMatchObject({ status: 'done', quota_paused: false });
+    await renderAt(`/resume/builder/${JOB_ID}`);
+    expect(await screen.findByText('Done')).toBeInTheDocument();
+    expect(screen.queryByText(/Paused: AI quota reached/)).toBeNull();
+  });
+
   it('asks to confirm the master resume first', async () => {
     await renderAt(`/resume/builder/${JOB_ID}`);
     expect(await screen.findByText(/Confirm your master resume first/)).toBeInTheDocument();
@@ -114,6 +144,15 @@ describe('UsagePage (mock)', () => {
     expect(await screen.findByText('AI generation is turned off.')).toBeInTheDocument();
     expect(screen.getByText(/Manual AI/)).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Today — AI requests' })).toBeInTheDocument();
+  });
+});
+
+describe('UsagePage quota paused (mock)', () => {
+  it('shows Paused from a worker draft with jd_analysis.quota_paused', async () => {
+    const api2 = await seedConfirmedMaster();
+    await seedWorkerQuotaPaused(api2);
+    await renderAt('/usage');
+    expect(await screen.findByText(/free-tier quota as exhausted/)).toBeInTheDocument();
   });
 });
 

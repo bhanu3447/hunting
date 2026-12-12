@@ -209,8 +209,19 @@
     "front-end developer",
     "front end engineer",
     "front end developer",
+    "frontend software engineer",
+    "frontend software developer",
+    "front-end software engineer",
+    "front-end software developer",
+    "front end software engineer",
+    "front end software developer",
     "ui engineer",
     "ui developer",
+    "ui software engineer",
+    "ui software developer",
+    "frontend",
+    "front-end",
+    "front end",
     "android",
     "ios",
     "mobile engineer",
@@ -227,6 +238,39 @@
     "recruiter",
     "designer",
     "technical writer"
+  ],
+  "role_mismatch_unless": [
+    {
+      "keywords": [
+        "frontend engineer",
+        "frontend developer",
+        "front-end engineer",
+        "front-end developer",
+        "front end engineer",
+        "front end developer",
+        "frontend software engineer",
+        "frontend software developer",
+        "front-end software engineer",
+        "front-end software developer",
+        "front end software engineer",
+        "front end software developer",
+        "ui engineer",
+        "ui developer",
+        "ui software engineer",
+        "ui software developer",
+        "frontend",
+        "front-end",
+        "front end"
+      ],
+      "unless": [
+        "backend",
+        "back-end",
+        "back end",
+        "full stack",
+        "full-stack",
+        "fullstack"
+      ]
+    }
   ],
   "role_mismatch_max_score": 49,
   "seniority_keywords": [

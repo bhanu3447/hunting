@@ -7,6 +7,7 @@ import { Skeleton } from './components';
 import { errorMessage } from '../lib/data';
 import { fmtDateTime } from '../lib/format';
 import type { JobWithMatch } from '../lib/types';
+import { isQuotaPaused } from './api';
 import { buildRulesVersion, buildVersion, type GenContext } from './generate';
 import { builderUrl } from './paths';
 import { analyzeJd, buildTailorPrompt, parseAiResume } from './rules';
@@ -68,7 +69,7 @@ function RequestStatus({ requests, mock }: { requests: GenerationRequest[]; mock
   };
   return (
     <p className="text-sm text-slate-600 dark:text-slate-400" role="status">
-      AI request ({fmtDateTime(r.requested_at)}): <strong>{text[r.status] ?? r.status}</strong>
+      AI request ({fmtDateTime(r.requested_at)}): <strong>{text[isQuotaPaused(r) ? 'quota_paused' : r.status] ?? r.status}</strong>
     </p>
   );
 }

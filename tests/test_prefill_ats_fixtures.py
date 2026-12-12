@@ -60,7 +60,7 @@ def _state(page):
       if (attached.length) head = new TextDecoder().decode(
         new Uint8Array(await attached[0].files[0].arrayBuffer()).slice(0, 5));
       return {
-        submitted: window.__submitted, submitClicked: window.__submitClicked,
+        submitted: window.__submitted, submitClicked: window.__submitClicked, countryPicked: !!window.__countryPicked,
         values: Object.fromEntries([...document.querySelectorAll(
           'input:not([type=file]):not([type=checkbox]):not([type=hidden]),textarea:not([name=g-recaptcha-response])')]
           .map(e => [e.name || e.id, e.value])),
@@ -107,3 +107,15 @@ def test_mimic_form_stops_at_captcha_or_login(name, blocker, tmp_path):
     assert state["fileCount"] == 0 and not any(state["checked"])
     assert all(v == "" for v in state["values"].values())
     assert state["submitted"] is False and state["submitClicked"] is False
+
+
+@local
+def test_greenhouse_phone_country_widget_and_gdpr_consent_left_alone(tmp_path):
+    """Live job-boards forms (wolt, monzo, celonis, contentful; 2026-12-12): the number goes into input#phone[type=tel]
+    only; the intl-tel-input flag button / search box and the separate Country combobox are never touched (left
+    for the user, highlighted as required), and the GDPR demographic consent box stays unticked."""
+    state = _run("greenhouse", tmp_path)["inspect"]
+    assert state["values"]["phone"] == "+91 90000 00000"
+    assert state["values"]["country"] == "" and state["values"]["iti-0__search-input"] == ""
+    assert state["countryPicked"] is False
+    assert len(state["checked"]) == 2 and not any(state["checked"])

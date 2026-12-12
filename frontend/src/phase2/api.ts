@@ -62,12 +62,23 @@ export function usageHistory(rows: { day: string; requests: number }[], days = 1
   });
 }
 
+/** Paused by the AI quota: status 'quota_paused' (kept for old rows) or the result draft's jd_analysis.quota_paused. */
+export function isQuotaPaused(r: GenerationRequest): boolean {
+  return r.status === 'quota_paused' || r.quota_paused === true;
+}
+
+/** Copies each result draft's jd_analysis.quota_paused onto its request (see GenerationRequest.quota_paused). */
+export function withQuotaPaused(requests: GenerationRequest[], versions: Pick<ResumeVersion, 'id' | 'jd_analysis'>[]): GenerationRequest[] {
+  const paused = new Set(versions.filter((v) => v.jd_analysis?.quota_paused === true).map((v) => v.id));
+  return requests.map((r) => ({ ...r, quota_paused: r.result_version_id !== null && paused.has(r.result_version_id) }));
+}
+
 /** Why AI generation is paused right now, or null. */
 export function quotaState(s: AiSettings, u: UsageSummary, requests: GenerationRequest[], now = Date.now()): string | null {
   if (!s.ai_enabled) return 'AI generation is turned off.';
   if (u.today.requests >= s.ai_daily_request_limit) return 'Daily AI request limit reached — AI generation is paused until tomorrow.';
   if (u.month.requests >= s.ai_monthly_request_limit) return 'Monthly AI request limit reached — AI generation is paused until next month.';
-  if (requests.some((r) => r.status === 'quota_paused' && now - Date.parse(r.requested_at) < DAY_MS)) return 'The AI provider reported its free-tier quota as exhausted — requests are paused.';
+  if (requests.some((r) => isQuotaPaused(r) && now - Date.parse(r.processed_at ?? r.requested_at) < DAY_MS)) return 'The AI provider reported its free-tier quota as exhausted — requests are paused.';
   return null;
 }
 
@@ -151,7 +162,9 @@ export class MockPhase2Api implements Phase2Api {
     });
   }
   async listRequests(jobId?: string) {
-    return this.load().requests.filter((r) => !jobId || r.job_id === jobId).sort((a, b) => b.requested_at.localeCompare(a.requested_at));
+    const s = this.load();
+    const rows = s.requests.filter((r) => !jobId || r.job_id === jobId).sort((a, b) => b.requested_at.localeCompare(a.requested_at));
+    return withQuotaPaused(rows, s.versions);
   }
   async getSettings() {
     return this.load().settings;
@@ -248,7 +261,11 @@ export class SupabasePhase2Api implements Phase2Api {
   async listRequests(jobId?: string) {
     let q = (await this.sb()).from('generation_requests').select('*').order('requested_at', { ascending: false }).limit(100);
     if (jobId) q = q.eq('job_id', jobId);
-    return check(await q) as GenerationRequest[];
+    const rows = check(await q) as GenerationRequest[];
+    const ids = [...new Set(rows.map((r) => r.result_version_id).filter((id): id is string => id !== null))];
+    if (!ids.length) return withQuotaPaused(rows, []);
+    const versions = check(await (await this.sb()).from('resume_versions').select('id,jd_analysis').in('id', ids)) as Pick<ResumeVersion, 'id' | 'jd_analysis'>[];
+    return withQuotaPaused(rows, versions);
   }
   async getSettings() {
     const row = check(await (await this.sb()).from('settings').select('*').maybeSingle()) as Partial<AiSettings> | null;

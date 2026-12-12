@@ -175,6 +175,10 @@ def test_role_mismatch_caps_score_and_explains():
     ("iOS Developer", "ios"), ("Director of Engineering", "director"), ("Head of Platform", "head of"),
     ("Java Developer", None), ("Backend Engineer", None), ("Software Engineer (Java)", None),
     ("Spring Boot Developer", None), ("Software Engineer, Data Platform", None), ("Senior Java Developer", None),
+    ("Frontend Software Engineer", "frontend software engineer"),
+    ("Front-End Software Engineer II", "front-end software engineer"),
+    ("Front End Software Developer", "front end software developer"), ("UI Software Engineer", "ui software engineer"),
+    ("Senior Software Engineer - Frontend", "frontend"), ("Software Engineer, Front-End Platform", "front-end"),
 ])
 def test_role_mismatch_keywords(title, expected):
     prefs = {"target_roles": ["Java Developer", "Software Engineer", "Backend Engineer", "Spring Boot Developer"]}
@@ -185,6 +189,26 @@ def test_role_mismatch_keywords(title, expected):
                                            "detail": f'Title is a "{expected}" role, not one of your target roles'}
     else:
         assert r["components"]["role"]["score"] == 100
+
+
+@pytest.mark.parametrize("title", [
+    "Backend/Frontend Engineer", "Full Stack (Java + React)", "Full-Stack Frontend Developer",
+    "Java Backend + Frontend Developer", "Fullstack Software Engineer, Frontend", "Back End / Front End Developer",
+])
+def test_role_mismatch_unless_backend_or_full_stack(title):
+    # role_mismatch_unless: a frontend/ui word next to backend / full stack is a mixed role, not frontend-only
+    prefs = {"target_roles": ["Java Developer", "Backend Engineer"]}
+    r = match({"title": title}, {"skills": ["Java"], "years_experience": 3.5}, prefs)
+    assert "role_mismatch" not in r["flags"] and r["components"]["role"]["score"] > 0
+    # the unless words only cancel their own group: other mismatch keywords still count
+    assert "role_mismatch" in match({"title": f"Engineering Manager, {title}"}, {}, prefs)["flags"]
+
+
+def test_role_mismatch_unless_groups_are_listed_keywords():
+    rules = load_rules()
+    for g in rules["role_mismatch_unless"]:
+        assert set(g["keywords"]) <= set(rules["role_mismatch_keywords"]) and g["unless"]
+        assert all(k == k.lower().strip() for k in g["keywords"] + g["unless"])
 
 
 def test_seniority_title_needs_known_years_below_threshold():
