@@ -1,3 +1,4 @@
+import { Badge } from '../components/Badge';
 import { useRef, useState, type FormEvent } from 'react';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
@@ -154,7 +155,7 @@ function Resumes() {
               <li key={r.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                 <span className="font-medium">{r.file_name}</span>
                 <span className="text-slate-500">{(r.size_bytes / 1024).toFixed(0)} KB · {fmtDate(r.created_at)}</span>
-                {r.is_master && <span className="chip bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">Master</span>}
+                {r.is_master && <Badge tone="success">Master</Badge>}
                 <span className="ml-auto flex gap-2">
                   {!r.is_master && (
                     <button className="btn-ghost" disabled={busy} onClick={() => act(() => api.setMasterResume(r.id), 'Master resume set')}>

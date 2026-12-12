@@ -1,7 +1,9 @@
 // Shared Phase 2 UI. All resume/JD text is rendered as React text nodes (escaped), never as HTML.
+import { Badge } from '../components/Badge';
 import { useRef, type ReactNode } from 'react';
 import { useModal } from '../components/useModal';
 import type { KeywordCoverage, StructuredResume, Validation } from './types';
+import { meter, type MeterLevel } from './usage';
 import { PRINT_CSS, PRINT_ROOT_ID } from './util';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -13,18 +15,52 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Single-column ATS template. `printable` marks it as the only thing window.print() outputs. */
-export function ResumePreview({ resume, printable = false }: { resume: StructuredResume; printable?: boolean }) {
+/** True when the resume has nothing a reader would see (every section and contact field empty). */
+function isBlankResume(resume: StructuredResume): boolean {
+  const c = resume.contact ?? {};
+  const has = (v: string | undefined) => !!v?.trim();
+  return (
+    !has(resume.name) &&
+    !has(resume.headline) &&
+    !has(resume.summary) &&
+    ![c.email, c.phone, c.location].some(has) &&
+    !(c.links ?? []).length &&
+    !resume.skills?.length &&
+    !resume.experience?.length &&
+    !resume.projects?.length &&
+    !resume.education?.length &&
+    !resume.certifications?.length
+  );
+}
+
+/** Shown instead of a blank sheet of paper: what will appear here and how to fill it. */
+function EmptyResumePaper({ action }: { action?: ReactNode }) {
+  return (
+    <article data-testid="resume-preview" className="resume-empty flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-6 text-center">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-cyan-300">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5M9 13h6M9 17h4" />
+      </svg>
+      <h3 className="text-base font-semibold">Your master resume is empty</h3>
+      <p className="max-w-sm text-sm text-slate-400">
+        The preview fills in as you type. Import your existing resume (PDF, DOCX or pasted text) or start with your name, skills and experience. Tailored resumes only use facts from here.
+      </p>
+      <div className="mt-1 flex flex-wrap justify-center gap-2">
+        {action ?? (
+          <a className="btn-primary" href="#/resume">
+            Fill in master resume
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** Single-column ATS template. `printable` marks it as the only thing window.print() outputs. `emptyAction` replaces the default CTA on the empty placeholder. */
+export function ResumePreview({ resume, printable = false, emptyAction }: { resume: StructuredResume; printable?: boolean; emptyAction?: ReactNode }) {
   const c = resume.contact ?? {};
   const contact = [c.email, c.phone, c.location, ...(c.links ?? [])].filter(Boolean).join('  |  ');
-  const blank = !resume.name && !resume.headline && !resume.summary && !resume.skills?.length && !resume.experience?.length;
-  if (blank) {
-    return (
-      <article data-testid="resume-preview" className="rounded-lg border border-dashed border-slate-500 p-6 text-sm text-slate-400">
-        Nothing to preview yet. Fill in the form or import a PDF and the resume appears here.
-      </article>
-    );
-  }
+  if (isBlankResume(resume)) return <EmptyResumePaper action={emptyAction} />;
   return (
     <article id={printable ? PRINT_ROOT_ID : undefined} data-testid="resume-preview" className="rounded-lg border border-slate-200 bg-white p-6 font-serif text-[13px] leading-snug text-slate-900 shadow-sm">
       {printable && <style>{PRINT_CSS}</style>}
@@ -111,10 +147,10 @@ export function CoverageView({ coverage }: { coverage: KeywordCoverage }) {
       </div>
       <div className="flex flex-wrap gap-1">
         {coverage.covered.map((k) => (
-          <span key={k} className="chip bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">✓ {k}</span>
+          <Badge key={k} tone="success" wrap>✓ {k}</Badge>
         ))}
         {coverage.missing.map((k) => (
-          <span key={k} className="chip bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200" title="Not in your master resume — not added (no fabrication)">✗ {k}</span>
+          <Badge key={k} tone="danger" wrap title="Not in your master resume — not added (no fabrication)">✗ {k}</Badge>
         ))}
       </div>
     </div>
@@ -157,10 +193,10 @@ export function ResumeDiff({ before, after, labels = ['Master', 'Tailored'] }: {
             const was = before.skills.indexOf(s);
             const moved = was !== i;
             return (
-              <li key={s} className={`chip ${was < 0 ? 'bg-rose-100 text-rose-800' : moved ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700'} dark:bg-slate-800 dark:text-slate-200`} title={was < 0 ? `Not in ${labels[0]}` : `${labels[0]} position ${was + 1}`}>
+              <Badge as="li" key={s} wrap tone={was < 0 ? 'danger' : moved ? 'info' : 'neutral'} title={was < 0 ? `Not in ${labels[0]}` : `${labels[0]} position ${was + 1}`}>
                 {i + 1}. {s}
                 {moved && was >= 0 ? ` (was ${was + 1})` : ''}
-              </li>
+              </Badge>
             );
           })}
         </ol>
@@ -219,20 +255,29 @@ export function ConfirmDialog({ open, title, children, confirmLabel, onConfirm, 
   );
 }
 
-export function UsageBar({ label, used, limit }: { label: string; used: number; limit: number }) {
-  const pct = limit > 0 ? Math.min(100, Math.round((100 * used) / limit)) : 100;
-  const color = pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-indigo-500';
+const METER_TEXT: Record<MeterLevel, string> = { ok: '', high: 'Near the limit', full: 'Limit reached', off: 'Limit is 0: AI off' };
+
+/** Usage vs limit meter: big "used / limit", remaining, a bar that turns amber at 80% and rose at 100%. */
+export function QuotaMeter({ label, used, limit, reset }: { label: string; used: number; limit: number; reset: string }) {
+  const m = meter(used, limit);
+  const status = METER_TEXT[m.level];
   return (
-    <div>
-      <div className="mb-1 flex justify-between text-sm">
-        <span>{label}</span>
-        <span>
-          {used} / {limit}
-        </span>
+    <div className={`quota-meter quota-${m.level} min-w-0 rounded-xl border p-4`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 className="text-sm font-medium text-slate-400">{label}</h3>
+        {status && <Badge tone={m.level === 'high' ? 'warn' : m.level === 'full' ? 'danger' : 'neutral'}>{status}</Badge>}
       </div>
-      <div className="h-2 overflow-hidden rounded bg-slate-200 dark:bg-slate-800" role="progressbar" aria-label={label} aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit}>
-        <div className={`h-full ${color}`} style={{ width: `${pct}%` }} />
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+        <span className="text-3xl font-semibold tabular-nums">{m.used.toLocaleString()}</span>
+        <span className="text-sm text-slate-400">/ {m.limit.toLocaleString()} requests</span>
+      </p>
+      <div className="quota-track mt-3 h-2.5 overflow-hidden rounded-full" role="progressbar" aria-label={label} aria-valuenow={m.used} aria-valuemin={0} aria-valuemax={m.limit} aria-valuetext={`${m.used} of ${m.limit} requests used${status ? `, ${status.toLowerCase()}` : ''}`}>
+        <div className="quota-fill h-full rounded-full" style={{ width: `${m.level === 'off' ? 0 : m.pct}%` }} />
       </div>
+      <p className="mt-2 flex flex-wrap justify-between gap-x-3 text-xs text-slate-400">
+        <span>{m.level === 'off' ? 'Raise the limit below to allow AI' : `${m.remaining.toLocaleString()} left · ${m.pct}% used`}</span>
+        <span>{reset}</span>
+      </p>
     </div>
   );
 }

@@ -89,12 +89,43 @@ describe('urls', () => {
   });
 });
 
+// Same vectors as tests/test_normalize.py: Python and TS templates must stay identical (KB §3).
+const SEARCH_REMOTE = [
+  'https://www.linkedin.com/jobs/search/?keywords=Java%20Developer&location=India&f_WT=2&sortBy=DD',
+  'https://www.naukri.com/java-developer-jobs?k=Java%20Developer&wfhType=2&experience=2',
+  'https://www.instahyre.com/search-jobs?skills=Java%20Developer&location=Work%20From%20Home',
+  'https://cutshort.io/search-jobs?free_text=Java%20Developer',
+  'https://wellfound.com/role/r/java-developer',
+  'https://www.hirist.com/search/java-developer-jobs',
+  'https://www.foundit.in/srp/results?query=Java%20Developer&locations=Remote',
+  'https://in.indeed.com/jobs?q=Java%20Developer&l=Remote&sort=date',
+];
+const SEARCH_ONSITE = [
+  'https://www.linkedin.com/jobs/search/?keywords=backend%20%26%20api&location=Pune&sortBy=DD',
+  'https://www.naukri.com/backend-api-jobs-in-pune?k=backend%20%26%20api&l=Pune&experience=0',
+  'https://www.instahyre.com/search-jobs?skills=backend%20%26%20api&location=Pune',
+  'https://cutshort.io/search-jobs?free_text=backend%20%26%20api',
+  'https://wellfound.com/role/l/backend-api/pune',
+  'https://www.hirist.com/search/backend-api-jobs',
+  'https://www.foundit.in/srp/results?query=backend%20%26%20api&locations=Pune',
+  'https://in.indeed.com/jobs?q=backend%20%26%20api&l=Pune&sort=date',
+];
+
 describe('search links', () => {
   it('one link per portal per role, all https and encoded', () => {
     const links = buildSearchLinks({ target_roles: ['java developer', 'backend & api'], locations: ['India'], work_modes: ['remote'], min_experience: 2 });
     expect(links).toHaveLength(PORTALS.length * 2);
     expect(links.every((l) => l.url.startsWith('https://'))).toBe(true);
     expect(links.find((l) => l.portal === 'LinkedIn' && l.role === 'backend & api')!.url).toContain('backend%20%26%20api');
+  });
+
+  it('matches the Python templates exactly', () => {
+    const remote = buildSearchLinks({ target_roles: ['Java Developer'], locations: ['India'], work_modes: ['remote'], min_experience: 2 });
+    expect(remote.map((l) => l.url)).toEqual(SEARCH_REMOTE);
+    const onsite = buildSearchLinks({ target_roles: ['backend & api'], locations: ['Pune'], work_modes: ['onsite'], min_experience: 0 });
+    expect(onsite.map((l) => l.url)).toEqual(SEARCH_ONSITE);
+    const india = buildSearchLinks({ target_roles: ['SDE'], locations: ['India'], work_modes: ['onsite'], min_experience: 0 });
+    expect(india.find((l) => l.portal === 'Instahyre')!.url).toBe('https://www.instahyre.com/search-jobs?skills=SDE');
   });
 });
 

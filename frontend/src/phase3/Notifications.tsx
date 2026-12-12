@@ -1,3 +1,4 @@
+import { Badge } from '../components/Badge';
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useApp } from '../app/context';
@@ -78,7 +79,7 @@ export function NotificationsPage() {
               <li key={n.id} className={`card flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between ${n.read_at ? '' : 'border-indigo-300 dark:border-violet-400/60'}`}>
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    {!n.read_at && <span className="chip bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200">Unread</span>}
+                    {!n.read_at && <Badge tone="violet">Unread</Badge>}
                     <span>{NOTIFICATION_KIND_LABEL[n.kind] ?? n.kind}</span>
                     <span>{fmtDateTime(n.created_at)}</span>
                   </p>

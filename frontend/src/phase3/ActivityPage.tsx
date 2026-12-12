@@ -1,3 +1,4 @@
+import { Badge } from '../components/Badge';
 import { useState } from 'react';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
@@ -37,9 +38,7 @@ export function ActivityPage() {
           {items.map((i) => (
             <li key={i.key} className="card min-w-0 p-3">
               <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                <span className={`chip ${i.actor === 'user' ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200' : 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}`}>
-                  {i.actor === 'user' ? 'You' : 'Automation'}
-                </span>
+                <Badge tone={i.actor === 'user' ? 'violet' : 'neutral'}>{i.actor === 'user' ? 'You' : 'Automation'}</Badge>
                 <time dateTime={i.at}>{fmtDateTime(i.at)}</time>
               </p>
               <p className="mt-1 break-words font-medium">{i.title}</p>

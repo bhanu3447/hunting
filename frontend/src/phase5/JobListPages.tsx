@@ -1,4 +1,5 @@
 // Recommended (score ≥ 70, eligible) and Remote job views over the Phase 1 data API.
+import { Badge } from '../components/Badge';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { useApp } from '../app/context';
@@ -42,7 +43,7 @@ function JobList({ title, subtitle, filter, empty }: { title: string; subtitle: 
                   <p className="text-sm text-slate-600 dark:text-slate-400">
                     {j.company_name} · {j.location || 'Location not stated'} · {fmtDate(j.posted_at ?? j.discovered_at)}
                   </p>
-                  <p className="mt-1.5"><span className="badge badge-info">{displayLabel(j.remote_status)}</span></p>
+                  <p className="mt-1.5"><Badge tone="info">{displayLabel(j.remote_status)}</Badge></p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {j.match && <ScoreBadge score={j.match.score} category={j.match.category} />}

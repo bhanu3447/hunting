@@ -1,3 +1,4 @@
+import { Badge } from '../components/Badge';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useApp } from '../app/context';
@@ -48,9 +49,9 @@ function ReportDetail({ report }: { report: DailyReport }) {
           <h3 className="mb-2 text-base font-semibold tracking-tight">Sources</h3>
           <ul className="flex flex-wrap gap-2 text-xs">
             {sources.map(([k, v]) => (
-              <li key={k} className="chip bg-slate-100 dark:bg-slate-800">
+              <Badge as="li" key={k} tone="neutral" wrap>
                 {k}: {typeof v === 'object' ? JSON.stringify(v) : String(v)}
-              </li>
+              </Badge>
             ))}
           </ul>
         </div>
@@ -60,9 +61,9 @@ function ReportDetail({ report }: { report: DailyReport }) {
           <h3 className="mb-2 text-base font-semibold tracking-tight">AI usage</h3>
           <ul className="flex flex-wrap gap-2 text-xs">
             {Object.entries(s.ai_usage).map(([k, v]) => (
-              <li key={k} className="chip bg-slate-100 dark:bg-slate-800">
+              <Badge as="li" key={k} tone="neutral" wrap>
                 {humanize(k)}: {typeof v === 'object' ? JSON.stringify(v) : String(v)}
-              </li>
+              </Badge>
             ))}
           </ul>
         </div>

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
-import { DemoBadge, ErrorState, Field, PageHeader } from '../components/ui';
-import { Skeleton } from './components';
+import { Badge } from '../components/Badge';
+import { DemoBadge, EmptyState, ErrorState, Field, PageHeader } from '../components/ui';
+import { QuotaMeter, Skeleton } from './components';
 import { errorMessage } from '../lib/data';
-import { UsageBar } from './components';
-import { quotaState } from './api';
+import { noUsageYet, quotaStatus, resetHints } from './usage';
 import { UsageHistoryChart } from './UsageHistoryChart';
 import type { AiSettings } from './types';
 import { usePhase2Api } from './util';
@@ -27,7 +27,9 @@ export function UsagePage() {
   if (data.error) return <ErrorState message={data.error} onRetry={data.reload} />;
   if (!data.data || !form) return <Skeleton />;
   const [settings, usage, requests, history] = data.data;
-  const paused = quotaState(settings, usage, requests);
+  const status = quotaStatus(settings, usage, requests);
+  const resets = resetHints();
+  const empty = noUsageYet(usage, history, requests);
   const set = (patch: Partial<AiSettings>) => setForm({ ...form, ...patch });
   const save = async () => {
     setSaving(true);
@@ -45,21 +47,43 @@ export function UsagePage() {
   return (
     <div className="space-y-4">
       <PageHeader title="AI usage & quota" subtitle="Free-tier budget for queued AI resume generation." actions={api.mode === 'mock' ? <DemoBadge /> : undefined} />
-      {paused && (
-        <div role="alert" className="card border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-          <p className="font-medium">{paused}</p>
-          <p className="mt-1 text-sm">The app keeps working without AI: use “Generate instantly (rules, no AI)” or “Manual AI” (copy the prompt into any chat assistant and paste the JSON back) in the Resume builder.</p>
+      {status.reason && (
+        <div role="alert" className={`quota-alert card ${settings.ai_enabled ? 'quota-alert-paused' : 'quota-alert-off'}`}>
+          <p className="flex flex-wrap items-center gap-2 font-semibold">
+            <Badge tone={status.tone}>{status.label}</Badge>
+            <span>{status.reason}</span>
+          </p>
+          <p className="mt-2 text-sm text-slate-300">The app keeps working without AI: use “Generate instantly (rules, no AI)” or “Manual AI” (copy the prompt into any chat assistant and paste the JSON back) in the Resume builder.</p>
+          <a className="btn-secondary mt-3" href="#/resume/builder">
+            Open Resume builder
+          </a>
         </div>
       )}
-      <section className="card space-y-3">
-        <h2 className="text-base font-semibold tracking-tight">Usage{api.mode === 'mock' ? ' (DEMO: no AI calls in mock mode)' : ''}</h2>
-        <UsageBar label="Today — AI requests" used={usage.today.requests} limit={settings.ai_daily_request_limit} />
-        <UsageBar label="This month — AI requests" used={usage.month.requests} limit={settings.ai_monthly_request_limit} />
-        <p className="text-xs text-slate-500">
+      <section className="card space-y-4" aria-labelledby="usage-heading">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="usage-heading" className="text-base font-semibold tracking-tight">
+            Usage vs limit
+          </h2>
+          <span className="flex items-center gap-2 text-sm text-slate-400">
+            AI generation <Badge tone={status.tone}>{status.label}</Badge>
+          </span>
+        </div>
+        {api.mode === 'mock' && <p className="text-xs text-slate-400">DEMO: no AI calls happen in mock mode, so usage stays at 0.</p>}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <QuotaMeter label="Today — AI requests" used={usage.today.requests} limit={settings.ai_daily_request_limit} reset={resets.day} />
+          <QuotaMeter label="This month — AI requests" used={usage.month.requests} limit={settings.ai_monthly_request_limit} reset={resets.month} />
+        </div>
+        <p className="text-xs text-slate-400">
           Tokens this month: {usage.month.tokens_in.toLocaleString()} in / {usage.month.tokens_out.toLocaleString()} out (where the provider reports them).
         </p>
       </section>
-      <UsageHistoryChart history={history} />
+      {empty ? (
+        <EmptyState title="No AI requests yet" action={<a className="btn-primary" href="#/resume/builder">Open Resume builder</a>}>
+          Queue an AI resume from the Resume builder (“Generate with AI (queued)”) and the daily history appears here. Instant (rules) and manual drafts never count against the quota.
+        </EmptyState>
+      ) : (
+        <UsageHistoryChart history={history} />
+      )}
       <section className="card space-y-3">
         <h2 className="text-base font-semibold tracking-tight">AI settings</h2>
         <label className="flex items-center gap-2 text-sm">

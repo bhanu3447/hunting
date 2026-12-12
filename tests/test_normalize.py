@@ -67,15 +67,39 @@ def test_manual_import():
     assert company_from_url("https://www.example.co/jobs/1") == "Example"
 
 
+# Same vectors as frontend/src/lib/utils.test.ts: Python and TS templates must stay identical (KB §3).
+SEARCH_REMOTE = [
+    "https://www.linkedin.com/jobs/search/?keywords=Java%20Developer&location=India&f_WT=2&sortBy=DD",
+    "https://www.naukri.com/java-developer-jobs?k=Java%20Developer&wfhType=2&experience=2",
+    "https://www.instahyre.com/search-jobs?skills=Java%20Developer&location=Work%20From%20Home",
+    "https://cutshort.io/search-jobs?free_text=Java%20Developer",
+    "https://wellfound.com/role/r/java-developer",
+    "https://www.hirist.com/search/java-developer-jobs",
+    "https://www.foundit.in/srp/results?query=Java%20Developer&locations=Remote",
+    "https://in.indeed.com/jobs?q=Java%20Developer&l=Remote&sort=date",
+]
+SEARCH_ONSITE = [
+    "https://www.linkedin.com/jobs/search/?keywords=backend%20%26%20api&location=Pune&sortBy=DD",
+    "https://www.naukri.com/backend-api-jobs-in-pune?k=backend%20%26%20api&l=Pune&experience=0",
+    "https://www.instahyre.com/search-jobs?skills=backend%20%26%20api&location=Pune",
+    "https://cutshort.io/search-jobs?free_text=backend%20%26%20api",
+    "https://wellfound.com/role/l/backend-api/pune",
+    "https://www.hirist.com/search/backend-api-jobs",
+    "https://www.foundit.in/srp/results?query=backend%20%26%20api&locations=Pune",
+    "https://in.indeed.com/jobs?q=backend%20%26%20api&l=Pune&sort=date",
+]
+
+
 def test_search_links():
-    links = build_search_links(["Java Developer", "java developer", " "], remote=True)
+    links = build_search_links(["Java Developer", "java developer", " "], remote=True, experience=2)
     assert [x["site"] for x in links] == SITES
-    by = {x["site"]: x["url"] for x in links}
-    assert by["linkedin"] == "https://www.linkedin.com/jobs/search/?keywords=Java+Developer&location=India&f_WT=2"
-    assert by["naukri"].startswith("https://www.naukri.com/java-developer-jobs?k=Java+Developer&wfhType=2")
-    assert by["indeed"] == "https://in.indeed.com/jobs?q=Java+Developer&l=Remote"
-    onsite = {x["site"]: x["url"] for x in build_search_links(["SDE"], remote=False, location="Pune")}
-    assert "f_WT" not in onsite["linkedin"] and "l=Pune" in onsite["naukri"]
+    assert [x["url"] for x in links] == SEARCH_REMOTE
+    onsite = build_search_links(["backend & api"], remote=False, location="Pune", experience=0)
+    assert [x["url"] for x in onsite] == SEARCH_ONSITE
+    # Instahyre has no "India" location (live: zero results) -> no location filter; no experience -> no param.
+    india = {x["site"]: x["url"] for x in build_search_links(["SDE"], remote=False)}
+    assert india["instahyre"] == "https://www.instahyre.com/search-jobs?skills=SDE"
+    assert "experience" not in india["naukri"]
 
 
 def test_only_place_location_and_region_limited_title_are_ineligible():

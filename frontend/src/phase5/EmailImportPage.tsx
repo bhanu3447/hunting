@@ -1,3 +1,4 @@
+import { Badge } from '../components/Badge';
 import { useState, type ChangeEvent } from 'react';
 import { useApp } from '../app/context';
 import { useAsync } from '../app/useAsync';
@@ -157,7 +158,7 @@ export function EmailImportPage() {
                     </p>
                   </div>
                   {ev.applied ? (
-                    <span className="chip bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">Applied</span>
+                    <Badge tone="success">Applied</Badge>
                   ) : (
                     app && status && <button className="btn-secondary" disabled={busy} onClick={() => apply(ev, app, `${ev.subject ?? ''}\n${ev.excerpt ?? ''}`)}>Apply: {statusLabel(status)}</button>
                   )}

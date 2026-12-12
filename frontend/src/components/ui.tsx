@@ -2,6 +2,7 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { displayLabel } from '../lib/format';
 import { CHIP_REMOVE_CLASS } from '../lib/tap';
 import { categoryLabel } from '../lib/match';
+import { badgeClass, MATCH_CATEGORY_TONE, toneOf } from '../lib/badge';
 import { InfinityMark } from './icons';
 import { useModal } from './useModal';
 
@@ -49,7 +50,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 export function DemoBadge() {
   return (
     <span
-      className="demo-badge badge badge-warn bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200"
+      className={badgeClass('warn', { className: 'demo-badge' })}
       title="Mock mode: data is fake and stored only in this browser"
     >
       DEMO DATA
@@ -57,18 +58,12 @@ export function DemoBadge() {
   );
 }
 
-const CATEGORY_CLASS: Record<string, string> = {
-  excellent: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200',
-  good: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200',
-  partial: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200',
-  low: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-};
 const RING_COLOR: Record<string, string> = { excellent: '#34d399', good: '#22d3ee', partial: '#fbbf24', low: '#94a3d8' };
 
 export function ScoreBadge({ score, category }: { score: number; category: string }) {
   return (
-    <span className={`chip gap-2 pl-1 ${CATEGORY_CLASS[category] ?? CATEGORY_CLASS.low}`} title={`${categoryLabel(category)} (estimated, not an employer ATS score)`}>
-      <span className="score-ring !h-7 !w-7 !text-[11px]" style={{ ['--pct' as string]: Math.max(0, Math.min(100, score)), ['--ring' as string]: RING_COLOR[category] ?? RING_COLOR.low }}>
+    <span className={badgeClass(toneOf(MATCH_CATEGORY_TONE, category), { className: 'badge-score' })} title={`${categoryLabel(category)} (estimated, not an employer ATS score)`}>
+      <span className="score-ring" style={{ ['--pct' as string]: Math.max(0, Math.min(100, score)), ['--ring' as string]: RING_COLOR[category] ?? RING_COLOR.low }}>
         <strong>{score}</strong>
       </span>
       <span>{categoryLabel(category)}</span>
@@ -119,7 +114,7 @@ export function ChipsInput({ label, values, onChange, placeholder, max = 100 }: 
       </label>
       <div className="chips-input-inner input flex flex-wrap gap-1.5 !p-2">
         {values.map((v) => (
-          <span key={v} className="chip bg-indigo-50 text-indigo-800 dark:!border-violet-300/30 dark:!bg-violet-400/15 dark:text-violet-100">
+          <span key={v} className={badgeClass('violet', { wrap: true })}>
             {v}
             <button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(values.filter((x) => x !== v))} className={`${CHIP_REMOVE_CLASS} hover:text-rose-600`}>
               ×

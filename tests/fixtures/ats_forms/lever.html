@@ -1,28 +1,35 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Lever-style application (MIMIC fixture, not a live site)</title></head>
 <body>
+<!-- Structure copied from LIVE jobs.lever.co/<org>/<id>/apply forms on 2026-12-12 (palantir, zoox): controls nested in
+     labels, cards[...] custom questions, invisible hCaptcha (0-height .h-captcha, hidden iframe and response input),
+     submit is button#btn-submit type=button (Lever submits it via JS). -->
 <h1>Backend Engineer (mimic of a Lever apply page)</h1>
-<form id="application-form" action="https://example.invalid/apply" method="post" enctype="multipart/form-data">
-  <label>Resume/CV *
-    <span class="btn">ATTACH RESUME/CV</span>
-    <input id="resume-upload-input" type="file" name="resume" style="position:absolute;left:-9999px" required>
-  </label>
-  <label>Full name * <input name="name" required></label>
-  <label>Email * <input type="email" name="email" required></label>
-  <label>Phone <input name="phone"></label>
-  <label>LinkedIn URL <input name="urls[LinkedIn]"></label>
-  <label>GitHub URL <input name="urls[GitHub]"></label>
-  <label>Additional information <textarea name="comments"></textarea></label>
-  <label>What is your expected CTC? * <input name="cards[abc][field0]" required></label>
-  <label><input type="checkbox" name="consent" id="consent"> I agree to the Terms and consent to storing my application data</label>
-  <button type="submit" id="submit-app">Submit application</button>
+<form id="app" action="https://example.invalid/apply" method="post" enctype="multipart/form-data">
+  <ul>
+  <li class="application-question resume"><label>Resume/CV ✱ <a class="visible-resume-upload">ATTACH RESUME/CV</a>
+    <input id="resume-upload-input" type="file" name="resume" style="position:absolute;left:-9999px"></label></li>
+  <li><label>Full name ✱ <input type="text" name="name" required></label></li>
+  <li><label>Email ✱ <input type="email" name="email" required></label></li>
+  <li><label>Phone <input type="text" name="phone"></label></li>
+  <li><label>Current location ✱ <input type="text" id="location-input" name="location" required></label></li>
+  <li><label>LinkedIn URL <input type="text" name="urls[LinkedIn]"></label></li>
+  <li><label>GitHub URL <input type="text" name="urls[GitHub]"></label></li>
+  <li><label>What is your expected CTC? ✱ <input type="text" name="cards[abc][field0]" required></label></li>
+  <li><label><input type="checkbox" name="cards[def][field0]" value="I agree"> I agree to the Terms and consent to storing my application data</label></li>
+  <li><label>Additional information <textarea id="additional-information" name="comments"></textarea></label></li>
+  </ul>
+  <div id="h-captcha" class="h-captcha" data-sitekey="fixture" style="height:0;overflow:hidden">
+    <iframe title="Widget containing checkbox for hCaptcha security challenge" src="data:text/html,hcaptcha-invisible-mimic" style="visibility:hidden;position:fixed;top:0;left:0;width:1px;height:1px"></iframe></div>
+  <input type="hidden" id="hcaptchaResponseInput" name="h-captcha-response">
+  <button type="button" id="btn-submit" class="template-btn-submit" data-submit>SUBMIT APPLICATION</button>
 </form>
 <script>
   window.__submitted = false; window.__submitClicked = false;
   document.addEventListener("submit", function (e) { window.__submitted = true; e.preventDefault(); }, true);
-  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit],button:not([type=button])")) window.__submitClicked = true; }, true);
-  var q = new URLSearchParams(location.search).get("blocker");
-  if (q === "captcha") { var c = document.createElement("div"); c.className = "g-recaptcha"; c.setAttribute("data-sitekey", "fixture"); document.forms[0].appendChild(c); }
-  if (q === "login") { var p = document.createElement("input"); p.type = "password"; p.name = "password"; document.forms[0].appendChild(p); }
+  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit],button:not([type=button]),[data-submit]")) { window.__submitClicked = true; e.preventDefault(); } }, true);
+  var q = new URLSearchParams(location.search).get("blocker"), host = document.getElementById("app");
+  if (q === "captcha") { var c = document.createElement("div"); c.className = "g-recaptcha"; c.setAttribute("data-sitekey", "fixture"); c.style.cssText = "width:304px;height:78px"; c.innerHTML = '<iframe title="reCAPTCHA" src="data:text/html,recaptcha-v2-checkbox-mimic" width="304" height="78"></iframe>'; host.appendChild(c); }
+  if (q === "login") { var p = document.createElement("input"); p.type = "password"; p.name = "password"; host.appendChild(p); }
 </script>
 </body></html>

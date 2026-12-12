@@ -1,4 +1,5 @@
 // Labels, badge colours and small pure helpers shared by Phase 3 pages.
+import type { BadgeTone } from '../lib/badge';
 import { safeHttpUrl } from '../lib/url';
 import type { BenefitStatus, Company, CompanyStatus } from './types';
 
@@ -9,11 +10,11 @@ export const COMPANY_STATUS_LABEL: Record<CompanyStatus, string> = {
   potential_risk: 'Potential Risk',
 };
 
-export const COMPANY_STATUS_CLASS: Record<CompanyStatus, string> = {
-  verified: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200',
-  partially_verified: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200',
-  unverified: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  potential_risk: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200',
+export const COMPANY_STATUS_TONE: Record<CompanyStatus, BadgeTone> = {
+  verified: 'success',
+  partially_verified: 'info',
+  unverified: 'neutral',
+  potential_risk: 'danger',
 };
 
 export const BENEFIT_STATUS_LABEL: Record<BenefitStatus, string> = {
@@ -23,11 +24,11 @@ export const BENEFIT_STATUS_LABEL: Record<BenefitStatus, string> = {
   requires_hr_confirmation: 'Requires HR Confirmation',
 };
 
-export const BENEFIT_STATUS_CLASS: Record<BenefitStatus, string> = {
-  confirmed_available: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200',
-  confirmed_unavailable: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200',
-  not_disclosed: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  requires_hr_confirmation: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200',
+export const BENEFIT_STATUS_TONE: Record<BenefitStatus, BadgeTone> = {
+  confirmed_available: 'success',
+  confirmed_unavailable: 'danger',
+  not_disclosed: 'neutral',
+  requires_hr_confirmation: 'warn',
 };
 
 export const BENEFIT_LABEL: Record<string, string> = {

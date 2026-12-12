@@ -1,3 +1,4 @@
+import { Badge } from '../components/Badge';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useApp } from '../app/context';
@@ -134,13 +135,13 @@ export function Jobs({ savedOnly = false }: { savedOnly?: boolean }) {
                     {j.company_name} · {j.location || 'Location not stated'} · {fmtDate(j.posted_at ?? j.discovered_at)}
                   </p>
                   <p className="mt-1.5 flex flex-wrap gap-1.5">
-                    <span className="badge badge-info">{displayLabel(j.remote_status)}</span>
-                    <span className="badge badge-neutral">{displayLabel(j.source)}</span>
+                    <Badge tone="info">{displayLabel(j.remote_status)}</Badge>
+                    <Badge tone="neutral">{displayLabel(j.source)}</Badge>
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {j.match && <ScoreBadge score={j.match.score} category={j.match.category} />}
-                  {j.match?.ineligible && <span className="badge badge-danger">Ineligible</span>}
+                  {j.match?.ineligible && <Badge tone="danger">Ineligible</Badge>}
                   <button className="btn-ghost" onClick={() => toggleSave(j)} aria-pressed={j.saved} aria-label={`${j.saved ? 'Unsave' : 'Save'} ${j.title}`}>
                     {j.saved ? <span className="text-yellow-300">★ Saved</span> : '☆ Save'}
                   </button>

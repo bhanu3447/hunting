@@ -22,7 +22,7 @@ from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
-from applications.ats_forms import BLOCKER_SELECTORS, plan_fill
+from applications.ats_forms import BLOCKER_SELECTORS, INVISIBLE_CAPTCHA_CONTAINERS, fields_for, plan_fill
 from applications.prepare import PrepareError, build_package, transition, utc_now
 from resume.store import BUCKET, StoreError, SupabaseStore
 
@@ -120,13 +120,51 @@ def _first_visible(page, selectors):
 
 
 def detect_blocker(page) -> str | None:
+    """First blocker selector with a VISIBLE match outside the invisible-CAPTCHA badge. Hidden/invisible
+    score CAPTCHAs (present on every live Greenhouse/Lever/Ashby form) only act on submit, which the user does."""
+    badge = ", ".join(INVISIBLE_CAPTCHA_CONTAINERS)
     for sel in BLOCKER_SELECTORS:
         try:
-            if page.locator(sel).count():
-                return sel
+            loc = page.locator(sel)
+            n = loc.count()
         except Exception:
             continue
+        for i in range(n):
+            try:
+                el = loc.nth(i)
+                if not el.is_visible():
+                    continue
+            except Exception:
+                continue
+            try:
+                if not el.evaluate("(e, b) => !!e.closest(b)", badge):
+                    return sel
+            except Exception:  # visible but uncheckable: fail safe, treat as blocked
+                return sel
     return None
+
+
+FORM_WAIT_MS = 20000
+_ANCHOR_FIELDS = ("email", "first_name", "full_name")
+
+
+def wait_for_form(page, ats: str | None, timeout_ms: int = FORM_WAIT_MS) -> bool:
+    """Live ATS forms are React-rendered after DOMContentLoaded: wait for an identity field (attached) and
+    for the load event (CAPTCHA widgets render late) before detecting blockers or filling."""
+    sels = [s for spec in fields_for(ats or "other") if spec.field in _ANCHOR_FIELDS
+            for s in spec.selectors if not s.startswith("xpath=")]
+    found = False
+    if sels:
+        try:
+            page.wait_for_selector(", ".join(sels), state="attached", timeout=timeout_ms)
+            found = True
+        except Exception:  # not one of the known forms (or changed markup): fill what is there
+            pass
+    try:
+        page.wait_for_load_state("load", timeout=timeout_ms)
+    except Exception:
+        pass
+    return found
 
 
 def fill_page(page, package: dict, pdf_path: str | None) -> dict:
@@ -171,6 +209,7 @@ def run_browser(package: dict, url: str, pdf_path: str | None, *, headless: bool
         try:
             page = browser.new_context().new_page()
             page.goto(url, wait_until="domcontentloaded")
+            wait_for_form(page, package.get("ats"))
             report = fill_page(page, package, pdf_path)
             if report["status"] == "blocked":
                 print(f"CAPTCHA/login wall detected ({report['blocker']}): nothing filled. Continue manually.")

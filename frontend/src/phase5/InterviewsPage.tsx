@@ -1,3 +1,4 @@
+import { Badge } from '../components/Badge';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { useApp } from '../app/context';
@@ -166,7 +167,7 @@ function InterviewRow({ i, app, onEdit, onIcs }: { i: Interview; app?: Applicati
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="chip bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">{label(i.outcome)}</span>
+        <Badge tone="neutral">{label(i.outcome)}</Badge>
         {link && (
           <a className="btn-ghost" href={link} target="_blank" rel="noopener noreferrer">
             Join ↗

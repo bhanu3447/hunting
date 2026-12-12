@@ -141,7 +141,8 @@ def test_declaration_checkboxes_are_never_ticked():
     from applications.ats_forms import is_declaration_label, may_tick
 
     labels = ["I declare that the information is true", "I agree to the Terms and Conditions",
-              "I consent to data processing", "Privacy Policy", "I acknowledge the agreement", "Terms of use"]
+              "I consent to data processing", "Privacy Policy", "I acknowledge the agreement", "Terms of use",
+              "I confirm I have read the above."]  # last one: live Ashby form, 2026-12-12
     assert all(is_declaration_label(x) for x in labels)
     assert not is_declaration_label("LinkedIn profile") and not is_declaration_label(None)
     assert not any(may_tick(x) for x in labels + ["anything", None])
@@ -157,3 +158,52 @@ def test_prefill_has_no_checkbox_path():
         assert ".check(" not in source and "set_checked" not in source and ".click(" not in source
     assert not any("checkbox" in s.lower() or "agree" in s.lower() for specs in FORMS.values()
                    for spec in specs for s in spec.selectors)
+
+
+def test_label_for_selector_is_case_insensitive_xpath():
+    from applications.ats_forms import _label_for
+
+    sel = _label_for("LinkedIn")
+    assert sel.startswith("xpath=//input[not(@type) or @type='text'") and "[@id=//label[" in sel
+    assert "'LINKEDIN', 'linkedin'" in sel and sel.endswith("/@for]")
+    assert _label_for("Cover", "textarea").startswith("xpath=//textarea[")
+    # Live Ashby/Greenhouse custom questions are found by label, never by a submit/checkbox selector.
+    assert any(s.startswith("xpath=") for spec in fields_for("ashby") if spec.field == "linkedin_url"
+               for s in spec.selectors)
+
+
+class _Loc:
+    def __init__(self, items):
+        self.items = items  # list of (visible, inside_badge)
+
+    def count(self):
+        return len(self.items)
+
+    def nth(self, i):
+        visible, in_badge = self.items[i]
+        return type("El", (), {"is_visible": lambda _s: visible, "evaluate": lambda _s, _js, _arg: in_badge})()
+
+
+class _Page:
+    def __init__(self, found):
+        self.found = found
+
+    def locator(self, sel):
+        return _Loc(self.found.get(sel, []))
+
+
+def test_detect_blocker_ignores_invisible_captcha_but_stops_on_visible_one():
+    # Live 2026-12-12: hidden hCaptcha (Lever), reCAPTCHA badge (Greenhouse, visible badge; Ashby, hidden).
+    invisible = {'iframe[src*="hcaptcha"]': [(False, False)], ".h-captcha": [(False, False)],
+                 '[data-sitekey]': [(False, False)], 'iframe[src*="recaptcha"]': [(True, True), (False, False)]}
+    assert prefill.detect_blocker(_Page(invisible)) is None
+    assert prefill.detect_blocker(_Page({".g-recaptcha": [(True, False)]})) == ".g-recaptcha"
+    assert prefill.detect_blocker(_Page({"input[type=password]": [(False, False), (True, False)]})) == \
+        "input[type=password]"
+
+
+def test_label_helpers_only_target_text_like_inputs():
+    from applications.ats_forms import _label, _label_for
+    assert ":is(:not([type]),[type=text],[type=email],[type=tel],[type=url])" in _label("LinkedIn")
+    assert "[not(@type) or @type='text' or @type='email' or @type='tel' or @type='url']" in _label_for("LinkedIn")
+    assert "@type" not in _label_for("Cover letter", tag="textarea")

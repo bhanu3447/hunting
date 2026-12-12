@@ -1,26 +1,37 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Ashby-style application (MIMIC fixture, not a live site)</title></head>
 <body>
+<!-- Structure copied from LIVE jobs.ashbyhq.com/<org>/<id>/application forms on 2026-12-12 (openai, ramp): React page with
+     NO <form> element; only name/email/resume are _systemfield_*; phone/LinkedIn/cover letter are UUID-named and labelled
+     by label[for]; an unlabelled "Autofill from resume" file input comes first; cover letter is a FILE input; Yes/No
+     answers are buttons; declaration checkboxes; invisible reCAPTCHA Enterprise badge (hidden). -->
 <h1>Backend Engineer (mimic of an Ashby application form)</h1>
-<form id="application" action="https://example.invalid/apply" method="post" enctype="multipart/form-data">
-  <label for="_systemfield_name">Name *</label><input id="_systemfield_name" name="_systemfield_name" required>
-  <label for="_systemfield_email">Email *</label><input id="_systemfield_email" name="_systemfield_email" type="email" required>
-  <label for="phone">Phone</label><input id="phone" name="_systemfield_phone" type="tel">
-  <label for="li">LinkedIn</label><input id="li" name="linkedin_profile">
-  <label for="gh">GitHub</label><input id="gh" name="github_profile">
-  <div><span>Resume *</span><button type="button">Upload File</button>
-    <input id="_systemfield_resume" type="file" name="_systemfield_resume" style="display:none" required></div>
-  <label for="cover">Cover letter</label><textarea id="cover" name="cover_letter"></textarea>
-  <label for="ctc">What is your expected CTC? *</label><input id="ctc" name="ctc" required>
-  <label><input type="checkbox" id="consent" name="consent"> I declare the information provided is true and I agree to the terms</label>
-  <button type="submit" id="submit-app">Submit Application</button>
-</form>
+<div id="app" class="ashby-application-form-container">
+  <div class="autofill"><input type="file" tabindex="-1" style="display:none"><button>Upload file</button></div>
+  <label class="ashby-application-form-question-title" for="_systemfield_name">Name</label><input type="text" id="_systemfield_name" name="_systemfield_name" required>
+  <label class="ashby-application-form-question-title" for="_systemfield_email">Email</label><input type="email" id="_systemfield_email" name="_systemfield_email" required>
+  <label class="ashby-application-form-question-title" for="4b71793a-c95c-4cc9-9d06-02e6ef7c5777">Phone</label><input type="tel" id="4b71793a-c95c-4cc9-9d06-02e6ef7c5777" name="4b71793a-c95c-4cc9-9d06-02e6ef7c5777" required>
+  <label class="ashby-application-form-question-title" for="_systemfield_resume">Resume</label>
+  <input type="file" id="_systemfield_resume" style="display:none" required><button>Upload File or drag and drop here</button>
+  <label class="ashby-application-form-question-title" for="dc915b3a-c535-49df-abd6-dc8f3ddf6728">LinkedIn Profile</label><input type="text" id="dc915b3a-c535-49df-abd6-dc8f3ddf6728" name="dc915b3a-c535-49df-abd6-dc8f3ddf6728">
+  <label class="ashby-application-form-question-title" for="0a1b2c3d-0000-4000-8000-00000000g1th">GitHub</label><input type="text" id="0a1b2c3d-0000-4000-8000-00000000g1th" name="0a1b2c3d-0000-4000-8000-00000000g1th">
+  <label class="ashby-application-form-question-title" for="6686ff1d-a7f9-484b-af56-4c32ff8cd99f">Cover Letter</label>
+  <input type="file" id="6686ff1d-a7f9-484b-af56-4c32ff8cd99f" style="display:none"><button>Upload File or drag and drop here</button>
+  <label class="ashby-application-form-question-title" for="ctc">What is your expected CTC?</label><textarea id="ctc" name="ctc" required></textarea>
+  <div><span>Are you authorised to work in India?</span><button>Yes</button><button>No</button></div>
+  <label><input type="checkbox" id="decl-0" name="decl-0"> I acknowledge that I have opened, read, and understood the Arbitration Agreement.</label>
+  <label><input type="checkbox" id="decl-1" name="decl-1"> I confirm I have read the above.</label>
+  <textarea id="g-recaptcha-response-100000" name="g-recaptcha-response" style="display:none"></textarea>
+  <button class="ashby-application-form-submit-button" data-submit><span>Submit Application</span></button>
+</div>
+<div><div class="grecaptcha-badge" data-style="bottomright" style="width:256px;height:60px;position:fixed;bottom:14px;right:-186px;visibility:hidden">
+  <div class="grecaptcha-logo"><iframe title="reCAPTCHA" src="data:text/html,recaptcha-enterprise-anchor-invisible-mimic" width="256" height="60"></iframe></div></div></div>
 <script>
   window.__submitted = false; window.__submitClicked = false;
   document.addEventListener("submit", function (e) { window.__submitted = true; e.preventDefault(); }, true);
-  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit],button:not([type=button])")) window.__submitClicked = true; }, true);
-  var q = new URLSearchParams(location.search).get("blocker");
-  if (q === "captcha") { var c = document.createElement("div"); c.className = "g-recaptcha"; c.setAttribute("data-sitekey", "fixture"); document.forms[0].appendChild(c); }
-  if (q === "login") { var p = document.createElement("input"); p.type = "password"; p.name = "password"; document.forms[0].appendChild(p); }
+  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit],button:not([type=button]),[data-submit]")) { window.__submitClicked = true; e.preventDefault(); } }, true);
+  var q = new URLSearchParams(location.search).get("blocker"), host = document.getElementById("app");
+  if (q === "captcha") { var c = document.createElement("div"); c.className = "g-recaptcha"; c.setAttribute("data-sitekey", "fixture"); c.style.cssText = "width:304px;height:78px"; c.innerHTML = '<iframe title="reCAPTCHA" src="data:text/html,recaptcha-v2-checkbox-mimic" width="304" height="78"></iframe>'; host.appendChild(c); }
+  if (q === "login") { var p = document.createElement("input"); p.type = "password"; p.name = "password"; host.appendChild(p); }
 </script>
 </body></html>

@@ -13,6 +13,33 @@ import type { EducationEntry, ExperienceEntry, ProjectEntry, StructuredResume } 
 import { EMPTY_RESUME } from './types';
 import { usePhase2Api } from './util';
 
+const IMPORT_ID = 'master-resume-import';
+const EDITOR_ID = 'master-resume-editor';
+
+/** Empty-preview CTAs: open the import panel, or jump to the first editor field (Full name). */
+function openImport() {
+  const d = document.getElementById(IMPORT_ID) as HTMLDetailsElement | null;
+  if (!d) return;
+  d.open = true;
+  d.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  d.querySelector('textarea')?.focus({ preventScroll: true });
+}
+function focusFirstField() {
+  const input = document.querySelector<HTMLInputElement>(`#${EDITOR_ID} input`);
+  input?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  input?.focus({ preventScroll: true });
+}
+const EMPTY_PREVIEW_ACTIONS = (
+  <>
+    <button type="button" className="btn-primary" onClick={openImport}>
+      Import resume (PDF, DOCX, text)
+    </button>
+    <button type="button" className="btn-secondary" onClick={focusFirstField}>
+      Fill in the form
+    </button>
+  </>
+);
+
 const lines = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
 
 function TextField({ label, value, onChange, placeholder }: { label: string; value: string | undefined; onChange: (v: string) => void; placeholder?: string }) {
@@ -78,7 +105,7 @@ function ImportPanel({ onUse }: { onUse: (r: StructuredResume) => void }) {
     }
   };
   return (
-    <details className="card">
+    <details id={IMPORT_ID} className="card">
       <summary className="cursor-pointer py-1 font-semibold">Import from resume text</summary>
       <p className="mt-2 text-sm text-slate-500">Load a PDF or DOCX, or paste your resume text. Scanned (image-only) PDFs have no text to read; paste it instead.</p>
       <Field label="Resume text">{(id) => <textarea id={id} className="input mt-2 font-mono" rows={8} value={text} onChange={(e) => setText(e.target.value)} />}</Field>
@@ -113,7 +140,7 @@ function ImportPanel({ onUse }: { onUse: (r: StructuredResume) => void }) {
 
 function ResumeEditor({ r, set }: { r: StructuredResume; set: (patch: Partial<StructuredResume>) => void }) {
   return (
-    <div className="space-y-4">
+    <div id={EDITOR_ID} className="space-y-4">
       <div className="card grid gap-3 md:grid-cols-2">
         <TextField label="Full name" value={r.name} onChange={(name) => set({ name })} />
         <TextField label="Headline" value={r.headline} onChange={(headline) => set({ headline })} placeholder="Java Full Stack Developer" />
@@ -199,7 +226,7 @@ export function MasterResumePage() {
     return (
       <>
         <PageHeader title="Master resume" />
-        <EmptyState title="No master resume yet">Upload your resume (PDF/DOCX) on the Profile page and mark it as master; its structured content is edited here. You can also import text from a PDF or DOCX once the editor opens.</EmptyState>
+        <EmptyState title="No master resume yet" action={<a className="btn-primary" href="#/profile">Upload resume on Profile</a>}>Upload your resume (PDF/DOCX) on the Profile page and mark it as master; its structured content is edited here. You can also import text from a PDF or DOCX once the editor opens.</EmptyState>
       </>
     );
   if (!draft) return <Skeleton />;
@@ -269,7 +296,7 @@ export function MasterResumePage() {
         </div>
         <div className="xl:sticky xl:top-20 xl:self-start">
           <h2 className="section-title mb-3">Preview</h2>
-          <ResumePreview resume={draft} />
+          <ResumePreview resume={draft} emptyAction={EMPTY_PREVIEW_ACTIONS} />
         </div>
       </div>
     </div>

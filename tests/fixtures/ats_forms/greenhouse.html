@@ -1,28 +1,38 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>Greenhouse-style application (MIMIC fixture, not a live site)</title></head>
+<html><head><meta charset="utf-8"><title>Greenhouse-style application (MIMIC fixture, not a live site)</title>
+<style>.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style></head>
 <body>
+<!-- Structure copied from LIVE job-boards.greenhouse.io forms on 2026-12-12 (gitlab, anthropic, databricks embed):
+     inputs have ids but no name; custom questions input#question_<n> with aria-label + label[for]; resume and
+     cover letter are visually-hidden file inputs; invisible reCAPTCHA Enterprise badge; submit button[type=submit]. -->
 <h1>Backend Engineer (mimic of a Greenhouse job-board form)</h1>
-<form id="application_form" action="https://example.invalid/apply" method="post" enctype="multipart/form-data">
-  <label for="first_name">First Name *</label><input id="first_name" name="job_application[first_name]" required>
-  <label for="last_name">Last Name *</label><input id="last_name" name="job_application[last_name]" required>
-  <label for="email">Email *</label><input id="email" type="email" name="job_application[email]" required>
-  <label for="phone">Phone</label><input id="phone" type="tel" name="job_application[phone]">
-  <div class="field"><span>Resume/CV *</span>
-    <button type="button">Attach</button>
-    <input id="resume" type="file" name="job_application[resume]" style="display:none" required>
-  </div>
-  <label for="cover_letter_text">Cover Letter</label><textarea id="cover_letter_text" name="job_application[cover_letter_text]"></textarea>
-  <label>LinkedIn Profile <input id="question_1" name="job_application[answers_attributes][0][text_value]"></label>
-  <label>What is your expected CTC? * <input id="question_2" name="job_application[answers_attributes][1][text_value]" required></label>
-  <label><input type="checkbox" id="consent" name="job_application[consent]"> I consent to the processing of my data under the Privacy Policy</label>
-  <button type="submit" id="submit_app">Submit Application</button>
+<form id="app" action="https://example.invalid/apply" method="post" enctype="multipart/form-data">
+  <label id="first_name-label" for="first_name">First Name*</label><input id="first_name" type="text" aria-label="First Name" aria-required="true" required>
+  <label id="last_name-label" for="last_name">Last Name*</label><input id="last_name" type="text" aria-label="Last Name" aria-required="true" required>
+  <label id="email-label" for="email">Email*</label><input id="email" type="text" aria-label="Email" aria-required="true" required>
+  <label id="phone-label" for="phone">Phone</label><input id="phone" class="iti__tel-input" type="tel" aria-label="Phone" aria-required="false">
+  <div class="file-upload"><div class="label">Resume/CV*</div>
+    <button type="button">Attach</button><label class="visually-hidden" for="resume">Attach</label>
+    <input id="resume" class="visually-hidden" type="file" accept=".pdf,.doc,.docx,.txt,.rtf">
+    <button type="button">Enter manually</button></div>
+  <div class="file-upload"><div class="label">Cover Letter</div>
+    <button type="button">Attach</button><label class="visually-hidden" for="cover_letter">Attach</label>
+    <input id="cover_letter" class="visually-hidden" type="file" accept=".pdf,.doc,.docx,.txt,.rtf">
+    <button type="button">Enter manually</button></div>
+  <label id="question_1-label" for="question_1">LinkedIn Profile</label><input id="question_1" type="text" aria-label="LinkedIn Profile">
+  <label id="question_2-label" for="question_2">What is your expected CTC?*</label><input id="question_2" type="text" aria-label="What is your expected CTC?" aria-required="true" required>
+  <label><input type="checkbox" id="gdpr_consent"> I consent to the processing of my data under the Privacy Policy</label>
+  <textarea id="g-recaptcha-response-100000" name="g-recaptcha-response" style="display:none"></textarea>
+  <button type="submit" class="btn btn--pill">Submit application</button>
 </form>
+<div><div class="grecaptcha-badge" data-style="bottomright" style="width:256px;height:60px;position:fixed;bottom:14px;right:-186px">
+  <div class="grecaptcha-logo"><iframe title="reCAPTCHA" src="data:text/html,recaptcha-enterprise-anchor-invisible-mimic" width="256" height="60"></iframe></div></div></div>
 <script>
   window.__submitted = false; window.__submitClicked = false;
   document.addEventListener("submit", function (e) { window.__submitted = true; e.preventDefault(); }, true);
-  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit],button:not([type=button])")) window.__submitClicked = true; }, true);
-  var q = new URLSearchParams(location.search).get("blocker");
-  if (q === "captcha") { var c = document.createElement("div"); c.className = "g-recaptcha"; c.setAttribute("data-sitekey", "fixture"); document.forms[0].appendChild(c); }
-  if (q === "login") { var p = document.createElement("input"); p.type = "password"; p.name = "password"; document.forms[0].appendChild(p); }
+  document.addEventListener("click", function (e) { if (e.target.closest("[type=submit],button:not([type=button]),[data-submit]")) { window.__submitClicked = true; e.preventDefault(); } }, true);
+  var q = new URLSearchParams(location.search).get("blocker"), host = document.getElementById("app");
+  if (q === "captcha") { var c = document.createElement("div"); c.className = "g-recaptcha"; c.setAttribute("data-sitekey", "fixture"); c.style.cssText = "width:304px;height:78px"; c.innerHTML = '<iframe title="reCAPTCHA" src="data:text/html,recaptcha-v2-checkbox-mimic" width="304" height="78"></iframe>'; host.appendChild(c); }
+  if (q === "login") { var p = document.createElement("input"); p.type = "password"; p.name = "password"; host.appendChild(p); }
 </script>
 </body></html>

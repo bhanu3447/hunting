@@ -1,3 +1,5 @@
+import { Badge } from '../components/Badge';
+import { RUN_STATUS_TONE, toneOf } from '../lib/badge';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { discoverNow, type DiscoverResult } from '../lib/discover';
@@ -18,7 +20,7 @@ function FetchSummary({ r, onClose }: { r: DiscoverResult; onClose: () => void }
       <span className="text-emerald-300">{r.added} new</span>
       <span>{r.duplicates} already saved</span>
       {Object.entries(r.bySource).map(([k, n]) => (
-        <span key={k} className="badge badge-neutral">{k}: {n}</span>
+        <Badge key={k} tone="neutral">{k}: {n}</Badge>
       ))}
       {r.failed.length > 0 && <span className="text-amber-300" title={r.failed.join('\n')}>{r.failed.length} source{r.failed.length === 1 ? '' : 's'} failed (hover)</span>}
       <button className="btn-ghost tap-target ml-auto" onClick={onClose} aria-label="Dismiss">✕</button>
@@ -174,7 +176,7 @@ export function Dashboard() {
           ) : (
             <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-3 text-sm">
               <dt className="text-slate-500">Status</dt>
-              <dd><span className={`badge ${run.status === 'success' || run.status === 'completed' ? 'badge-success' : run.status === 'failed' ? 'badge-danger' : 'badge-info'}`}>{run.status}</span></dd>
+              <dd><Badge tone={toneOf(RUN_STATUS_TONE, run.status, 'info')}>{run.status}</Badge></dd>
               <dt className="text-slate-500">Trigger</dt>
               <dd>{run.trigger}</dd>
               <dt className="text-slate-500">Started</dt>

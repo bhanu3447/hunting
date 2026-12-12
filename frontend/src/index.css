@@ -89,7 +89,7 @@ main pre {
   main summary,
   main table a,
   main table button,
-  main button:not(.chip button),
+  main button:not(.chip button):not(.badge button),
   main a:not(p a, span a) {
     min-height: 40px;
     display: inline-flex;
@@ -104,7 +104,7 @@ main pre {
  *   .section / .section-title   vertical rhythm + small uppercase section heading
  *   .stat / .stat-label / .stat-value   KPI tile (StatCard uses it)
  *   .table-premium         put on <table>: sticky header, compact rows, row hover (wrap in .card p-0 overflow-x-auto)
- *   .badge .badge-success|warn|danger|info|neutral|violet   semantic pills (AA contrast)
+ *   .badge .badge-success|warn|danger|info|neutral|violet|solid-danger  pills: use <Badge> (components/Badge.tsx); styles in "Unified badges" at the end
  *   .score-ring            conic ring; set style --pct (0-100) and --ring (colour) and put the number inside
  *   .skeleton              shimmering placeholder block (set height/width)
  *   .divider               hairline separator;  .kbd small key hint;  .muted secondary text (#c9d0e8)
@@ -389,39 +389,6 @@ html {
   outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.18);
 }
-
-/* Chips and badges */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  border: 1px solid transparent;
-  white-space: nowrap;
-}
-:root.dark .badge-success { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.3); }
-:root.dark .badge-warn { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(251, 191, 36, 0.3); }
-:root.dark .badge-danger { background: rgba(244, 63, 94, 0.15); color: #fda4af; border-color: rgba(251, 113, 133, 0.32); }
-:root.dark .badge-info { background: rgba(34, 211, 238, 0.12); color: #67e8f9; border-color: rgba(34, 211, 238, 0.3); }
-:root.dark .badge-violet { background: rgba(124, 92, 255, 0.18); color: #c4b5fd; border-color: rgba(167, 139, 250, 0.35); }
-:root.dark .badge-neutral { background: rgba(255, 255, 255, 0.06); color: #e3e7f5; border-color: rgba(255, 255, 255, 0.12); }
-:root.dark .chip {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 2px 10px;
-  line-height: 18px;
-}
-/* Re-skin legacy Tailwind pastel chip colours for dark (keeps class names working, AA contrast) */
-:root.dark .chip.bg-emerald-100, :root.dark .chip.bg-emerald-50, :root.dark li.chip.bg-emerald-50 { background: rgba(16, 185, 129, 0.14) !important; color: #6ee7b7 !important; border-color: rgba(52, 211, 153, 0.3); }
-:root.dark .chip.bg-amber-100 { background: rgba(245, 158, 11, 0.14) !important; color: #fcd34d !important; border-color: rgba(251, 191, 36, 0.3); }
-:root.dark .chip.bg-rose-100, :root.dark .chip.bg-rose-50 { background: rgba(244, 63, 94, 0.15) !important; color: #fda4af !important; border-color: rgba(251, 113, 133, 0.32); }
-:root.dark .chip.bg-rose-600 { background: linear-gradient(135deg, #e11d48, #be123c) !important; color: #fff !important; border-color: transparent; }
-:root.dark .chip.bg-sky-100 { background: rgba(34, 211, 238, 0.12) !important; color: #67e8f9 !important; border-color: rgba(34, 211, 238, 0.3); }
-:root.dark .chip.bg-slate-200 { background: rgba(255, 255, 255, 0.06) !important; color: #e3e7f5 !important; border-color: rgba(255, 255, 255, 0.12); }
-:root.dark .chip.bg-indigo-50 { background: rgba(124, 92, 255, 0.18) !important; color: #ddd6fe !important; border-color: rgba(167, 139, 250, 0.35); }
 
 /* Tables */
 .table-premium,
@@ -920,11 +887,6 @@ main > * {
   background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%);
 }
 
-/* Badges stay semantic; neutral/violet re-tuned for black */
-:root.dark .badge-neutral { background: rgba(255, 255, 255, 0.08); color: #fff; }
-:root.dark .badge-violet { background: rgba(167, 139, 250, 0.16); color: #ddd6fe; }
-:root.dark .chip.bg-slate-200 { background: rgba(255, 255, 255, 0.08) !important; color: #fff !important; }
-
 /* ---- Review pass 1 (UI/UX + a11y agents) ---- */
 :root.dark {
   --color-rose-600: #fb7185; /* error text had 4.4:1 */
@@ -1016,22 +978,6 @@ main .demo-badge {
 }
 
 /* ---- Review pass 2 ---- */
-/* One badge recipe: same height/radius/weight for every status pill */
-.badge {
-  height: 24px;
-  padding: 0 10px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-.chip {
-  min-height: 24px;
-}
-:root.dark .demo-badge,
-:root.dark .badge-warn {
-  background: rgba(253, 224, 71, 0.12);
-  border-color: rgba(253, 224, 71, 0.4);
-  color: #fde047;
-}
 /* Sidebar: clearer active row, fade where the list scrolls under the user card */
 .nav-link[aria-current='page'],
 :root.dark a.nav-link[aria-current='page'] {
@@ -1147,4 +1093,92 @@ main .demo-badge {
 }
 .chip-remove {
   min-width: 1rem;
+}
+
+/* ---- Unified badges: ONE recipe for every pill (status, category, score, flags, DEMO, skills, tokens) ----
+ * Use <Badge tone=...> (components/Badge.tsx) or badgeClass() (lib/badge.ts). Tones are set as --badge-* custom
+ * properties; text contrast is checked against black and the card surface in src/badgeCss.test.ts (WCAG AA).
+ * Legacy `.chip` (only left in files owned elsewhere) renders as a neutral badge. */
+.badge,
+.chip {
+  --badge-bg: rgba(255, 255, 255, 0.08);
+  --badge-fg: #f4f4f8;
+  --badge-border: rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid var(--badge-border);
+  border-radius: 12px;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.badge-wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.badge-success { --badge-bg: rgba(16, 185, 129, 0.16); --badge-fg: #6ee7b7; --badge-border: rgba(52, 211, 153, 0.4); }
+.badge-warn { --badge-bg: rgba(253, 224, 71, 0.12); --badge-fg: #fde047; --badge-border: rgba(253, 224, 71, 0.4); }
+.badge-danger { --badge-bg: rgba(244, 63, 94, 0.16); --badge-fg: #fda4af; --badge-border: rgba(251, 113, 133, 0.42); }
+.badge-info { --badge-bg: rgba(34, 211, 238, 0.13); --badge-fg: #67e8f9; --badge-border: rgba(34, 211, 238, 0.4); }
+.badge-neutral { --badge-bg: rgba(255, 255, 255, 0.08); --badge-fg: #f4f4f8; --badge-border: rgba(255, 255, 255, 0.22); }
+.badge-violet { --badge-bg: rgba(167, 139, 250, 0.18); --badge-fg: #ddd6fe; --badge-border: rgba(167, 139, 250, 0.42); }
+.badge-solid-danger { --badge-bg: #be123c; --badge-fg: #ffffff; --badge-border: #be123c; }
+/* score badge: same pill, taller to hold the 28px ring */
+.badge-score {
+  min-height: 32px;
+  padding-left: 2px;
+  gap: 8px;
+}
+.badge-score .score-ring {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+.badge-score .score-ring::before {
+  inset: 3px;
+}
+
+/* ---- Empty resume preview: placeholder card instead of a blank sheet of paper ---- */
+:root.dark [data-testid='resume-preview'].resume-empty {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.02);
+  color: #fff;
+}
+
+/* ---- AI usage & quota: meters (track visible on black; fill colour = level, text states it too) ---- */
+.quota-meter {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.02);
+}
+.quota-track {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.quota-fill {
+  background: linear-gradient(90deg, #7c3aed, #22d3ee);
+  transition: width 0.4s var(--ease);
+}
+.quota-high .quota-fill { background: #fbbf24; }
+.quota-full .quota-fill { background: #fb7185; }
+.quota-high { border-color: rgba(251, 191, 36, 0.45); }
+.quota-full { border-color: rgba(251, 113, 133, 0.55); background: rgba(244, 63, 94, 0.06); }
+.quota-off { border-style: dashed; }
+:root.dark .quota-alert-paused {
+  border-color: rgba(251, 113, 133, 0.55);
+  background: rgba(244, 63, 94, 0.08);
+}
+:root.dark .quota-alert-off {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+@media (prefers-reduced-motion: reduce) {
+  .quota-fill { transition: none; }
 }

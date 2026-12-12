@@ -1,18 +1,19 @@
+import { Badge } from '../components/Badge';
 import { useState, type ReactNode } from 'react';
 import { copyText } from '../phase2/util';
 import { useApp } from '../app/context';
 import { safeHttpUrl } from '../lib/url';
-import { BENEFIT_STATUS_CLASS, benefitStatusLabel, COMPANY_STATUS_CLASS, companyStatusLabel } from './labels';
+import { BENEFIT_STATUS_TONE, benefitStatusLabel, COMPANY_STATUS_TONE, companyStatusLabel } from './labels';
 import type { BenefitStatus, CompanyStatus } from './types';
 
 export function CompanyStatusBadge({ status }: { status: string }) {
-  const cls = COMPANY_STATUS_CLASS[status as CompanyStatus] ?? COMPANY_STATUS_CLASS.unverified;
-  return <span className={`chip ${cls}`}>{companyStatusLabel(status)}</span>;
+  const tone = COMPANY_STATUS_TONE[status as CompanyStatus] ?? COMPANY_STATUS_TONE.unverified;
+  return <Badge tone={tone}>{companyStatusLabel(status)}</Badge>;
 }
 
 export function BenefitStatusBadge({ status }: { status: string | undefined }) {
-  const cls = BENEFIT_STATUS_CLASS[(status ?? 'not_disclosed') as BenefitStatus] ?? BENEFIT_STATUS_CLASS.not_disclosed;
-  return <span className={`chip ${cls}`}>{benefitStatusLabel(status)}</span>;
+  const tone = BENEFIT_STATUS_TONE[(status ?? 'not_disclosed') as BenefitStatus] ?? BENEFIT_STATUS_TONE.not_disclosed;
+  return <Badge tone={tone}>{benefitStatusLabel(status)}</Badge>;
 }
 
 /** External link that renders only for http(s) URLs; otherwise plain text (or nothing). */
@@ -50,8 +51,8 @@ export function CopyButton({ text, label = 'Copy', className = 'btn-ghost' }: { 
 
 export function SensitiveChip() {
   return (
-    <span className="chip bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200" title="Never auto-filled: answer it yourself each time">
+    <Badge tone="danger" title="Never auto-filled: answer it yourself each time">
       Sensitive — never auto-filled
-    </span>
+    </Badge>
   );
 }

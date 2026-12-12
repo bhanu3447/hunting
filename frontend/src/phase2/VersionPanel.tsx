@@ -1,4 +1,6 @@
 // One resume version: preview, before/after, coverage, score, validation, cover letter, copy/print/download, approve/reject.
+import { Badge } from '../components/Badge';
+import { toneOf, VERSION_STATUS_TONE } from '../lib/badge';
 import { useState } from 'react';
 import { useApp } from '../app/context';
 import { ScoreBadge } from '../components/ui';
@@ -10,14 +12,8 @@ import { resumeText } from './rules';
 import type { ResumeVersion, StructuredResume } from './types';
 import { copyText, usePhase2Api } from './util';
 
-const STATUS_CLASS: Record<string, string> = {
-  draft: 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200',
-  approved: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200',
-  rejected: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200',
-};
-
 export function StatusChip({ status }: { status: string }) {
-  return <span className={`chip ${STATUS_CLASS[status] ?? STATUS_CLASS.draft}`}>{status}</span>;
+  return <Badge tone={toneOf(VERSION_STATUS_TONE, status)}>{status}</Badge>;
 }
 
 function CoverLetter({ version, onSaved }: { version: ResumeVersion; onSaved: () => void }) {
@@ -89,7 +85,7 @@ export function VersionPanel({ version, master, onChanged }: { version: ResumeVe
       <div className="card flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <strong>v{version.version}</strong>
-          <span className="chip bg-indigo-50 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-200">{version.generator}{version.ai_model ? ` · ${version.ai_model}` : ''}</span>
+          <Badge tone="violet" wrap>{version.generator}{version.ai_model ? ` · ${version.ai_model}` : ''}</Badge>
           <StatusChip status={version.status} />
           {version.estimated_score != null && <ScoreBadge score={version.estimated_score} category={categoryFor(version.estimated_score)} />}
           <span className="text-slate-500">{fmtDateTime(version.created_at)}</span>

@@ -1,3 +1,5 @@
+import { Badge } from '../components/Badge';
+import { toneOf, type BadgeTone } from '../lib/badge';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useApp } from '../app/context';
@@ -25,12 +27,7 @@ export interface QueueCardProps {
   onChanged: () => void;
 }
 
-const APPROVAL_CLASS: Record<string, string> = {
-  none: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  awaiting: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200',
-  approved: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200',
-  rejected: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200',
-};
+const APPROVAL_TONE: Record<string, BadgeTone> = { none: 'neutral', awaiting: 'warn', approved: 'success', rejected: 'danger' };
 
 function PackagePreview({ input }: { input: PackageInput }) {
   const p = input.package;
@@ -115,8 +112,8 @@ export function QueueCard({ app, all, versions, answers, job, profile, email, on
           <p className="mt-0.5 break-words text-sm text-slate-600 dark:text-slate-300">{app.company_name}</p>
         </div>
         <div className="flex flex-wrap gap-1">
-          <span className="chip bg-slate-100 dark:bg-slate-800">{statusLabel(app.status)}</span>
-          <span className={`chip ${APPROVAL_CLASS[app.approval_status ?? 'none']}`}>Approval: {app.approval_status ?? 'none'}</span>
+          <Badge tone="neutral">{statusLabel(app.status)}</Badge>
+          <Badge tone={toneOf(APPROVAL_TONE, app.approval_status ?? 'none')}>Approval: {app.approval_status ?? 'none'}</Badge>
         </div>
       </header>
 

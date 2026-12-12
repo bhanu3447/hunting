@@ -4,6 +4,7 @@ import './index.css';
 import App from './App';
 import { AppProvider } from './app/AppProvider';
 import { createDataApi, errorMessage } from './lib/data';
+import { registerServiceWorker } from './registerSw';
 
 const root = createRoot(document.getElementById('root')!);
 
@@ -24,3 +25,5 @@ createDataApi()
     p.textContent = `Failed to start: ${errorMessage(e)}`; // textContent: never HTML
     document.body.replaceChildren(p);
   });
+
+registerServiceWorker();
