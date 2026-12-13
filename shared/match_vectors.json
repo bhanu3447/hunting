@@ -1,5 +1,98 @@
 [
   {
+    "name": "us_based_applicants_only_ineligible",
+    "job": {
+      "source": "manual",
+      "source_job_id": null,
+      "company_name": "Acme",
+      "company_website": null,
+      "title": "Java Developer",
+      "description": "US based applicants only. $123,696-$254,667 USD. Java, Spring Boot.",
+      "required_skills": [],
+      "min_experience": null,
+      "max_experience": null,
+      "salary_min": null,
+      "salary_max": null,
+      "salary_currency": null,
+      "location": "Remote",
+      "remote_status": "unknown",
+      "india_eligibility": "unknown",
+      "employment_type": "unknown",
+      "payroll_type": "unknown",
+      "posted_at": null,
+      "apply_url": null,
+      "tags": [],
+      "is_expired": false
+    },
+    "profile": {
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Microservices",
+        "REST",
+        "SQL",
+        "Angular",
+        "Git",
+        "Kafka"
+      ],
+      "years_experience": 3,
+      "notice_period_days": 30
+    },
+    "prefs": {
+      "target_roles": [
+        "Java Developer",
+        "Backend Engineer"
+      ],
+      "min_experience": 2,
+      "max_experience": 5,
+      "work_modes": [
+        "remote"
+      ],
+      "employment_types": [
+        "full_time",
+        "permanent"
+      ],
+      "locations": [
+        "India"
+      ],
+      "salary_min": null,
+      "salary_currency": null,
+      "excluded_keywords": [],
+      "weights": null
+    },
+    "expected": {
+      "enriched": {
+        "remote_status": "unknown",
+        "india_eligibility": "ineligible",
+        "employment_type": "unknown",
+        "payroll_type": "unknown",
+        "min_experience": null,
+        "max_experience": null
+      },
+      "score": 65,
+      "category": "partial",
+      "ineligible": true,
+      "flags": [
+        "india_ineligible"
+      ],
+      "matched_skills": [
+        "java",
+        "spring",
+        "spring boot"
+      ],
+      "missing_skills": [],
+      "components": {
+        "skills": 100.0,
+        "experience": 50,
+        "remote": 0,
+        "role": 100,
+        "employment": 50,
+        "benefits": 50,
+        "salary": 50
+      }
+    }
+  },
+  {
     "name": "perfect_remote_india_java",
     "job": {
       "source": "manual",

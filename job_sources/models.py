@@ -1,10 +1,10 @@
 """Job models. Field names = columns of the `jobs` table (supabase/migrations/0001_phase1.sql)."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 RemoteStatus = Literal["remote", "hybrid", "onsite", "unknown"]
 IndiaEligibility = Literal["eligible", "ineligible", "unknown"]
@@ -36,6 +36,12 @@ class RawJob(BaseModel):
     apply_url: str | None = None
     tags: list[str] = Field(default_factory=list)
     is_expired: bool = False
+
+    @field_validator("posted_at")
+    @classmethod
+    def _utc_if_naive(cls, v: datetime | None) -> datetime | None:
+        # Remotive sends publication_date without an offset (UTC); keep every source timezone-aware.
+        return v.replace(tzinfo=UTC) if v is not None and v.tzinfo is None else v
 
 
 class Job(RawJob):

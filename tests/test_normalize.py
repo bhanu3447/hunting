@@ -116,3 +116,12 @@ def test_only_place_location_and_region_limited_title_are_ineligible():
     # "us" as an ordinary word is not a region
     assert make_job(source="x", company_name="A", title="Join us remote engineer").india_eligibility == "unknown"
     assert make_job(source="x", company_name="A", title="Remote Java Developer").india_eligibility == "unknown"
+
+
+def test_naive_posted_at_is_treated_as_utc():
+    from job_sources.models import RawJob
+
+    job = RawJob(source="remotive", company_name="A", title="B", posted_at="2026-12-11T00:45:48")
+    assert job.posted_at is not None and job.posted_at.utcoffset().total_seconds() == 0
+    aware = RawJob(source="x", company_name="A", title="B", posted_at="2026-12-11T00:45:48+05:30")
+    assert aware.posted_at.utcoffset().total_seconds() == 19800

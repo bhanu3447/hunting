@@ -19,11 +19,24 @@ interface Filters {
   remote: string;
   category: string;
   source: string;
-  hideIneligible: boolean;
+  india: IndiaFilter;
   sort: 'score' | 'date';
 }
 
-const INITIAL: Filters = { q: '', remote: '', category: '', source: '', hideIneligible: true, sort: 'score' };
+type IndiaFilter = 'not_ruled_out' | 'confirmed' | 'all';
+const INDIA_LABELS: Record<IndiaFilter, string> = {
+  not_ruled_out: 'Hide jobs not open to India',
+  confirmed: 'Only jobs that say India is OK',
+  all: 'Show all jobs',
+};
+
+const INITIAL: Filters = { q: '', remote: '', category: '', source: '', india: 'not_ruled_out', sort: 'score' };
+
+function indiaOk(j: JobWithMatch, f: IndiaFilter): boolean {
+  if (f === 'all') return true;
+  if (f === 'confirmed') return j.india_eligibility === 'eligible' && !j.match?.ineligible;
+  return !j.match?.ineligible;
+}
 
 function filterJobs(jobs: JobWithMatch[], f: Filters): JobWithMatch[] {
   const q = f.q.trim().toLowerCase();
@@ -33,7 +46,7 @@ function filterJobs(jobs: JobWithMatch[], f: Filters): JobWithMatch[] {
       (!f.remote || j.remote_status === f.remote) &&
       (!f.category || j.match?.category === f.category) &&
       (!f.source || j.source === f.source) &&
-      (!f.hideIneligible || !j.match?.ineligible),
+      indiaOk(j, f.india),
   );
   return out.sort((a, b) =>
     f.sort === 'score'
@@ -101,10 +114,14 @@ export function Jobs({ savedOnly = false }: { savedOnly?: boolean }) {
             <option value="date">Date</option>
           </select>
         </div>
-        <label className="flex items-center gap-2 text-sm sm:col-span-2 lg:col-span-6">
-          <input type="checkbox" className="h-4 w-4 accent-indigo-600" checked={f.hideIneligible} onChange={(e) => set('hideIneligible', e.target.checked)} />
-          Hide ineligible jobs
-        </label>
+        <div className="sm:col-span-2 lg:col-span-2">
+          <label htmlFor="f-india" className="label">Open to India</label>
+          <select id="f-india" className="input" value={f.india} onChange={(e) => set('india', e.target.value as IndiaFilter)}>
+            {(Object.keys(INDIA_LABELS) as IndiaFilter[]).map((k) => (
+              <option key={k} value={k}>{INDIA_LABELS[k]}</option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {error ? (

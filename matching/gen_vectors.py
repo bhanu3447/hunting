@@ -36,6 +36,8 @@ def case(name: str, job: dict | None = None, profile: dict | None = None, prefs:
 
 
 CASES = [
+    case("us_based_applicants_only_ineligible", {"title": "Java Developer", "location": "Remote",
+         "description": "US based applicants only. $123,696-$254,667 USD. Java, Spring Boot."}),
     case("perfect_remote_india_java", {
         "title": "Senior Java Developer",
         "description": "Fully remote, open to candidates in India via our Indian payroll entity. Full-time. "

@@ -50,7 +50,11 @@ describe('Jobs', () => {
     const eligible = all.filter((j) => !j.match?.ineligible);
     expect(await screen.findByText(`${eligible.length} jobs`)).toBeInTheDocument();
 
-    await userEvent.click(screen.getByLabelText('Hide ineligible jobs'));
+    const confirmed = all.filter((j) => j.india_eligibility === 'eligible' && !j.match?.ineligible);
+    await userEvent.selectOptions(screen.getByLabelText('Open to India'), 'confirmed');
+    expect(await screen.findByText(`${confirmed.length} job${confirmed.length === 1 ? '' : 's'}`)).toBeInTheDocument();
+
+    await userEvent.selectOptions(screen.getByLabelText('Open to India'), 'all');
     expect(await screen.findByText(`${all.length} jobs`)).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('Search'), 'Kappa');
